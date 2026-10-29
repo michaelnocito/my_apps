@@ -1,4 +1,12 @@
 <!DOCTYPE html>
+<!--
+  Learning Dashboard
+  File:    2026_learning-dashboard_v02.html
+  Version: 0.3.0 (build v02)
+  Changelog
+    v02 / 0.3.0  Add "Coming up" card (Tomorrow, Next 7 days, Next 30 days); show version on screen
+    v01 / 0.2.0  Baseline: umbrella shell with back bar (item 1); history log with undo (item 2)
+-->
 <html lang="en"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><title>Learning Dashboard</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -30,7 +38,7 @@ button.g{background:var(--code);color:var(--tx)}
 pre{background:var(--code);padding:8px;border-radius:8px;font-size:13px;overflow-x:auto;white-space:pre-wrap;margin:6px 0}code{background:var(--code);padding:1px 5px;border-radius:5px}table{width:100%;border-collapse:collapse;font-size:14px}td,th{border:1px solid var(--bd);padding:5px;text-align:left}
 input,textarea{width:100%;font:inherit;padding:10px;border:2px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);margin-top:8px}.lk{display:block;margin:8px 0 0;color:var(--pr);font-weight:600}#sh{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column}#sh.on{display:flex}#sb{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;background:var(--card);border-bottom:1px solid var(--bd)}#sb button{width:auto;margin:0;padding:8px 12px}#st{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#so{color:var(--pr);font-weight:700;text-decoration:none;padding:6px}#fr{flex:1;width:100%;border:0;background:var(--bg);margin-bottom:env(safe-area-inset-bottom,0px)}</style></head><body><div id="app"></div>
 <script>
-const KEY="studyDash",GH="",INT=[1,3,7,14,30,60];
+const VER="0.3.0",BUILD="v02",KEY="studyDash",GH="",INT=[1,3,7,14,30,60];
 const U={sql:"sql-fundamentals-course.html",snes:"snes-sql-practice.html",ls:"learning-science-fundamentals.html",ft:"fast-track-implementation-lab.html"},AMAP={"1J5xMZ6NoWPiKJWi6CAD2S":U.sql,"JgeUeuqiyFdmCQEddYUitC":U.snes,"VeAYC9NhjvDx7cVLHbhEo9":U.ls,"Uv1ouUTb1NA6gxVJ9CQTzK":U.ft};
 const mk=(n,a)=>({n,last:"",i:a.map(t=>Array.isArray(t)?{t:t[0],l:t[1],s:null,d:null}:{t,l:"",s:null,d:null})});
 const w=(a,l)=>a.map(t=>[t,l]);
@@ -52,16 +60,22 @@ let V="t",pi=0,cj={a:0,b:0},nsk=0,more=false;
 const flat=()=>P.flatMap((p,a)=>p.i.map((it,b)=>({a,b,it}))),dueL=()=>flat().filter(x=>x.it.s!=null&&x.it.d<=td()).sort((x,y)=>x.it.d<y.it.d?-1:x.it.d>y.it.d?1:x.a-y.a);
 const nav=()=>`<div class=cats style="margin:8px 0"><button class="g ${V=="t"||V=="r"?"sel":""}" onclick="V='t';R()">Today</button><button class="g ${"pxb".includes(V)?"sel":""}" onclick="V='p';R()">Paths</button><button class="g ${V=="h"?"sel":""}" onclick="V='h';R()">History</button></div>`;
 const lk=(it,t)=>it.l?`<a class=lk href="${esc(it.l)}" data-t="${esc(it.t)}" onclick="return openApp(this.getAttribute('href'),this.dataset.t)">${t} →</a>`:"";
+const ft=()=>`<div class=mu style="text-align:center;margin:28px 0 8px">Learning Dashboard ${BUILD} · ${VER}</div>`;
+let UP={tm:false,wk:false,mo:false};
+function upc(){const f=flat().filter(x=>x.it.s!=null&&x.it.d>td()),b=[["tm","Tomorrow",1,1],["wk","Next 7 days",2,7],["mo","Next 30 days",8,30]];
+return `<div class=day>Coming up</div><div class=card style="padding:6px 14px">`+b.map(([k,l,lo,hi])=>{const a=ad(lo),z=ad(hi),L=f.filter(x=>x.it.d>=a&&x.it.d<=z).sort((x,y)=>x.it.d<y.it.d?-1:x.it.d>y.it.d?1:x.a-y.a);
+return `<div style="cursor:pointer;padding:10px 0;border-bottom:1px solid var(--bd)" onclick="UP['${k}']=!UP['${k}'];R()"><b>${UP[k]?"▾":"▸"} ${l}</b><span class=xp style="float:right">${L.length}</span></div>`+(UP[k]?(L.length?L.map(x=>`<div class=mu style="padding:4px 0 4px 18px">${fd(x.it.d)} · <b>${esc(x.it.t)}</b> · ${esc(P[x.a].n)}</div>`).join(""):`<div class=mu style="padding:4px 0 8px 18px">Nothing scheduled</div>`):"")}).join("")+`</div>`}
 function R(){({t:today,p:paths,x:path,r:rev,b:bk,h:histView})[V]()}
 function nextNew(){const ps=P.map((p,i)=>({i,l:p.last||"",n:p.i.findIndex(x=>x.s==null)})).filter(x=>x.n>=0).sort((a,b)=>a.l<b.l?-1:a.l>b.l?1:a.i-b.i);return ps.length?ps[nsk%ps.length]:null}
 function today(){const d=dueL(),f=flat(),t=td();let h=`<div class=top><h1>Learning Dashboard</h1></div>`+nav();
 h+=`<div class=mu>${d.length} due · ${f.filter(x=>x.it.d==ad(1)).length} tomorrow · ${f.filter(x=>x.it.s!=null).length} of ${f.length} lessons started</div>`+(LOG.length?`<div class=cats style="margin-top:8px"><button class=g onclick="undo()">↩ Undo: ${esc(lab(LOG[LOG.length-1]))}</button></div>`:"");
 h+=d.length?`<div class=day>Review first (${d.length})</div>`+d.map(x=>`<div class="card les" onclick="cj={a:${x.a},b:${x.b}};V='r';R()"><div class=dot>🔁</div><div><b>${esc(x.it.t)}</b><div class=mu>${esc(P[x.a].n)}</div></div></div>`).join(""):`<div class=card>✅ Nothing due today.</div>`;
+h+=upc();
 h+=`<div class=day>New today</div>`;
 if(d.length>10)h+=`<div class=card>⏸ Pause new lessons: ${d.length} reviews are waiting. Clear them first.</div>`;
 else if(P.some(p=>p.last==t)&&!more)h+=`<div class="card win"><b>✅ New lesson done today.</b><button class=g onclick="more=true;R()">Add another anyway</button></div>`;
 else{const n=nextNew();if(!n)h+=`<div class=card>No unstarted lessons. Add some under Paths.</div>`;else{const it=P[n.i].i[n.n];h+=`<div class=card><div class=mu>${esc(P[n.i].n)}</div><b>${esc(it.t)}</b>${lk(it,"Open the lesson")}<button onclick="learn(${n.i},${n.n})">✅ Learned it today</button><button class=g onclick="nsk++;R()">Different path</button></div>`}}
-A.innerHTML=h}
+A.innerHTML=h+ft()}
 const AL={learned:"Learned",got:"Got it",missed:"Missed"},lab=e=>AL[e.a]+" · "+e.t;
 function ev(p,it,a,f){const e={d:td(),ts:new Date().toISOString(),i:it.id,t:it.t,pn:p.n,a,ps:it.s,pd:it.d,pl:p.last};f();e.s=it.s;LOG.push(e)}
 function learn(a,b,v){const p=P[a],it=p.i[b];ev(p,it,"learned",()=>{it.s=0;it.d=ad(1);p.last=td()});nsk=0;more=false;save();V=v||"t";R()}
@@ -71,9 +85,9 @@ function grade(ok){const p=P[cj.a],it=p.i[cj.b];ev(p,it,ok?"got":"missed",()=>{i
 function histView(){const t=td(),te=LOG.filter(e=>e.d==t);let h=`<div class=top><h1>History</h1></div>`+nav()+`<div class=mu>Today: ${te.filter(e=>e.a=="learned").length} learned · ${te.filter(e=>e.a=="got").length} recalled · ${te.filter(e=>e.a=="missed").length} missed · ${LOG.length} events in total</div>`;
 if(LOG.length)h+=`<div class=cats style="margin-top:8px"><button class=g onclick="undo()">↩ Undo: ${esc(lab(LOG[LOG.length-1]))}</button></div>`;
 let last="";LOG.slice(-50).reverse().forEach(e=>{if(e.d!=last){h+=`<div class=day>${e.d==t?"Today":fd(e.d)}</div>`;last=e.d}h+=`<div class=card><b>${esc(e.t)}</b><div class=mu>${esc(e.pn)} · ${AL[e.a]} · stage ${e.s+1} of 6</div></div>`});
-if(!LOG.length)h+=`<div class=card>No history yet. Learn or review a lesson and it appears here.</div>`;A.innerHTML=h}
+if(!LOG.length)h+=`<div class=card>No history yet. Learn or review a lesson and it appears here.</div>`;A.innerHTML=h+ft()}
 function paths(){let h=`<div class=top><h1>Paths</h1></div>`+nav();P.forEach((p,i)=>{const n=p.i.filter(x=>x.s!=null).length,du=p.i.filter(x=>x.s!=null&&x.d<=td()).length;h+=`<div class="card les" onclick="pi=${i};V='x';R()"><div class=dot>${i+1}</div><div><b>${esc(p.n)}</b><div class=mu>${n} of ${p.i.length} started${du?" · "+du+" due":""}</div></div></div>`});
-h+=`<div class=card><b>Add a path</b><input id=np placeholder="Path name"><button onclick="addP()">Add path</button></div><button class=g onclick="V='b';R()">Backup / restore</button>`;A.innerHTML=h}
+h+=`<div class=card><b>Add a path</b><input id=np placeholder="Path name"><button onclick="addP()">Add path</button></div><button class=g onclick="V='b';R()">Backup / restore</button>`;A.innerHTML=h+ft()}
 function path(){const p=P[pi];let h=`<button class=back onclick="V='p';R()">← Paths</button><h2>${esc(p.n)}</h2>`;p.i.forEach((it,j)=>{h+=`<div class=card><b>${esc(it.t)}</b><div class=mu>${it.s==null?"Not started":"Next review "+fd(it.d)+" · review "+(it.s+1)}</div><div class=cats>${it.s==null?`<button onclick="learn(${pi},${j},'x')">✅ Learned today</button>`:""}${it.l?`<button class=g onclick="openApp(P[${pi}].i[${j}].l,P[${pi}].i[${j}].t)">Open</button>`:""}<button class=g onclick="delI(${j})">Delete</button></div></div>`});
 h+=`<div class=card><b>Add lessons</b><div class=mu>One per line. Paste a whole syllabus if you like.</div><textarea id=nl rows=4></textarea><button onclick="addI()">Add</button></div><button class=g onclick="delP()">Delete this path</button>`;A.innerHTML=h}
 function addP(){const n=$("np").value.trim();if(!n)return;P.push(mk(n,[]));ids();pi=P.length-1;save();V="x";R()}
