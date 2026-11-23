@@ -1,0 +1,8 @@
+# Keep personal data out of this public repo
+# Courtside backups, client exports, and time sheets
+*.json
+*.csv
+*.xlsx
+*backup*
+.env
+.env.*
