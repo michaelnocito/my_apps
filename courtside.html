@@ -272,6 +272,14 @@ let SB=null, SBUSER=null; const SB_KEY="courtside_sb", SB_T="courtside_docs";
 const SB_DEFAULT={url:"https://ixfiyxmxppnytksetwdr.supabase.co",key:"sb_publishable_uNHrMGRAGulWqhDjLsvreg_v4THkI-0"};
 function sbCfg(){ try{ return JSON.parse(localStorage.getItem(SB_KEY)||"null")||SB_DEFAULT; }catch(e){ return SB_DEFAULT; } }
 function sbClient(){ const c=sbCfg(); if(!c||!c.url||!c.key||!window.supabase) return null; if(!SB) SB=window.supabase.createClient(c.url.trim(),c.key.trim()); return SB; }
+function sbMsg(e){ const m=(e&&e.message||"").toLowerCase();
+  if(m.includes("rate limit")) return "Too many tries in a short time. Wait a few minutes, then try once.";
+  if(m.includes("invalid login")) return "Email or password doesn't match. No account yet? Click Create account.";
+  if(m.includes("already registered")) return "That email already has an account — click Save + sign in instead.";
+  if(m.includes("not confirmed")) return "Confirm your email first (check your inbox), then sign in.";
+  if(m.includes("password")) return "Password needs at least 6 characters.";
+  if(m.includes("signups not allowed")||m.includes("signup")) return "New sign-ups are turned off. Use Save + sign in with your existing account.";
+  return e.message; }
 async function sbPull(){ const {data,error}=await SB.from(SB_T).select("id,data"); if(error) throw error; const projects={}, time={}; let settings=null; (data||[]).forEach(r=>{ if(r.id==="_settings") settings=r.data; else if(r.id.startsWith("time_")) time[r.id.slice(5)]=r.data; else projects[r.id]=r.data; }); return {projects,settings,time}; }
 async function sbStart(){
   S.mode="local";
@@ -1310,7 +1318,8 @@ function mSettings(){
   <h3>Cloud sync (Supabase)</h3>
   <p class="small" style="margin-top:0">Status: <b>${S.mode==="supabase"?"Signed in as "+esc(SBUSER&&SBUSER.email||""):"Not syncing"}</b>. Use the Project URL and the anon / publishable key — never the service_role or secret key.</p>
   <div class="grid2"><label class="f">Project URL<input id="sb_url" value="${esc((sbCfg()||{}).url||"")}" placeholder="https://xxxx.supabase.co"></label><label class="f">Anon / publishable key<input id="sb_key" value="${esc((sbCfg()||{}).key||"")}"></label>
-  <label class="f">Email<input id="sb_email" type="email" value="${esc(SBUSER&&SBUSER.email||"")}"></label><label class="f">Password<input id="sb_pw" type="password"></label></div>
+  <label class="f">Email<input id="sb_email" type="email" value="${esc(SBUSER&&SBUSER.email||"")}"></label><label class="f">Password<span style="display:flex;gap:6px;margin-top:4px"><input id="sb_pw" type="password" style="margin-top:0" autocomplete="current-password"><button type="button" class="btn" data-a="sb_eye" title="Show password" style="flex-shrink:0">👁 Show</button></span></label></div>
+  <p class="small" style="margin:-4px 0 8px">This is a Courtside password — not your GitHub or Supabase login. At least 6 characters.</p>
   <div class="row" style="margin-bottom:6px">${S.mode==="supabase"?`<button class="btn" data-a="sb_sync">Sync now</button><button class="btn" data-a="sb_out">Sign out</button>`:`<button class="btn pri" data-a="sb_in">Save + sign in</button><button class="btn" data-a="sb_up">Create account</button>`}<span class="small" id="sb_note"></span></div>
   <h3>Data</h3><div class="row"><button class="btn" data-a="sample">Load sample projects</button><button class="btn" data-a="exportall">Copy backup (JSON)</button><button class="btn" data-a="dlbackup">Download backup</button><button class="btn" data-a="importshow">Restore from JSON</button></div>
   <div id="imp" style="display:none;margin-top:10px"><textarea id="imp_txt" rows="6" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;font-family:monospace;font-size:12px" placeholder="Paste a backup or a single project's JSON"></textarea><button class="btn pri" data-a="importgo" style="margin-top:6px">Import</button></div>`);
@@ -1395,9 +1404,10 @@ document.addEventListener("click",async e=>{
      try{ localStorage.setItem(SB_KEY,JSON.stringify({url,key})); }catch(err){}
      SB=null; if(!sbClient()){ note.textContent="Supabase library didn't load — check your connection."; return; }
      note.textContent="Working…";
-     if(a==="sb_up"){ const {data,error}=await SB.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.href.split("#")[0]}}); if(error){ note.textContent=error.message; return; } if(!data.session){ note.textContent="Check your email to confirm, then click Save + sign in."; return; } }
-     else { const {error}=await SB.auth.signInWithPassword({email:em,password:pw}); if(error){ note.textContent=error.message; return; } }
+     if(a==="sb_up"){ const {data,error}=await SB.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.href.split("#")[0]}}); if(error){ note.textContent=sbMsg(error); return; } if(!data.session){ note.textContent="Check your email to confirm, then click Save + sign in."; return; } }
+     else { const {error}=await SB.auth.signInWithPassword({email:em,password:pw}); if(error){ note.textContent=sbMsg(error); return; } }
      await sbStart(); if(S.mode==="supabase"){ toast("Connected to Supabase"); closeModal(); } else note.textContent=$("#saveState").textContent; break; }
+   case "sb_eye": { const i=$("#sb_pw"); const show=i.type==="password"; i.type=show?"text":"password"; b.textContent=show?"🙈 Hide":"👁 Show"; break; }
    case "sb_out": await SB.auth.signOut(); SBUSER=null; S.mode="local"; setSave("Signed out — saving in this browser only"); closeModal(); break;
    case "sb_sync": $("#scrim").classList.remove("on"); await sbRefresh(); toast("Synced"); break;
    case "dlbackup": { const blob=new Blob([JSON.stringify({projects:S.projects,settings:S.settings,time:S.time},null,1)],{type:"application/json"}); const u=URL.createObjectURL(blob); const l=document.createElement("a"); l.href=u; l.download="courtside_backup_"+today()+".json"; document.body.appendChild(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(u),1000); break; }
