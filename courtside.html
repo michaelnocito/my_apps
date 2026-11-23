@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Courtside — Implementation Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f4f0;--panel:#fff;--ink:#1d2230;--ink2:#4b5263;--mute:#7c8394;--line:#e3e1da;--line2:#efede7;
+  --us:#c2620a;--us-bg:#fdf0e2;--cl:#1d5fbf;--cl-bg:#e8f0fc;--no:#b42318;--no-bg:#fdecea;
+  --ok:#1f7a4d;--ok-bg:#e6f4ec;--warn:#a15c00;--warn-bg:#fff4dc;--bad:#b42318;--bad-bg:#fdecea;
+  --dark:#5a2a82;--dark-bg:#f2eafa;--hold:#5c6370;--hold-bg:#eceef1;
+  --acc:#1d2230;--r:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--cl)}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
+header{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff}
+.hwrap{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 16px;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:.2px;display:flex;align-items:center;gap:8px;font-size:15px}
+.brand i{display:inline-block;width:14px;height:14px;border-radius:50%;background:#f2a33a;box-shadow:inset -3px -3px 0 rgba(0,0,0,.18)}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav a{color:#c9cdd8;text-decoration:none;padding:6px 10px;border-radius:7px;font-weight:500}
+nav a.on,nav a:hover{background:rgba(255,255,255,.12);color:#fff}
+.hsp{flex:1}
+.hbtn{background:rgba(255,255,255,.12);border:0;color:#fff;padding:7px 11px;border-radius:7px;cursor:pointer;font-weight:500}
+.hbtn.pri{background:#f2a33a;color:#1d2230}
+.status-line{font-size:12px;color:#aab0bf}
+main{max-width:1240px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:16px;margin:22px 0 10px}
+h3{font-size:14px;margin:16px 0 8px}
+.sub{color:var(--mute);margin:0 0 16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;cursor:pointer}
+.kpi b{display:block;font-size:24px;line-height:1.1}
+.kpi span{color:var(--mute);font-size:12.5px}
+.kpi.us b{color:var(--us)}.kpi.cl b{color:var(--cl)}.kpi.bad b{color:var(--bad)}.kpi.dark b{color:var(--dark)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:12px}
+.empty{color:var(--mute);text-align:center;padding:30px 12px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+.chip.us{background:var(--us-bg);color:var(--us)}
+.chip.cl{background:var(--cl-bg);color:var(--cl)}
+.chip.no{background:var(--no-bg);color:var(--no)}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}
+.chip.warn{background:var(--warn-bg);color:var(--warn)}
+.chip.bad{background:var(--bad-bg);color:var(--bad)}
+.chip.dark{background:var(--dark-bg);color:var(--dark)}
+.chip.hold{background:var(--hold-bg);color:var(--hold)}
+.chip.line{background:#fff;border-color:var(--line);color:var(--ink2)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.dot.G{background:var(--ok)}.dot.A{background:#e0a100}.dot.R{background:var(--bad)}
+.btn{border:1px solid var(--line);background:#fff;padding:6px 11px;border-radius:8px;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:#c9c6bc}
+.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.sm{padding:3px 8px;font-size:12.5px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--ink2)}
+.btn.danger{color:var(--bad)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.q-group h2{display:flex;align-items:center;gap:8px}
+.q-item{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:var(--r);padding:11px 14px;margin-bottom:8px}
+.q-item.p-hi{border-left-color:var(--bad)}.q-item.p-md{border-left-color:#e0a100}.q-item.p-lo{border-left-color:#9aa1b0}
+.q-main{flex:1;min-width:0}
+.q-title{font-weight:600}
+.q-client{font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.q-detail{color:var(--ink2);font-size:13px;margin-top:2px}
+.q-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+table{width:100%;border-collapse:collapse;background:var(--panel)}
+th{text-align:left;font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.4px;font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line2);vertical-align:top}
+tr.click{cursor:pointer}tr.click:hover td{background:#fafaf7}
+.tbl{border:1px solid var(--line);border-radius:var(--r);overflow:auto}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.fchip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;cursor:pointer;font-weight:500;font-size:13px}
+.fchip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:14px 0 16px;overflow-x:auto}
+.tabs button{border:0;background:none;padding:9px 12px;cursor:pointer;color:var(--ink2);font-weight:600;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+.ph{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.ph .grow{min-width:240px}
+.why{font-size:13px;color:var(--ink2);margin:6px 0 0;padding-left:16px}
+.why li{margin:2px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+label.f{display:block;font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:10px}
+label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;font-weight:400}
+textarea{resize:vertical}
+.inl{border:1px solid transparent;background:transparent;border-radius:6px;padding:3px 5px;max-width:100%}
+.inl:hover,.inl:focus{border-color:var(--line);background:#fff}
+.phase-row td{background:#f8f7f3;font-weight:700;font-size:12.5px;color:var(--ink2)}
+.over{color:var(--bad);font-weight:600}
+.small{font-size:12.5px;color:var(--mute)}
+.ladder{display:flex;gap:3px;align-items:center}
+.ladder i{width:16px;height:6px;border-radius:3px;background:#e4e2db}
+.ladder i.on{background:var(--cl)}
+.ladder i.on.hot{background:var(--bad)}
+.tl{border-left:2px solid var(--line);margin-left:6px;padding-left:16px}
+.tl-it{position:relative;margin-bottom:12px}
+.tl-it:before{content:"";position:absolute;left:-22px;top:5px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--mute)}
+.tl-it.in:before{border-color:var(--cl);background:var(--cl-bg)}
+.tl-it.out:before{border-color:var(--us);background:var(--us-bg)}
+.meter{height:10px;background:#ebe9e2;border-radius:6px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok)}
+.meter.warn i{background:#e0a100}.meter.bad i{background:var(--bad)}
+.verdict{border-radius:var(--r);padding:14px 16px;margin:6px 0 12px}
+.verdict b{font-size:17px;display:block}
+.verdict.ok{background:var(--ok-bg);color:#14532d}
+.verdict.cr{background:var(--bad-bg);color:#7a1a12}
+.verdict.gw{background:var(--warn-bg);color:#6b3d00}
+.verdict.chk{background:var(--cl-bg);color:#123c78}
+.qa{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2);align-items:center}
+.yn{display:flex;gap:3px;flex-shrink:0}
+.yn button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 9px;cursor:pointer;font-size:12.5px;font-weight:600}
+.yn button.on.y{background:var(--ink);color:#fff;border-color:var(--ink)}
+.yn button.on.n{background:#e9e7e0}
+.yn button.on.u{background:var(--cl-bg);color:var(--cl);border-color:#b9cdee}
+.hold-line{background:#fffbea;border:1px dashed #e0c25c;border-radius:var(--r);padding:10px 12px;font-size:13.5px}
+.match{font-size:13px;padding:4px 8px;border-radius:6px;margin:3px 0}
+.match.in{background:var(--ok-bg)}.match.out{background:var(--bad-bg)}
+.pb p,.pb li{color:var(--ink2)}
+.pb li{margin:4px 0}
+.pb .card h3{margin-top:0}
+.src{font-size:12px;color:var(--mute)}
+/* modal */
+.scrim{position:fixed;inset:0;background:rgba(20,22,30,.45);z-index:50;display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}
+.scrim.on{display:flex}
+.modal{background:#fff;border-radius:14px;max-width:760px;width:100%;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal.wide{max-width:980px}
+.mhead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.mhead h2{margin:0;flex:1}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:9px;z-index:60;display:none;font-weight:500}
+.banner{background:var(--warn-bg);color:#6b3d00;padding:8px 12px;border-radius:8px;margin-bottom:14px;font-size:13px}
+.cbx{display:flex;gap:6px;align-items:flex-start;font-size:13px;margin:4px 0}
+.cbx input{margin-top:3px}
+.tpill{background:#f2a33a;color:#1d2230;border:0;padding:7px 11px;border-radius:7px;cursor:pointer;font-weight:700;font-variant-numeric:tabular-nums}
+.tpill.idle{background:rgba(255,255,255,.12);color:#fff;font-weight:500}
+.qe{display:flex;gap:8px}
+.qe input{flex:1;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:15px}
+.tform{display:grid;grid-template-columns:130px 110px 1.4fr 1.4fr 90px 2fr;gap:8px;align-items:end;margin-top:10px}
+.tform label.f{margin:0}
+.wk td,.wk th{text-align:right;font-variant-numeric:tabular-nums}
+.wk td:first-child,.wk th:first-child{text-align:left}
+.wk tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+.bar{height:8px;background:#ebe9e2;border-radius:5px;overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;background:var(--cl)}
+.bar.nb i{background:#9aa1b0}
+.timer-big{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.tchip{font-size:11px;padding:1px 6px;border-radius:999px;background:var(--ok-bg);color:var(--ok);font-weight:600}
+.tchip.nb{background:var(--hold-bg);color:var(--hold)}
+@media (max-width:760px){
+  .tform{grid-template-columns:1fr 1fr}
+
+  .grid2,.grid3{grid-template-columns:1fr}
+  .q-item{flex-direction:column}
+  .q-acts{justify-content:flex-start}
+  .hide-m{display:none}
+  main{padding:14px 10px 60px}
+  .bt td,.bt th{padding:8px 7px}
+}
+</style>
+</head>
+<body>
+<header><div class="hwrap">
+  <div class="brand"><i></i>Courtside</div>
+  <nav id="nav">
+    <a href="#today" data-r="today">Today</a>
+    <a href="#board" data-r="board">Board</a>
+    <a href="#scope" data-r="scope">Scope</a>
+    <a href="#time" data-r="time">Time</a>
+    <a href="#playbook" data-r="playbook">Playbook</a>
+  </nav>
+  <div class="hsp"></div>
+  <span class="status-line" id="saveState"></span>
+  <button class="tpill idle" id="tpill" data-a="gotime">⏱ Timer</button>
+  <button class="hbtn" id="btnScope">Scope check</button>
+  <button class="hbtn pri" id="btnNew">+ Project</button>
+  <button class="hbtn" id="btnSettings" title="Settings">⚙</button>
+</div></header>
+<main id="view"></main>
+<div class="scrim" id="scrim"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ============ constants ============ */
+const TPL = [["1.0","Step 1 \u2014 Kickoff & Scope","Internal handoff with Sales / implementation","Lead / Sales","Us",-2,-1,"Reviewed scope, promises, stakeholders (before client kickoff)"],["1.1","Step 1 \u2014 Kickoff & Scope","Kickoff meeting with client","Lead / Client PM","Shared",0,0,"Goals, scope, timeline aligned"],["1.2","Step 1 \u2014 Kickoff & Scope","Define & sign off success criteria","Lead / Client PM","Shared",1,4,"Signed success criteria"],["1.3","Step 1 \u2014 Kickoff & Scope","Agree rollback plan","Lead","Us",2,4,"Approved rollback plan"],["1.4","Step 1 \u2014 Kickoff & Scope","Confirm data & document scope","Lead / Client Data Owner","Shared",5,8,"Confirmed scope (vs. archive)"],["1.5","Step 1 \u2014 Kickoff & Scope","Confirm source systems & access","Client IT","Client",7,9,"Source access + exports secured"],["2.1","Step 2 \u2014 Map It","Source-to-target mapping \u2014 records","Lead","Us",10,17,"Record field mapping"],["2.2","Step 2 \u2014 Map It","Document & metadata mapping","Lead","Us",18,21,"Document + metadata mapping"],["2.3","Step 2 \u2014 Map It","Define unique client ID scheme","Lead","Us",10,13,"Unique client ID defined"],["2.4","Step 2 \u2014 Map It","Client review & sign-off on mapping","Client PM","Client",22,24,"Client-approved mapping"],["3.1","Step 3 \u2014 Clean It","Profile source data","Lead","Us",25,28,"Source data profiled"],["3.2","Step 3 \u2014 Clean It","Identify & resolve duplicates","Lead","Us",28,31,"Duplicates resolved"],["3.3","Step 3 \u2014 Clean It","Build exception list","Lead / Client Data Owner","Shared",30,32,"Exception list prepared"],["3.4","Step 3 \u2014 Clean It","Client resolves exceptions","Client Data Owner","Client",32,34,"Exceptions resolved"],["4.1","Step 4 \u2014 Move It","Load records \u2014 parents then children","Lead","Us",35,39,"Records loaded in order"],["4.2","Step 4 \u2014 Move It","Load documents + metadata, linked by ID","Lead","Us",40,42,"Documents loaded + linked"],["4.3","Step 4 \u2014 Move It","Internal load QA","Lead","Us",43,44,"Load QA complete"],["5.1","Step 5 \u2014 Check It & Go Live","Reconcile counts & control totals","Lead","Us",45,47,"Counts + totals reconciled"],["5.2","Step 5 \u2014 Check It & Go Live","Validate links / integrity","Lead","Us",47,48,"Links validated, no orphans"],["5.3","Step 5 \u2014 Check It & Go Live","Client sample review & sign-off","Client PM","Client",49,49,"Client sample sign-off"],["5.4","Step 5 \u2014 Check It & Go Live","Go-live / cutover","Lead / Client","Shared",50,50,"Go-live (milestone)"],["5.5","Step 5 \u2014 Check It & Go Live","Hypercare & support","Lead","Us",50,59,"Hypercare complete"],["5.6","Step 5 \u2014 Check It & Go Live","Internal results readout to stakeholders","Lead","Us",56,59,"Reconciliation report shared; lessons + clean handoff to Support/CS"],["DD.1","Document Digitization \u2014 Parallel Workstream (Outsourced)","Audit paper volume, condition & scope","Lead / Client Data Owner","Shared",0,4,"Scope: scan vs. archive-only"],["DD.2","Document Digitization \u2014 Parallel Workstream (Outsourced)","Select scanning vendor + chain of custody","Lead / Client","Shared",5,10,"HIPAA-compliant vendor engaged"],["DD.3","Document Digitization \u2014 Parallel Workstream (Outsourced)","Define indexing metadata (match doc fields)","Lead","Us",11,14,"Index spec aligned to MJN Care Solutions"],["DD.4","Document Digitization \u2014 Parallel Workstream (Outsourced)","Scan, OCR/index, QA \u2192 ready to map","Vendor / Lead","Shared",15,34,"Digitized, indexed, QA-passed \u2014 critical path before Step 4"],["BL.1","Bridge Load \u2014 Historical Documents (T + 6 months, contracted)","Day-forward scanning live at go-live","Vendor / Client","Client",50,50,"New docs scanned from day one (milestone)"],["BL.2","Bridge Load \u2014 Historical Documents (T + 6 months, contracted)","Backfile scanning continues (vendor)","Vendor","Vendor",51,169,"Historical paper digitized"],["BL.3","Bridge Load \u2014 Historical Documents (T + 6 months, contracted)","Bridge import \u2014 historical documents","Lead","Us",171,178,"Backfile loaded + linked by ID"],["BL.4","Bridge Load \u2014 Historical Documents (T + 6 months, contracted)","Reconcile backfile + decommission paper","Lead / Client","Shared",179,179,"Counts tie out; paper retired"]];
+const HOL = new Set(["2026-01-01","2026-01-19","2026-02-16","2026-05-25","2026-06-19","2026-07-03","2026-09-07","2026-11-11","2026-11-26","2026-12-25",
+ "2027-01-01","2027-01-18","2027-02-15","2027-05-31","2027-06-18","2027-07-05","2027-09-06","2027-11-11","2027-11-25","2027-12-24",
+ "2028-01-17","2028-02-21","2028-05-29","2028-06-19","2028-07-04","2028-09-04","2028-11-23","2028-12-25"]);
+const STAGES = ["Asked","Nudged once","Nudged twice","Reply-by date set","Escalated to sponsor","On hold"];
+const NEXT_TPL = ["nudge1","nudge2","firm","escalate","hold",null];
+const SIDES = ["Us","Client","Vendor","Shared"];
+const TSTAT = ["Not Started","In Progress","Blocked","Done"];
+const DEF_CAD = {nudge:3,stall:7,dark:15,status:5};
+const SCOPE_Q = [
+ ["inSow","Is it written in the SOW or the in-scope list?"],
+ ["outList","Is it on the out-of-scope list (or close to something on it)?"],
+ ["data","Does it add data — a new source, data type, more years, or more records?"],
+ ["deliv","Does it add a deliverable — report, interface, custom field, script, or build?"],
+ ["extra","Does it add a session — extra meeting, training, review round, test load, or UAT cycle?"],
+ ["date","Would it move any date or touch the critical path?"],
+ ["precedent","Would you have to keep doing it (every load, every phase, every client)?"],
+ ["defect","Is it fixing a mistake we made?"],
+ ["clarify","Is it only clarifying HOW to do something already in scope (not WHAT)?"]
+];
+const ADD_KEYS = {data:"adds data",deliv:"adds a deliverable",extra:"adds a session or cycle",date:"moves a date",precedent:"sets a precedent"};
+const DECISIONS = ["Pending","In scope","Goodwill","Change request sent","CR approved","Declined","Parked (phase 2)"];
+
+/* ============ utils ============ */
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2,"0");
+const iso = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse = s => { const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d); };
+const today = () => iso(new Date());
+const isBd = d => { const w=d.getDay(); return w!==0 && w!==6 && !HOL.has(iso(d)); };
+function addBd(s,n){ if(!s) s=today(); const d=parse(s); const st=n>=0?1:-1; let k=Math.abs(n); while(k>0){ d.setDate(d.getDate()+st); if(isBd(d)) k--; } return iso(d); }
+function bdDiff(a,b){ if(!a||!b||a===b) return 0; let sign=1; if(a>b){[a,b]=[b,a];sign=-1;} const d=parse(a),e=parse(b); let n=0,guard=0; while(d<e && guard++<4000){ d.setDate(d.getDate()+1); if(isBd(d)) n++; } return n*sign; }
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fmt = s => { if(!s) return "—"; const d=parse(s); const y=d.getFullYear()!==new Date().getFullYear()?" "+d.getFullYear():""; return MON[d.getMonth()]+" "+d.getDate()+y; };
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = p => (p||"")+Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);
+const clone = o => JSON.parse(JSON.stringify(o));
+const maxDate = arr => arr.filter(Boolean).sort().pop() || null;
+const plural = (n,w) => n+" "+w+(n===1?"":"s");
+function ago(s){ if(!s) return "never"; const n=bdDiff(s,today()); if(n<=0) return s===today()?"today":"today"; return plural(n,"bus. day")+" ago"; }
+function toast(m){ const t=$("#toast"); t.textContent=m; t.style.display="block"; clearTimeout(toast._t); toast._t=setTimeout(()=>t.style.display="none",2200); }
+async function copy(text){ try{ await navigator.clipboard.writeText(text); toast("Copied"); }catch(e){ toast("Copy blocked — select the text and copy manually"); } }
+const firstName = n => (n||"").trim().split(/\s+/)[0] || "there";
+
+/* ============ state + storage ============ */
+const S = { projects:{}, time:{}, settings:{me:"Mike",cad:{...DEF_CAD}}, mode:"loading", route:"today", tab:"overview", filter:"all", loaded:false };
+let DB=null, COL=null, CLAUDE_SAMPLE=null;
+const pending = {}; const timers = {}; const chains = {};
+const LS_KEY="courtside_v1";
+
+function lsLoad(){ try{ const raw=localStorage.getItem(LS_KEY); if(raw){ const o=JSON.parse(raw); S.projects=o.projects||{}; S.time=o.time||{}; if(o.settings) S.settings=o.settings; } }catch(e){} }
+function lsSave(){ try{ localStorage.setItem(LS_KEY,JSON.stringify({projects:S.projects,settings:S.settings,time:S.time})); }catch(e){} }
+function bodyFor(id){ return id==="_settings"?S.settings:id.startsWith("time_")?S.time[id.slice(5)]:S.projects[id]; }
+
+async function initStore(){
+  const killer=setTimeout(()=>{ if(!S.loaded){ S.mode="local"; lsLoad(); S.loaded=true; setSave("Saving in this browser only"); render(); } },10000);
+  let db=null,user=null,id=null;
+  try{ if(window.claude && window.claude.use){ db=await window.claude.use("db"); user=await window.claude.use("user"); CLAUDE_SAMPLE=await window.claude.use("sample"); } }catch(e){}
+  try{ if(user) id=await user.id(); }catch(e){}
+  if(db && id){
+    DB=db; COL=db.collection("data/users/"+id);
+    COL.onSnapshot(snap=>{
+      clearTimeout(killer);
+      snap.docs.forEach(d=>{
+        if(pending[d.id]) return;
+        const data=d.data(); if(!data) return;
+        if(d.id==="_settings") S.settings=Object.assign({me:"Mike",cad:{...DEF_CAD}},clone(data));
+        else if(d.id.startsWith("time_")) S.time[d.id.slice(5)]=clone(data);
+        else S.projects[d.id]=clone(data);
+      });
+      snap.docChanges().forEach(c=>{ if(c.type==="removed" && !pending[c.doc.id]){ if(c.doc.id.startsWith("time_")) delete S.time[c.doc.id.slice(5)]; else delete S.projects[c.doc.id]; } });
+      if(S.mode!=="cloud"){ S.mode="cloud"; setSave("Synced"); }
+      S.loaded=true; if(!modalOpen()) render(); else renderQuiet();
+    }, err=>{ clearTimeout(killer); if(!S.loaded){ S.mode="local"; lsLoad(); S.loaded=true; setSave("Saving in this browser only"); render(); } else setSave("Sync stopped — reload later"); });
+  } else {
+    clearTimeout(killer); lsLoad(); await sbStart(); S.loaded=true; render();
+  }
+}
+/* ---- Supabase sync (outside Claude) ---- */
+let SB=null, SBUSER=null; const SB_KEY="courtside_sb", SB_T="courtside_docs";
+const SB_DEFAULT={url:"https://ixfiyxmxppnytksetwdr.supabase.co",key:"sb_publishable_uNHrMGRAGulWqhDjLsvreg_v4THkI-0"};
+function sbCfg(){ try{ return JSON.parse(localStorage.getItem(SB_KEY)||"null")||SB_DEFAULT; }catch(e){ return SB_DEFAULT; } }
+function sbClient(){ const c=sbCfg(); if(!c||!c.url||!c.key||!window.supabase) return null; if(!SB) SB=window.supabase.createClient(c.url.trim(),c.key.trim()); return SB; }
+async function sbPull(){ const {data,error}=await SB.from(SB_T).select("id,data"); if(error) throw error; const projects={}, time={}; let settings=null; (data||[]).forEach(r=>{ if(r.id==="_settings") settings=r.data; else if(r.id.startsWith("time_")) time[r.id.slice(5)]=r.data; else projects[r.id]=r.data; }); return {projects,settings,time}; }
+async function sbStart(){
+  S.mode="local";
+  if(!sbClient()){ setSave(window.supabase?"Saving in this browser only":"Saving in this browser only (Supabase library didn't load)"); return; }
+  try{
+    const {data:{session}}=await SB.auth.getSession(); SBUSER=session?session.user:null;
+    if(!SBUSER){ setSave("Signed out — saving in this browser only"); return; }
+    const r=await sbPull();
+    S.mode="supabase";
+    if(!Object.keys(r.projects).length && (Object.keys(S.projects).length||Object.keys(S.time).length)){ Object.keys(S.projects).forEach(id=>persist(id)); Object.keys(S.time).forEach(m=>persist("time_"+m)); persist("_settings"); toast("Uploaded this browser's data to Supabase"); }
+    else { S.projects=r.projects; S.time=r.time||{}; if(r.settings) S.settings=Object.assign({me:"Mike",cad:{...DEF_CAD}},r.settings); lsSave(); }
+    setSave("Synced (Supabase)");
+  }catch(e){ S.mode="local"; setSave("Supabase error — saving in this browser only"); console.error(e); }
+}
+async function sbRefresh(){
+  if(S.mode!=="supabase"||Object.keys(pending).length||modalOpen()) return;
+  try{ const r=await sbPull(); S.projects=r.projects; S.time=r.time||{}; if(r.settings) S.settings=Object.assign({me:"Mike",cad:{...DEF_CAD}},r.settings); lsSave(); setSave("Synced (Supabase)"); render(); }catch(e){ setSave("Couldn't refresh from Supabase"); }
+}
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") sbRefresh(); });
+function setSave(t){ $("#saveState").textContent=t; }
+function persist(id){
+  if(S.mode==="supabase"){ lsSave(); pending[id]=true; setSave("Saving…"); clearTimeout(timers[id]);
+    timers[id]=setTimeout(()=>{ const body=bodyFor(id);
+      chains[id]=(chains[id]||Promise.resolve()).then(async()=>{ try{
+        const q=body?SB.from(SB_T).upsert({user_id:SBUSER.id,id,data:clone(body),updated_at:new Date().toISOString()},{onConflict:"user_id,id"}):SB.from(SB_T).delete().eq("id",id);
+        const {error}=await q; if(error) throw error; setSave("Synced (Supabase)");
+      }catch(e){ console.error(e); setSave("Supabase save failed — kept in this browser"); } finally{ delete pending[id]; } }); },600);
+    return; }
+  if(S.mode!=="cloud"){ lsSave(); return; }
+  pending[id]=true; setSave("Saving…");
+  clearTimeout(timers[id]);
+  timers[id]=setTimeout(()=>{
+    const body = bodyFor(id);
+    chains[id]=(chains[id]||Promise.resolve()).then(async()=>{
+      try{
+        if(body) await COL.doc(id).set(clone(body)); else await COL.doc(id).delete();
+        setSave("Synced");
+      }catch(e){
+        if(e && e.code==="quota_exceeded") setSave("Storage full — delete old projects");
+        else if(e && e.code==="unavailable"){ await new Promise(r=>setTimeout(r,800+Math.random()*800)); try{ body?await COL.doc(id).set(clone(body)):await COL.doc(id).delete(); setSave("Synced"); }catch(_){ setSave("Save failed — try again"); } }
+        else setSave("Save failed");
+      } finally { delete pending[id]; }
+    });
+  },500);
+}
+function save(p){ p.updated=today(); persist(p.id); }
+function saveSettings(){ persist("_settings"); }
+
+/* ============ analysis ============ */
+function cad(p){ return Object.assign({},DEF_CAD,S.settings.cad||{},p.cad||{}); }
+function contact(p,id){ return (p.contacts||[]).find(c=>c.id===id); }
+function sponsor(p){ return (p.contacts||[]).find(c=>c.sponsor); }
+function primary(p){ return (p.contacts||[]).find(c=>c.primary) || (p.contacts||[]).find(c=>c.side==="Client") || (p.contacts||[])[0]; }
+function followDue(p,a){
+  const c=cad(p);
+  if(a.stage===3 && a.firmDate) return a.firmDate;
+  let d=addBd(a.lastTouch||a.date||today(),c.nudge);
+  if(a.stage===0 && a.due && a.due<d) d=a.due;
+  return d;
+}
+function analyze(p){
+  const t=today(), c=cad(p);
+  const tasks=p.tasks||[], asks=p.asks||[], comms=p.comms||[];
+  const openAsks=asks.filter(a=>a.status!=="Done");
+  const theirAsks=openAsks.filter(a=>a.side==="Client"||a.side==="Vendor");
+  const ourAsks=openAsks.filter(a=>a.side==="Us"||a.side==="Shared");
+  const lastIn=maxDate(comms.filter(x=>x.dir==="in").map(x=>x.date));
+  const lastOut=maxDate(comms.filter(x=>x.dir==="out").map(x=>x.date));
+  const replyOwed=comms.filter(x=>x.dir==="in"&&x.needsReply&&!x.replied);
+  const replyAge=replyOwed.length?Math.max(...replyOwed.map(x=>bdDiff(x.date,t))):0;
+  const followDueList=theirAsks.filter(a=>a.stage<5 && followDue(p,a)<=t);
+  const live=tasks.filter(x=>x.status!=="Done");
+  const overdue=live.filter(x=>x.due && x.due<t);
+  const clientOver=overdue.filter(x=>x.side==="Client"||x.side==="Vendor");
+  const ourOver=overdue.filter(x=>x.side==="Us"||x.side==="Shared");
+  const ourAskOver=ourAsks.filter(a=>a.due && a.due<t);
+  const done=tasks.filter(x=>x.status==="Done").length;
+  const pct=tasks.length?Math.round(done/tasks.length*100):0;
+  const slip=overdue.length?Math.max(...overdue.map(x=>bdDiff(x.due,t))):0;
+  const forecast=p.goLive?addBd(p.goLive,slip):null;
+  const silenceFrom=lastIn||p.kickoff||p.created||t;
+  const silence=Math.max(0,bdDiff(silenceFrom,t));
+  let ball="Nobody", ballWhy="No open asks or tasks in motion — no agreed next step.";
+  if(replyOwed.length){ ball="Us"; ballWhy="They emailed and we haven't answered ("+plural(replyAge,"bus. day")+")."; }
+  else if(theirAsks.length){ ball="Client"; ballWhy=plural(theirAsks.length,"open ask")+" waiting on the client/vendor."; }
+  else if(ourAsks.length||live.some(x=>(x.side==="Us"||x.side==="Shared")&&x.status==="In Progress")){ ball="Us"; ballWhy="Our tasks or commitments are next."; }
+  else if(live.length){ ball="Us"; ballWhy="Open plan tasks but nothing in progress — kick off the next one."; }
+  let mom;
+  if(p.status==="On hold") mom="On hold";
+  else if(p.status==="Live"||p.status==="Closed") mom="Live";
+  else if(ball==="Us") mom=(replyAge>=1||ourOver.length||ourAskOver.length)?"On us":"Moving";
+  else if(silence>=c.dark) mom="Gone dark";
+  else if(silence>=c.stall) mom="Stalled";
+  else if(followDueList.length||ball==="Nobody") mom="Follow-up due";
+  else mom="Moving";
+  let health="G"; const why=[];
+  if(mom==="Stalled"||mom==="Gone dark"){ health="R"; why.push("Client silent "+plural(silence,"bus. day")); }
+  if(slip>5){ health="R"; why.push("Forecast "+slip+" bus. days past go-live"); }
+  const glIn=p.goLive?bdDiff(t,p.goLive):999;
+  if(glIn>=0&&glIn<=10&&theirAsks.length){ health="R"; why.push("Go-live in "+glIn+" bus. days with "+theirAsks.length+" client ask(s) open"); }
+  if(health!=="R"){ if(mom==="On us"||mom==="Follow-up due"||slip>0||overdue.length){ health="A"; if(overdue.length) why.push(plural(overdue.length,"overdue task")); if(mom==="On us") why.push("Ball is with us"); if(mom==="Follow-up due") why.push("Follow-up due"); } }
+  if(p.healthOverride) health=p.healthOverride;
+  const clientContacts=(p.contacts||[]).filter(x=>x.side==="Client");
+  const lastTouch=maxDate([lastIn,lastOut]);
+  return {openAsks,theirAsks,ourAsks,lastIn,lastOut,lastTouch,replyOwed,replyAge,followDueList,overdue,clientOver,ourOver,ourAskOver,pct,slip,forecast,silence,ball,ballWhy,mom,health,why,clientContacts,glIn};
+}
+const MOMCLS={"Moving":"ok","Follow-up due":"warn","On us":"us","Stalled":"bad","Gone dark":"dark","On hold":"hold","Live":"ok"};
+const BALLCLS={"Us":"us","Client":"cl","Nobody":"no"};
+const BALLTXT={"Us":"Ball: Us","Client":"Ball: Client","Nobody":"Ball: Nobody"};
+function momChip(m){ return `<span class="chip ${MOMCLS[m]}">${esc(m)}</span>`; }
+function ballChip(b){ return `<span class="chip ${BALLCLS[b]}">● ${BALLTXT[b]}</span>`; }
+function sideChip(s){ const c={Us:"us",Client:"cl",Vendor:"dark",Shared:"line"}[s]||"line"; return `<span class="chip ${c}">${esc(s)}</span>`; }
+function ladder(st){ let h='<span class="ladder" title="'+esc(STAGES[st]||"")+'">'; for(let i=1;i<=5;i++) h+=`<i class="${i<=st?"on":""} ${st>=4&&i<=st?"hot":""}"></i>`; return h+"</span>"; }
+
+/* ============ action queue ============ */
+function queue(){
+  const t=today(), items=[];
+  Object.values(S.projects).forEach(p=>{
+    if(p.status==="Closed") return;
+    const A=analyze(p), sn=p.snooze||{};
+    const push=(key,o)=>{ if(sn[key] && sn[key]>t) return; items.push(Object.assign({key,pid:p.id,client:p.client},o)); };
+    if(p.status==="On hold"){
+      const lastIn=A.lastIn, holdSince=p.holdSince||p.updated;
+      if(lastIn && holdSince && lastIn>=holdSince) push("reeng",{pri:85,grp:"reply",title:"They're back — re-engage and re-baseline",detail:"Client reached out after the hold. Confirm owners and reset dates before work resumes.",acts:[["Draft re-engagement","draft","reengage"],["Open","open"]]});
+      return;
+    }
+    if(p.status==="Live") return;
+    A.replyOwed.forEach(m=>{
+      const age=bdDiff(m.date,t); const who=contact(p,m.contactId);
+      push("reply-"+m.id,{pri:100+age,grp:"reply",title:"Reply owed: "+(m.subject||"their message"),detail:(who?who.name+" · ":"")+"received "+fmt(m.date)+" ("+(age?plural(age,"bus. day")+" waiting":"today")+")"+(m.summary?" — "+m.summary:""),acts:[["Draft reply","draft","reply",{commId:m.id,contactId:m.contactId}],["Mark answered","answered",null,{commId:m.id}],["Open","open"]]});
+    });
+    (p.scope?.log||[]).filter(r=>r.decision==="Pending").forEach(r=>{
+      const age=bdDiff(r.date,t);
+      push("scope-"+r.id,{pri:95+age,grp:"reply",title:"Scope request waiting on your answer",detail:"“"+r.request+"” — "+(r.verdict?"checker says: "+r.verdict:"not checked yet")+(age?" · "+plural(age,"bus. day")+" old":""),acts:[["Run scope check","scopecheck",null,{scopeId:r.id}],["Open","open","scope"]]});
+    });
+    A.theirAsks.forEach(a=>{
+      if(a.stage>=5) return;
+      const due=followDue(p,a); if(due>t) return;
+      const late=bdDiff(due,t); const tpl=NEXT_TPL[a.stage];
+      const lbl={nudge1:"Send friendly check-in",nudge2:"Send second follow-up",firm:"Set a reply-by date",escalate:"Escalate to sponsor",hold:"Send on-hold notice"}[tpl];
+      const sp=sponsor(p);
+      let detail=STAGES[a.stage]+" "+(a.lastTouch?fmt(a.lastTouch):fmt(a.date))+(late?" · follow-up "+plural(late,"bus. day")+" overdue":" · follow-up due today");
+      if(tpl==="escalate"&&!sp) detail+=" · No sponsor on file — add one in People";
+      push("ask-"+a.id+"-"+a.stage,{pri:(a.stage>=3?88:78)+late,grp:"follow",title:lbl+": "+a.text,detail,stage:a.stage,acts:[["Draft "+(tpl==="hold"?"notice":"email"),"draft",tpl,{askId:a.id}],["Log their reply","logreply",null,{askId:a.id}],["Snooze 1 day","snooze"]]});
+    });
+    if(A.ball==="Nobody") push("nostep",{pri:72,grp:"follow",title:"No agreed next step",detail:"Nothing is open on either side. Stalls start here — send a next-steps email with an owner and a date.",acts:[["Draft next steps","draft","asklist"],["Add an ask","addask"],["Open","open"]]});
+    A.ourAskOver.forEach(a=>push("our-"+a.id,{pri:70+bdDiff(a.due,t),grp:"ours",title:"You promised: "+a.text,detail:"Due "+fmt(a.due)+" — "+plural(bdDiff(a.due,t),"bus. day")+" late",acts:[["Mark done","askdone",null,{askId:a.id}],["Open","open","asks"]]}));
+    A.ourOver.slice(0,4).forEach(x=>push("task-"+x.id,{pri:60+bdDiff(x.due,t),grp:"ours",title:"Overdue task: "+x.name,detail:(x.code?x.code+" · ":"")+"due "+fmt(x.due)+" · "+(x.owner||x.side),acts:[["Mark done","taskdone",null,{taskId:x.id}],["Open plan","open","plan"]]}));
+    if(A.ourOver.length>4) push("task-more",{pri:60,grp:"ours",title:(A.ourOver.length-4)+" more overdue tasks",detail:"Re-plan dates so the forecast is honest.",acts:[["Open plan","open","plan"]]});
+    A.clientOver.forEach(x=>{ if((p.asks||[]).some(a=>a.taskId===x.id&&a.status!=="Done")) return;
+      push("ctask-"+x.id,{pri:66+bdDiff(x.due,t),grp:"follow",title:"Client task overdue, no ask logged: "+x.name,detail:"Due "+fmt(x.due)+". Turn it into a tracked ask so the follow-up ladder starts.",acts:[["Create ask","taskask",null,{taskId:x.id}],["Open plan","open","plan"]]}); });
+    const soon=(p.tasks||[]).filter(x=>(x.side==="Client"||x.side==="Vendor")&&x.status!=="Done"&&x.due&&x.due>=t&&bdDiff(t,x.due)<=2);
+    if(soon.length) push("soon",{pri:45,grp:"keep",title:"Pre-remind: "+plural(soon.length,"client task")+" due in 2 bus. days",detail:soon.map(x=>x.name).slice(0,3).join(" · "),acts:[["Draft reminder","draft","asklist"],["Snooze 1 day","snooze"]]});
+    const cd=cad(p); const lt=A.lastOut;
+    if(!lt || bdDiff(lt,t)>=cd.status) push("status",{pri:50,grp:"keep",title:"Status update due",detail:"Last email out: "+(lt?fmt(lt)+" ("+ago(lt)+")":"none logged")+". Share progress — even when it isn't good.",acts:[["Draft status update","draft","status"],["Snooze 1 day","snooze"]]});
+    if(A.glIn>=0&&A.glIn<=10&&A.theirAsks.length) push("glrisk",{pri:90,grp:"follow",title:"Go-live in "+plural(A.glIn,"bus. day")+" with "+plural(A.theirAsks.length,"open client ask"),detail:"Confirm the date is still real, or reset it now — not on go-live eve.",acts:[["Draft open-items email","draft","asklist"],["Open","open"]]});
+    if(A.clientContacts.length<3||!sponsor(p)) push("thread",{pri:20,grp:"heads",title:"Single-threaded"+(!sponsor(p)?" — no executive sponsor":""),detail:A.clientContacts.length+" client contact(s) on file. More named stakeholders keep projects moving when one person goes quiet.",acts:[["Add people","open","people"],["Snooze 1 day","snooze"]]});
+  });
+  // time nudges
+  const active=Object.values(S.projects).filter(p=>p.status==="Active");
+  if(active.length || allEntries().length){
+    const yd=addBd(today(),-1);
+    if(!allEntries().some(e=>e.date===yd) && !(S.settings.snoozeTime>today())) items.push({key:"timelog",pid:null,client:"Time",pri:42,grp:"keep",title:"No time logged for "+fmt(yd),detail:"Log it while you still remember — same-day entry is far more accurate than end-of-week guessing.",acts:[["Log time","gotime"],["Snooze 1 day","snoozetime"]]});
+  }
+  Object.values(S.projects).forEach(p=>{ if(p.status!=="Active"||!Number(p.budgetHours)) return; const b=burn(p,analyze(p));
+    if(b.used>=0.75) items.push({key:"burn-"+p.id,pid:p.id,client:p.client,pri:b.used>=1?92:b.used>=0.9?80:55,grp:b.used>=0.9?"follow":"heads",title:"Hours budget "+Math.round(b.used*100)+"% used",detail:fmtH(b.mins)+" of "+p.budgetHours+" h logged with the plan "+b.pct+"% complete"+(b.ratio>1.15?" — burning faster than progress":"")+".",acts:[["Open time","open","time"],["Draft status update","draft","status"]]}); });
+  return items.sort((a,b)=>b.pri-a.pri);
+}
+
+/* ============ email templates ============ */
+const TEMPLATES = {
+ reply:{n:"Reply to their message"}, nudge1:{n:"Friendly check-in (follow-up 1)"}, nudge2:{n:"Second follow-up (impact)"},
+ firm:{n:"Reply-by date (follow-up 3)"}, escalate:{n:"Sponsor escalation"}, hold:{n:"On-hold notice"},
+ reengage:{n:"Re-engagement / re-baseline"}, status:{n:"Weekly status update"}, asklist:{n:"Open items + next steps"},
+ recap:{n:"Meeting recap"}, scope_hold:{n:"Scope: holding reply"}, scope_yes:{n:"Scope: yes, in scope"},
+ scope_cr:{n:"Scope: change request"}, scope_trade:{n:"Scope: trade-off"}, scope_later:{n:"Scope: park for after go-live"}, scope_gw:{n:"Scope: one-time courtesy"}
+};
+function buildEmail(tpl,p,o={}){
+  const A=analyze(p), me=S.settings.me||"Mike", t=today();
+  const ask=(p.asks||[]).find(a=>a.id===o.askId);
+  const sr=(p.scope?.log||[]).find(r=>r.id===o.scopeId);
+  let to=o.contactId?contact(p,o.contactId):ask&&ask.contactId?contact(p,ask.contactId):primary(p);
+  if(tpl==="escalate"&&sponsor(p)) to=sponsor(p);
+  const hi="Hi "+firstName(to&&to.name)+",";
+  const gl=p.goLive?fmt(p.goLive):"go-live";
+  const list=A.theirAsks.map(a=>"• "+a.text+(a.due?" (needed by "+fmt(a.due)+")":"")).join("\n")||"• Nothing outstanding on your side right now.";
+  const ourList=A.ourAsks.map(a=>"• "+a.text+(a.due?" — by "+fmt(a.due):"")).join("\n");
+  const firmDate=o.firmDate||(ask&&ask.firmDate)||addBd(t,3);
+  const sig="\n\nThanks,\n"+me;
+  const daysOpen=ask?bdDiff(ask.date,t):0;
+  const by=addBd(t,2);
+  let subj="",body="";
+  switch(tpl){
+   case "reply":{ const m=(p.comms||[]).find(x=>x.id===o.commId); subj="RE: "+(m&&m.subject||p.client); body=hi+"\n\nThanks for this. [Answer / decision]\n\nNext step: [who] will [what] by [date]."+sig; break; }
+   case "nudge1": subj=p.client+": quick check-in — "+(ask?ask.text:"open item"); body=hi+"\n\nChecking in on one item: "+(ask?ask.text:"[item]")+"."+(ask&&ask.due?" We had this down for "+fmt(ask.due)+".":"")+"\n\nIs anything blocking it on your side? If someone else is better placed to help, point me to them and I'll take it from there."+sig; break;
+   case "nudge2": subj="Follow-up: "+(ask?ask.text:"open item")+" — keeps "+gl+" on track"; body=hi+"\n\nFollowing up on "+(ask?ask.text:"[item]")+", open for "+plural(daysOpen,"business day")+".\n\nThis is on the path to "+gl+" — the next steps can't start until it's in. Could you send it, or tell me a date that works?"+sig; break;
+   case "firm": subj="Reply needed by "+fmt(firmDate)+": "+(ask?ask.text:"open item"); body=hi+"\n\nTo keep "+gl+" on schedule, we need "+(ask?ask.text.charAt(0).toLowerCase()+ask.text.slice(1):"[item]")+" by "+fmt(firmDate)+".\n\nIf we don't have it by then, I'll check in with "+(sponsor(p)?firstName(sponsor(p).name):"your project sponsor")+" so we can agree on a new plan together. Are we aligned on this date?"+sig; break;
+   case "escalate": subj=p.client+" implementation: need your help to unblock "+gl; body=hi+"\n\nI'd like your help on a few items that are holding up "+gl+":\n\n"+A.theirAsks.map(a=>"• "+a.text+" — open "+plural(bdDiff(a.date,t),"business day")).join("\n")+"\n\nImpact: each week these stay open moves go-live by about the same amount.\n\nCould you help us get an owner and a date on these, or set up 15 minutes this week? Happy to work around your calendar."+sig; break;
+   case "hold": subj=p.client+" implementation: moving to on hold"; body=hi+"\n\nWe haven't been able to connect on the open items below, so we're placing the project on hold as of "+fmt(t)+":\n\n"+list+"\n\nWhen you're ready to restart, reply here and we'll set up a quick call to confirm owners and new dates. Please allow about five business days to get the team back on the schedule."+sig; break;
+   case "reengage": subj="Restarting "+p.client+" — proposed plan"; body=hi+"\n\nGreat to hear from you. To restart cleanly, I'd like 30 minutes to confirm:\n\n• Who owns each open item on your side\n• Updated dates, including a new go-live\n• Anything that changed while we were paused\n\nCould you send two times that work this week?"+sig; break;
+   case "status": subj=p.client+" status — week of "+fmt(t); body=hi+"\n\nHere's where we are.\n\nOverall: "+({G:"On track",A:"Some risk",R:"At risk"}[A.health])+" · "+A.pct+"% complete · go-live "+gl+(A.slip?" (forecast "+fmt(A.forecast)+")":"")+"\n\nDone recently:\n"+((p.tasks||[]).filter(x=>x.status==="Done"&&x.due&&bdDiff(x.due,t)<=5).map(x=>"• "+x.name).join("\n")||"• [add]")+"\n\nNext up (us):\n"+(ourList||(p.tasks||[]).filter(x=>x.status!=="Done"&&(x.side==="Us"||x.side==="Shared")).slice(0,3).map(x=>"• "+x.name+(x.due?" — "+fmt(x.due):"")).join("\n")||"• [add]")+"\n\nWaiting on you:\n"+list+"\n\nRisks: "+(A.why.length?A.why.join("; "):"none right now")+sig; break;
+   case "asklist": subj=p.client+": open items and next steps"; body=hi+"\n\nTo keep things moving toward "+gl+", here's what's open on your side:\n\n"+list+"\n\nAnd on ours:\n"+(ourList||"• [our next step and date]")+"\n\nCould you confirm owners and dates by "+fmt(by)+"?"+sig; break;
+   case "recap": subj="Recap: "+p.client+" — "+fmt(t); body=hi+"\n\nThanks for the time today. Recap:\n\nDecisions:\n• [decision]\n\nAction items:\n• [Client — owner] [item] by [date]\n• ["+me+"] [item] by [date]\n\nNext meeting: [date/time]\n\nIf I missed anything, reply by "+fmt(by)+"."+sig; break;
+   case "scope_hold": subj="RE: "+(sr?sr.request:"your request"); body=hi+"\n\nThanks for raising this — good idea. Let me check it against our signed scope and the timeline, and I'll come back to you by "+fmt(by)+" with how we can handle it."+sig; break;
+   case "scope_yes": subj="RE: "+(sr?sr.request:"your request"); body=hi+"\n\nGood news — this is covered in our current scope. We'll handle it as part of [phase/task], with no change to "+gl+"."+sig; break;
+   case "scope_cr": subj="Change request: "+(sr?sr.request:"[request]"); body=hi+"\n\nThanks for the request: "+(sr?sr.request:"[request]")+".\n\nThis falls outside our signed scope, so here's what it would take:\n\n• Effort: about "+(sr&&sr.hours?Math.max(1,Math.round(sr.hours*2)):"[X]")+" hours (including testing and documentation)\n• Timeline: [no change / moves "+gl+" by X days]\n• Cost: [per the change process in our agreement]\n\nOptions:\n1. Add it now through a change request (needs your written approval before we start)\n2. Swap it for something currently in scope of similar size\n3. Plan it for after go-live\n\nWhich works best for you?"+sig; break;
+   case "scope_trade": subj="RE: "+(sr?sr.request:"your request"); body=hi+"\n\nWe can take on "+(sr?sr.request:"[request]")+" within the current timeline if we move [in-scope item] to after go-live. Both are about the same effort.\n\nWhich matters more for "+gl+"?"+sig; break;
+   case "scope_later": subj="RE: "+(sr?sr.request:"your request"); body=hi+"\n\nThanks — I've added "+(sr?sr.request:"[request]")+" to our post-go-live list. It isn't in the current scope, and adding it now would put "+gl+" at risk.\n\nOnce you're live, we'll review the list together and scope the items you want."+sig; break;
+   case "scope_gw": subj="RE: "+(sr?sr.request:"your request"); body=hi+"\n\nWe can take care of this one as a one-time courtesy. Similar requests going forward would go through our change request process, so they get proper time in the plan."+sig; break;
+  }
+  return {to,subj,body};
+}
+
+/* ============ sample data ============ */
+function planFromTemplate(kick){
+  return TPL.map(r=>({id:uid("t"),code:r[0],phase:r[1],name:r[2],owner:r[3],side:r[4],status:"Not Started",start:addBd(kick,r[5]),due:addBd(kick,r[6]),deliv:r[7]}));
+}
+function sampleData(){
+  const t=today(), me=S.settings.me||"Mike", D=n=>addBd(t,n);
+  const mk=(o)=>Object.assign({id:uid("p"),created:t,status:"Active",product:"",lead:me,contacts:[],tasks:[],asks:[],comms:[],notes:"",snooze:{},scope:{inScope:[],outScope:[],assumptions:"",goodwill:4,smallLine:2,log:[]}},o);
+  // 1. Cedar Valley
+  const kick=D(-24);
+  const p1=mk({client:"Cedar Valley Home Care",product:"Platform A → MJN Care Solutions (7-year data migration)",kickoff:kick,goLive:addBd(kick,50)});
+  p1.tasks=planFromTemplate(kick);
+  p1.tasks.forEach(x=>{ if(x.due<D(-3)) x.status="Done"; else if(x.start<=t) x.status="In Progress"; });
+  const tk=c=>p1.tasks.find(x=>x.code===c);
+  ["2.4","DD.2"].forEach(c=>{ const x=tk(c); if(x){ x.status="In Progress"; } });
+  const c1={id:uid("c"),name:"Dana Ruiz",role:"Client PM",email:"dana.ruiz@example.com",side:"Client",primary:true};
+  const c2={id:uid("c"),name:"Sam Patel",role:"Client IT",email:"sam.patel@example.com",side:"Client"};
+  const c3={id:uid("c"),name:"Lee Carter",role:"Client Data Owner",email:"lee.carter@example.com",side:"Client"};
+  const c4={id:uid("c"),name:"Pat Morgan",role:"Executive Director (sponsor)",email:"pat.morgan@example.com",side:"Client",sponsor:true};
+  const c5={id:uid("c"),name:"ScanRight",role:"Scanning vendor",email:"ops@example.com",side:"Vendor"};
+  p1.contacts=[c1,c2,c3,c4,c5];
+  p1.asks=[
+    {id:uid("a"),code:"A004",text:"Confirm pre-2019 records are archive-only",side:"Client",contactId:c3.id,date:D(-11),due:D(-7),status:"Open",stage:2,lastTouch:D(-3),source:"Email"},
+    {id:uid("a"),code:"A005",text:"Decide unique ID format (client # vs. MRN)",side:"Client",contactId:c1.id,date:D(-6),due:D(-2),status:"Open",stage:0,lastTouch:D(-6),source:"Email"},
+    {id:uid("a"),code:"A006",text:"Approve outsourced scanning vendor and budget",side:"Client",contactId:c1.id,date:D(-8),due:D(-4),status:"Open",stage:1,lastTouch:D(-4),source:"Email"},
+    {id:uid("a"),code:"A008",text:"Send indexing metadata spec aligned to target doc fields",side:"Us",date:D(-5),due:D(-1),status:"Open",stage:0,source:"Call"},
+    {id:uid("a"),code:"A002",text:"Send legacy systems list and sample exports",side:"Client",contactId:c2.id,date:D(-24),due:D(-17),status:"Done",stage:1,lastTouch:D(-19),source:"Kickoff"}
+  ];
+  p1.comms=[
+    {id:uid("m"),date:D(-24),dir:"out",channel:"Meeting",contactId:c1.id,subject:"Kickoff",summary:"Goals, scope, timeline aligned"},
+    {id:uid("m"),date:D(-17),dir:"in",channel:"Email",contactId:c2.id,subject:"Legacy systems list + exports",summary:"Sent exports",needsReply:false},
+    {id:uid("m"),date:D(-6),dir:"in",channel:"Email",contactId:c1.id,subject:"ID format question",summary:"Asked which ID we recommend",needsReply:false},
+    {id:uid("m"),date:D(-4),dir:"out",channel:"Email",contactId:c1.id,subject:"Vendor approval check-in",summary:"Nudge on A006"},
+    {id:uid("m"),date:D(-2),dir:"in",channel:"Email",contactId:c3.id,subject:"RE: archive-only question",summary:"Lee asked if paper charts count as records — needs an answer",needsReply:true}
+  ];
+  p1.scope.inScope=["Client demographics, visits, and documents — last 7 years","One test load and one production load","Field mapping, cleansing, and exception list","Reconciliation report (counts + control totals)","Admin training — 2 sessions","Scanning vendor coordination (vendor contracted by client)"];
+  p1.scope.outScope=["Billing / AR history","Custom reports or dashboards","Interfaces to payroll or EVV","Data older than 7 years (archive only)","Extra test loads beyond one","End-user training"];
+  p1.scope.assumptions="Client provides exports within 5 business days of request. Client Data Owner resolves exceptions within 3 business days.";
+  p1.scope.log=[
+    {id:uid("s"),date:D(-14),request:"Rename two picklist values after load",by:"Dana Ruiz",verdict:"Goodwill",hours:0.5,decision:"Goodwill",notes:"One-time courtesy, told Dana"},
+    {id:uid("s"),date:D(-1),request:"Can you also bring over the 2015–2018 visit notes?",by:"Lee Carter",verdict:"",hours:0,decision:"Pending",notes:""}
+  ];
+  // 2. Brookside — gone dark
+  const k2=D(-40);
+  const p2=mk({client:"Brookside Behavioral Health",product:"EHR conversion",kickoff:k2,goLive:D(12)});
+  const b1={id:uid("c"),name:"Jordan Lee",role:"Practice Manager",email:"jordan@example.com",side:"Client",primary:true};
+  p2.contacts=[b1];
+  p2.tasks=[
+    {id:uid("t"),code:"1",phase:"Discovery",name:"Kickoff",owner:"Lead / Client",side:"Shared",status:"Done",start:k2,due:k2},
+    {id:uid("t"),code:"2",phase:"Build",name:"Client sends production extract",owner:"Client IT",side:"Client",status:"In Progress",start:D(-22),due:D(-15)},
+    {id:uid("t"),code:"3",phase:"Build",name:"Test load + validation",owner:"Lead",side:"Us",status:"Not Started",start:D(-14),due:D(-6)},
+    {id:uid("t"),code:"4",phase:"Go-live",name:"UAT sign-off",owner:"Client PM",side:"Client",status:"Not Started",start:D(5),due:D(9)},
+    {id:uid("t"),code:"5",phase:"Go-live",name:"Go-live / cutover",owner:"Lead / Client",side:"Shared",status:"Not Started",start:D(12),due:D(12)}
+  ];
+  p2.asks=[{id:uid("a"),code:"A1",text:"Send the production data extract",side:"Client",contactId:b1.id,date:D(-22),due:D(-15),status:"Open",stage:3,lastTouch:D(-6),firmDate:D(-3),taskId:p2.tasks[1].id,source:"Email"}];
+  p2.comms=[{id:uid("m"),date:D(-18),dir:"in",channel:"Email",contactId:b1.id,subject:"Extract timing",summary:"Said IT was slammed, end of week"},{id:uid("m"),date:D(-6),dir:"out",channel:"Email",contactId:b1.id,subject:"Reply needed by date",summary:"Firm date set"}];
+  p2.scope.inScope=["Conversion of active patients, appointments, and balances","One test load"];p2.scope.outScope=["Clinical notes older than 3 years","Custom forms"];
+  // 3. Harbor Point — moving, reply owed
+  const k3=D(-8);
+  const p3=mk({client:"Harbor Point Clinic",product:"Scheduling module rollout",kickoff:k3,goLive:D(30)});
+  const h1={id:uid("c"),name:"Riley Brooks",role:"Clinic Administrator",email:"riley@example.com",side:"Client",primary:true,sponsor:true};
+  const h2={id:uid("c"),name:"Casey Nguyen",role:"Front Desk Lead",email:"casey@example.com",side:"Client"};
+  const h3={id:uid("c"),name:"Morgan Diaz",role:"IT Contact",email:"morgan@example.com",side:"Client"};
+  p3.contacts=[h1,h2,h3];
+  p3.tasks=[
+    {id:uid("t"),code:"1",phase:"Setup",name:"Kickoff",owner:"Lead / Client",side:"Shared",status:"Done",start:k3,due:k3},
+    {id:uid("t"),code:"2",phase:"Setup",name:"Configure providers and schedules",owner:"Lead",side:"Us",status:"In Progress",start:D(-3),due:D(4)},
+    {id:uid("t"),code:"3",phase:"Setup",name:"Client reviews appointment types",owner:"Front Desk Lead",side:"Client",status:"Not Started",start:D(1),due:D(2)},
+    {id:uid("t"),code:"4",phase:"Train",name:"Front desk training",owner:"Lead",side:"Us",status:"Not Started",start:D(20),due:D(22)},
+    {id:uid("t"),code:"5",phase:"Go-live",name:"Go-live",owner:"Lead / Client",side:"Shared",status:"Not Started",start:D(30),due:D(30)}
+  ];
+  p3.asks=[{id:uid("a"),code:"A1",text:"Send provider list with hours",side:"Client",contactId:h2.id,date:D(-5),due:D(-1),status:"Done",stage:0,lastTouch:D(-5),source:"Meeting"}];
+  p3.comms=[{id:uid("m"),date:D(-8),dir:"out",channel:"Meeting",contactId:h1.id,subject:"Kickoff",summary:""},{id:uid("m"),date:D(-1),dir:"in",channel:"Email",contactId:h2.id,subject:"Provider list attached + question on double-booking",summary:"Wants to know if double-booking can be limited per provider",needsReply:true}];
+  p3.scope.inScope=["Scheduling module setup for 1 location","Front desk training — 1 session","Appointment type configuration (up to 25)"];p3.scope.outScope=["Patient portal","Additional locations","Reminder text campaigns"];
+  return [p1,p2,p3];
+}
+
+/* ============ rendering ============ */
+function setRoute(){
+  const h=(location.hash||"#today").slice(1);
+  if(S.projects[h] || /^p[a-z0-9]{6,}$/.test(h)){ S.route="project"; S.pid=h; } else S.route=["today","board","scope","time","playbook"].includes(h)?h:"today";
+  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.r===S.route));
+}
+function render(){
+  setRoute();
+  const v=$("#view");
+  if(!S.loaded){ v.innerHTML='<div class="empty">Loading…</div>'; return; }
+  const banner = S.mode==="local" ? '<div class="banner">Saved in this browser on this device. Use Settings → Download backup regularly; restore it on another device to move your data.</div>' : "";
+  const html = ({today:vToday,board:vBoard,scope:vScope,time:vTime,playbook:vPlaybook,project:vProject})[S.route]();
+  const keep={}; const af=document.activeElement&&document.activeElement.id;
+  ["t_quick","t_date","t_dur","t_pid","t_type","t_bill","t_note"].forEach(id=>{ const el=document.getElementById(id); if(el&&!S._clearTime) keep[id]=el.value; });
+  S._clearTime=false;
+  v.innerHTML = banner + html;
+  tickTimer();
+  if(S.route==="time"){ Object.entries(keep).forEach(([id,val])=>{ const el=document.getElementById(id); if(el) el.value=val; }); wireTime(); if(af&&document.getElementById(af)) document.getElementById(af).focus(); }
+}
+function renderQuiet(){ /* refresh background view without killing an open modal */ const v=$("#view"); setRoute(); if(S.loaded){ const banner = S.mode==="local" ? '<div class="banner">Saving in this browser only.</div>' : ""; v.innerHTML=banner+({today:vToday,board:vBoard,scope:vScope,time:vTime,playbook:vPlaybook,project:vProject})[S.route](); } tickTimer(); }
+function emptyState(){
+  return `<div class="card empty"><h2 style="margin-top:0">No projects yet</h2><p>Add your first client, or load three sample projects to see how the follow-up queue works.</p>
+  <div class="row" style="justify-content:center"><button class="btn pri" data-a="new">+ New project</button><button class="btn" data-a="sample">Load sample projects</button></div></div>`;
+}
+function portfolioKpis(){
+  const ps=Object.values(S.projects).filter(p=>p.status!=="Closed");
+  const As=ps.map(p=>[p,analyze(p)]);
+  const n=f=>As.filter(f).length;
+  return `<div class="kpis">
+   <div class="kpi us" data-a="filter" data-f="us"><b>${n(([p,A])=>A.ball==="Us"&&p.status==="Active")}</b><span>Ball with us</span></div>
+   <div class="kpi cl" data-a="filter" data-f="client"><b>${n(([p,A])=>A.ball==="Client"&&p.status==="Active")}</b><span>Waiting on client</span></div>
+   <div class="kpi bad" data-a="filter" data-f="stalled"><b>${n(([p,A])=>A.mom==="Stalled"||A.mom==="Gone dark")}</b><span>Stalled or dark</span></div>
+   <div class="kpi" data-a="filter" data-f="nostep"><b>${n(([p,A])=>A.ball==="Nobody"&&p.status==="Active")}</b><span>No next step</span></div>
+   <div class="kpi" data-a="filter" data-f="golive"><b>${n(([p,A])=>A.glIn>=0&&A.glIn<=20&&p.status==="Active")}</b><span>Go-lives in 20 bus. days</span></div>
+  </div>`;
+}
+function vToday(){
+  if(!Object.keys(S.projects).length) return emptyState();
+  const q=queue();
+  const groups=[["reply","Reply now","They're waiting on you."],["follow","Follow up","The ball is in their court — keep it moving."],["ours","Your commitments","Things you owe."],["keep","Keep it warm","Proactive touches that prevent stalls."],["heads","Heads-up","Risks to fix when you have a minute."]];
+  let h=`<h1>Today</h1><p class="sub">${fmt(today())} · ${plural(q.length,"action")} across ${plural(Object.values(S.projects).filter(p=>p.status==="Active").length,"active project")}</p>`+portfolioKpis();
+  if(!q.length) h+='<div class="card empty">All clear. Every project has a next step and nobody is waiting on you.</div>';
+  groups.forEach(([g,t,s])=>{
+    const its=q.filter(i=>i.grp===g); if(!its.length) return;
+    h+=`<div class="q-group"><h2>${t} <span class="chip line">${its.length}</span> <span class="small" style="font-weight:400">${s}</span></h2>`;
+    its.forEach(i=>{
+      const cls=i.pri>=85?"p-hi":i.pri>=55?"p-md":"p-lo";
+      h+=`<div class="q-item ${cls}"><div class="q-main"><div class="q-client">${esc(i.client)}</div><div class="q-title">${esc(i.title)} ${i.stage!=null?ladder(i.stage):""}</div><div class="q-detail">${esc(i.detail)}</div></div><div class="q-acts">`;
+      i.acts.forEach(([lbl,act,arg,extra])=>{ h+=`<button class="btn sm ${act==="draft"?"pri":""}" data-a="q" data-act="${act}" data-arg="${esc(arg||"")}" data-pid="${i.pid||""}" data-key="${esc(i.key)}" data-x='${esc(JSON.stringify(extra||{}))}'>${esc(lbl)}</button>`; });
+      h+=`</div></div>`;
+    });
+    h+=`</div>`;
+  });
+  return h;
+}
+function vBoard(){
+  if(!Object.keys(S.projects).length) return emptyState();
+  const f=S.filter;
+  let rows=Object.values(S.projects).map(p=>[p,analyze(p)]);
+  const F={all:()=>true,active:([p])=>p.status==="Active",us:([p,A])=>A.ball==="Us"&&p.status==="Active",client:([p,A])=>A.ball==="Client"&&p.status==="Active",stalled:([p,A])=>A.mom==="Stalled"||A.mom==="Gone dark",nostep:([p,A])=>A.ball==="Nobody"&&p.status==="Active",golive:([p,A])=>A.glIn>=0&&A.glIn<=20&&p.status==="Active",hold:([p])=>p.status==="On hold",live:([p])=>p.status==="Live"||p.status==="Closed"};
+  rows=rows.filter(F[f]||F.all);
+  const order={"Gone dark":0,"Stalled":1,"On us":2,"Follow-up due":3,"Moving":4,"On hold":5,"Live":6};
+  rows.sort((a,b)=>order[a[1].mom]-order[b[1].mom]||b[1].silence-a[1].silence);
+  const chips=[["all","All"],["active","Active"],["us","Ball with us"],["client","Waiting on client"],["stalled","Stalled / dark"],["nostep","No next step"],["golive","Go-live soon"],["hold","On hold"],["live","Live / closed"]];
+  let h=`<h1>Board</h1><p class="sub">Every client: who has the ball, how long since they replied, and what happens next.</p>`+portfolioKpis();
+  h+=`<div class="filters">${chips.map(([k,l])=>`<button class="fchip ${f===k?"on":""}" data-a="filter" data-f="${k}">${l}</button>`).join("")}</div>`;
+  h+=`<div class="tbl"><table class="bt"><thead><tr><th>Client</th><th>Ball</th><th>Momentum</th><th class="hide-m">Last reply from client</th><th>Next action</th><th class="hide-m">Go-live / forecast</th><th class="hide-m">Done</th></tr></thead><tbody>`;
+  if(!rows.length) h+=`<tr><td colspan="7" class="empty">Nothing matches this filter.</td></tr>`;
+  rows.forEach(([p,A])=>{
+    let next="—";
+    if(A.replyOwed.length) next="Reply to "+(contact(p,A.replyOwed[0].contactId)?.name||"client");
+    else if(A.followDueList.length){ const a=A.followDueList[0]; next=(["Check in","2nd follow-up","Set reply-by date","Escalate","On-hold notice"][a.stage])+": "+a.text; }
+    else if(A.theirAsks.length){ const a=A.theirAsks.slice().sort((x,y)=>followDue(p,x)<followDue(p,y)?-1:1)[0]; next="Next nudge "+fmt(followDue(p,a))+": "+a.text; }
+    else if(A.ourAsks.length) next="You: "+A.ourAsks[0].text;
+    else if(A.ball==="Nobody") next="Agree a next step";
+    h+=`<tr class="click" data-a="open" data-pid="${p.id}"><td><span class="dot ${A.health}"></span> <b>${esc(p.client)}</b><div class="small">${esc(p.product||"")}</div></td>
+      <td>${p.status==="Active"?ballChip(A.ball):`<span class="chip hold">${esc(p.status)}</span>`}</td>
+      <td>${momChip(A.mom)}${A.mom!=="Moving"&&A.mom!=="Live"&&A.mom!=="On hold"&&A.ball!=="Us"?`<div class="small">${A.silence} bus. days quiet</div>`:""}</td>
+      <td class="hide-m">${A.lastIn?fmt(A.lastIn)+`<div class="small">${ago(A.lastIn)}</div>`:'<span class="small">none logged</span>'}</td>
+      <td>${esc(next)}</td>
+      <td class="hide-m">${fmt(p.goLive)}${A.slip?`<div class="over">→ ${fmt(A.forecast)} (+${A.slip})</div>`:""}</td>
+      <td class="hide-m">${A.pct}%</td></tr>`;
+  });
+  return h+`</tbody></table></div>`;
+}
+
+/* ---- project view ---- */
+function vProject(){
+  const p=S.projects[S.pid];
+  if(!p) return `<div class="card empty">Project not found. <a href="#board">Back to board</a></div>`;
+  const A=analyze(p), tab=S.tab;
+  const tabs=[["overview","Overview"],["plan","Plan ("+(p.tasks||[]).length+")"],["asks","Asks ("+A.openAsks.length+" open)"],["comms","Comms log"],["people","People ("+(p.contacts||[]).length+")"],["scope","Scope"],["time","Time ("+fmtH(projMins(p.id))+")"]];
+  let h=`<div class="row"><a href="#board" class="small">← Board</a></div>
+  <div class="ph" style="margin-top:6px"><div class="grow"><h1><span class="dot ${A.health}"></span> ${esc(p.client)}</h1><div class="sub" style="margin:0">${esc(p.product||"")}${p.lead?" · Lead: "+esc(p.lead):""}</div></div>
+  <div class="row">${p.status==="Active"?ballChip(A.ball):""} ${momChip(A.mom)} <button class="btn pri" data-a="compose" data-pid="${p.id}" data-tpl="status">✉ Email</button><button class="btn" data-a="logcomm" data-pid="${p.id}">Log email/call</button></div></div>
+  <div class="tabs">${tabs.map(([k,l])=>`<button class="${tab===k?"on":""}" data-a="tab" data-t="${k}">${l}</button>`).join("")}</div>`;
+  h+=({overview:pOverview,plan:pPlan,asks:pAsks,comms:pComms,people:pPeople,scope:pScope,time:pTime})[tab](p,A);
+  return h;
+}
+function pOverview(p,A){
+  const c=cad(p);
+  let h=`<div class="kpis">
+   <div class="kpi"><b>${A.pct}%</b><span>Plan complete</span></div>
+   <div class="kpi ${A.silence>=c.stall&&A.ball!=="Us"?"bad":""}"><b>${A.lastIn?A.silence:"—"}</b><span>Bus. days since client replied</span></div>
+   <div class="kpi cl"><b>${A.theirAsks.length}</b><span>Asks waiting on client</span></div>
+   <div class="kpi us"><b>${A.replyOwed.length+A.ourAsks.length}</b><span>Replies + commitments we owe</span></div>
+   <div class="kpi ${A.slip?"bad":""}"><b>${fmt(A.forecast||p.goLive)}</b><span>Forecast go-live${A.slip?" (+"+A.slip+" bus. days)":""}</span></div>
+  </div>`;
+  h+=`<div class="grid2"><div class="card"><h3 style="margin-top:0">Why this status</h3>
+    <div class="row">${p.status==="Active"?ballChip(A.ball):""}${momChip(A.mom)}<span class="chip ${A.health==="G"?"ok":A.health==="A"?"warn":"bad"}">Health: ${{G:"Green",A:"Amber",R:"Red"}[A.health]}</span></div>
+    <ul class="why"><li>${esc(A.ballWhy)}</li>${A.why.map(w=>`<li>${esc(w)}</li>`).join("")}
+    <li>Last email out: ${A.lastOut?fmt(A.lastOut)+" ("+ago(A.lastOut)+")":"none logged"} · last in: ${A.lastIn?fmt(A.lastIn):"none logged"}</li></ul></div>
+   <div class="card"><h3 style="margin-top:0">Project</h3><div class="grid2">
+    <label class="f">Client<input data-pf="client" value="${esc(p.client)}"></label>
+    <label class="f">Status<select data-pf="status">${["Active","On hold","Live","Closed"].map(s=>`<option ${p.status===s?"selected":""}>${s}</option>`).join("")}</select></label>
+    <label class="f">Kickoff<input type="date" data-pf="kickoff" value="${esc(p.kickoff||"")}"></label>
+    <label class="f">Go-live<input type="date" data-pf="goLive" value="${esc(p.goLive||"")}"></label>
+    <label class="f">Product / scope line<input data-pf="product" value="${esc(p.product||"")}"></label>
+    <label class="f">Health override<select data-pf="healthOverride"><option value="">Auto</option>${["G","A","R"].map(x=>`<option value="${x}" ${p.healthOverride===x?"selected":""}>${{G:"Green",A:"Amber",R:"Red"}[x]}</option>`).join("")}</select></label>
+   </div></div></div>`;
+  h+=projHoursCard(p,A);
+  h+=`<div class="card"><h3 style="margin-top:0">Follow-up cadence <span class="small" style="font-weight:400">(business days)</span></h3><div class="grid3" style="grid-template-columns:repeat(4,1fr)">
+    <label class="f">Nudge after<input type="number" min="1" data-cad="nudge" value="${c.nudge}"></label>
+    <label class="f">Stalled after<input type="number" min="1" data-cad="stall" value="${c.stall}"></label>
+    <label class="f">Gone dark after<input type="number" min="1" data-cad="dark" value="${c.dark}"></label>
+    <label class="f">Status email every<input type="number" min="1" data-cad="status" value="${c.status}"></label></div>
+    <p class="small" style="margin:0">Each client ask climbs a ladder: check-in → second follow-up → reply-by date → sponsor escalation → on-hold notice. Logging an email against an ask moves it up one rung.</p></div>`;
+  h+=`<div class="card"><h3 style="margin-top:0">Notes</h3><textarea data-pf="notes" rows="4" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:8px">${esc(p.notes||"")}</textarea>
+   <div class="row" style="margin-top:10px"><button class="btn" data-a="exportp" data-pid="${p.id}">Copy project as JSON</button><span class="grow"></span><button class="btn danger" data-a="delp" data-pid="${p.id}">Delete project</button></div></div>`;
+  return h;
+}
+function pPlan(p,A){
+  const t=today(); const tasks=p.tasks||[];
+  let h=`<div class="row" style="margin-bottom:10px"><button class="btn pri" data-a="addtask">+ Task</button><button class="btn" data-a="paste">Paste from Excel</button>${!tasks.length?`<button class="btn" data-a="tpl">Use data migration template</button>`:""}<span class="grow"></span><span class="small">${A.overdue.length} overdue · ${A.pct}% done</span></div>`;
+  if(!tasks.length) return h+`<div class="card empty">No tasks yet. Paste rows straight from your migration workbook (Task ID, Task, Owner, Status, Start, Due…), or start from the 5-step template.</div>`;
+  h+=`<div class="tbl"><table><thead><tr><th>ID</th><th>Task</th><th>Side</th><th class="hide-m">Owner</th><th>Status</th><th class="hide-m">Start</th><th>Due</th><th></th></tr></thead><tbody>`;
+  let ph=null;
+  tasks.forEach(x=>{
+    if(x.phase!==ph){ ph=x.phase; h+=`<tr class="phase-row"><td colspan="8">${esc(ph||"Unphased")}</td></tr>`; }
+    const od=x.status!=="Done"&&x.due&&x.due<t;
+    h+=`<tr><td class="mono">${esc(x.code||"")}</td><td><input class="inl" style="width:100%;min-width:160px" data-tf="name" data-id="${x.id}" value="${esc(x.name)}">${x.deliv?`<div class="small">${esc(x.deliv)}</div>`:""}</td>
+     <td><select class="inl" data-tf="side" data-id="${x.id}">${SIDES.map(s=>`<option ${x.side===s?"selected":""}>${s}</option>`).join("")}</select></td>
+     <td class="hide-m"><input class="inl" data-tf="owner" data-id="${x.id}" value="${esc(x.owner||"")}"></td>
+     <td><select class="inl" data-tf="status" data-id="${x.id}">${TSTAT.map(s=>`<option ${x.status===s?"selected":""}>${s}</option>`).join("")}</select></td>
+     <td class="hide-m"><input class="inl" type="date" data-tf="start" data-id="${x.id}" value="${esc(x.start||"")}"></td>
+     <td><input class="inl ${od?"over":""}" type="date" data-tf="due" data-id="${x.id}" value="${esc(x.due||"")}"></td>
+     <td><div class="row" style="flex-wrap:nowrap">${(x.side==="Client"||x.side==="Vendor")&&x.status!=="Done"?`<button class="btn sm ghost" data-a="taskask" data-id="${x.id}" title="Track as ask">↗ Ask</button>`:""}<button class="btn sm ghost" data-a="deltask" data-id="${x.id}" title="Delete">✕</button></div></td></tr>`;
+  });
+  return h+`</tbody></table></div>`;
+}
+function pAsks(p,A){
+  const t=today(); const asks=(p.asks||[]).slice().sort((a,b)=>(a.status==="Done")-(b.status==="Done")||(a.date<b.date?1:-1));
+  let h=`<div class="row" style="margin-bottom:10px"><button class="btn pri" data-a="addask">+ Ask / action</button><span class="small">Track every request you make (and every promise you make). Whoever owns the open ask has the ball.</span></div>`;
+  if(!asks.length) return h+`<div class="card empty">No asks yet.</div>`;
+  h+=`<div class="tbl"><table><thead><tr><th>ID</th><th>Ask / action</th><th>Owner</th><th>Asked</th><th>Follow-up ladder</th><th>Next touch</th><th></th></tr></thead><tbody>`;
+  asks.forEach(a=>{
+    const ct=contact(p,a.contactId); const theirs=a.side==="Client"||a.side==="Vendor";
+    const nd=a.status==="Done"?"":theirs?followDue(p,a):(a.due||"");
+    const late=nd&&nd<=t;
+    h+=`<tr style="${a.status==="Done"?"opacity:.55":""}"><td class="mono">${esc(a.code||"")}</td><td>${esc(a.text)}${a.notes?`<div class="small">${esc(a.notes)}</div>`:""}</td>
+      <td>${sideChip(a.side)}<div class="small">${esc(ct?ct.name:a.owner||"")}</div></td>
+      <td>${fmt(a.date)}${a.due?`<div class="small">due ${fmt(a.due)}</div>`:""}</td>
+      <td>${theirs&&a.status!=="Done"?ladder(a.stage)+`<div class="small">${STAGES[a.stage]}</div>`:a.status==="Done"?'<span class="chip ok">Done</span>':'<span class="small">our commitment</span>'}</td>
+      <td class="${late?"over":""}">${nd?fmt(nd):"—"}</td>
+      <td><div class="row" style="flex-wrap:nowrap">${a.status!=="Done"&&theirs&&a.stage<5?`<button class="btn sm pri" data-a="q" data-act="draft" data-arg="${NEXT_TPL[a.stage]}" data-pid="${p.id}" data-x='${esc(JSON.stringify({askId:a.id}))}'>Follow up</button>`:""}
+      ${a.status!=="Done"?`<button class="btn sm" data-a="askdone" data-id="${a.id}">Done</button>`:`<button class="btn sm" data-a="askreopen" data-id="${a.id}">Reopen</button>`}
+      <button class="btn sm ghost" data-a="editask" data-id="${a.id}">Edit</button></div></td></tr>`;
+  });
+  return h+`</tbody></table></div>`;
+}
+function pComms(p,A){
+  const cs=(p.comms||[]).slice().sort((a,b)=>a.date<b.date?1:-1);
+  let h=`<div class="row" style="margin-bottom:12px"><button class="btn pri" data-a="logcomm" data-pid="${p.id}">Log email / call / meeting</button><button class="btn" data-a="compose" data-pid="${p.id}" data-tpl="recap">Draft meeting recap</button></div>`;
+  if(!cs.length) return h+`<div class="card empty">Nothing logged yet. Log each email in and out — that's what powers "who has the ball" and the stall timer.</div>`;
+  h+=`<div class="card"><div class="tl">`;
+  cs.forEach(m=>{ const ct=contact(p,m.contactId);
+    h+=`<div class="tl-it ${m.dir}"><div class="row"><b>${m.dir==="in"?"From":"To"} ${esc(ct?ct.name:"client")}</b><span class="chip line">${esc(m.channel)}</span><span class="small">${fmt(m.date)}</span>
+     ${m.dir==="in"&&m.needsReply&&!m.replied?`<span class="chip us">Reply owed</span><button class="btn sm" data-a="q" data-act="answered" data-pid="${p.id}" data-x='${esc(JSON.stringify({commId:m.id}))}'>Mark answered</button>`:""}
+     <span class="grow"></span><button class="btn sm ghost" data-a="delcomm" data-id="${m.id}">✕</button></div>
+     <div>${esc(m.subject||"")}</div>${m.summary?`<div class="small">${esc(m.summary)}</div>`:""}</div>`; });
+  return h+`</div></div>`;
+}
+function pPeople(p,A){
+  const cs=p.contacts||[];
+  let warn="";
+  if(A.clientContacts.length<3) warn+=`<li>Only ${A.clientContacts.length} client contact(s). Name a backup for each key role so one person's vacation doesn't stall the project.</li>`;
+  if(!sponsor(p)) warn+=`<li>No executive sponsor. You need one before you can escalate — get their commitment at kickoff on what happens if their team falls behind.</li>`;
+  let h=warn?`<div class="banner"><b>Thin stakeholder coverage</b><ul class="why" style="margin:4px 0 0">${warn}</ul></div>`:"";
+  h+=`<div class="row" style="margin-bottom:10px"><button class="btn pri" data-a="addperson">+ Person</button></div>`;
+  if(!cs.length) return h+`<div class="card empty">No people yet.</div>`;
+  h+=`<div class="tbl"><table><thead><tr><th>Name</th><th>Role</th><th>Email</th><th>Side</th><th>Primary</th><th>Sponsor</th><th></th></tr></thead><tbody>`;
+  cs.forEach(c=>{ h+=`<tr><td><input class="inl" data-cf="name" data-id="${c.id}" value="${esc(c.name)}"></td><td><input class="inl" data-cf="role" data-id="${c.id}" value="${esc(c.role||"")}"></td><td><input class="inl" data-cf="email" data-id="${c.id}" value="${esc(c.email||"")}"></td>
+   <td><select class="inl" data-cf="side" data-id="${c.id}">${["Client","Vendor","Internal"].map(s=>`<option ${c.side===s?"selected":""}>${s}</option>`).join("")}</select></td>
+   <td><input type="checkbox" data-cf="primary" data-id="${c.id}" ${c.primary?"checked":""}></td><td><input type="checkbox" data-cf="sponsor" data-id="${c.id}" ${c.sponsor?"checked":""}></td>
+   <td><button class="btn sm ghost" data-a="delperson" data-id="${c.id}">✕</button></td></tr>`; });
+  return h+`</tbody></table></div>`;
+}
+function scopeStats(p){
+  const sc=p.scope||{}; const log=sc.log||[];
+  const gw=log.filter(r=>r.decision==="Goodwill").reduce((s,r)=>s+Number(r.hours||0)*2,0);
+  const budget=Number(sc.goodwill??4);
+  return {log,gw,budget,pct:budget?Math.min(100,Math.round(gw/budget*100)):100,pending:log.filter(r=>r.decision==="Pending").length,crs:log.filter(r=>r.decision==="Change request sent"||r.decision==="CR approved").length,parked:log.filter(r=>r.decision==="Parked (phase 2)").length};
+}
+function meter(st){ return `<div class="meter ${st.pct>=100?"bad":st.pct>=60?"warn":""}"><i style="width:${st.pct}%"></i></div><div class="small">${st.gw.toFixed(1)} of ${st.budget} goodwill hours used (realistic hours = your estimate × 2)</div>`; }
+function pScope(p){
+  const sc=p.scope||(p.scope={inScope:[],outScope:[],assumptions:"",goodwill:4,smallLine:2,log:[]});
+  const st=scopeStats(p);
+  let h=`<div class="row" style="margin-bottom:12px"><button class="btn pri" data-a="scopecheck" data-pid="${p.id}">Check a request</button><span class="small">Rule: never answer a new request on the spot. Log it, check it, then reply.</span></div>
+  <div class="grid3" style="margin-bottom:12px"><div class="card"><div class="small">Goodwill budget</div>${meter(st)}</div><div class="card"><b style="font-size:22px">${st.pending}</b><div class="small">Requests waiting for your answer</div></div><div class="card"><b style="font-size:22px">${st.crs}</b> <span class="small">change requests</span> · <b style="font-size:22px">${st.parked}</b> <span class="small">parked</span></div></div>
+  <div class="grid2"><div class="card"><h3 style="margin-top:0">In scope <span class="small" style="font-weight:400">(one per line, from the SOW)</span></h3><textarea data-sf="inScope" rows="8" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:8px">${esc((sc.inScope||[]).join("\n"))}</textarea></div>
+  <div class="card"><h3 style="margin-top:0">Out of scope <span class="small" style="font-weight:400">(write these down — unlisted reads as included)</span></h3><textarea data-sf="outScope" rows="8" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:8px">${esc((sc.outScope||[]).join("\n"))}</textarea></div></div>
+  <div class="grid3"><label class="f">Assumptions / client responsibilities<textarea data-sf="assumptions" rows="2">${esc(sc.assumptions||"")}</textarea></label>
+   <label class="f">Goodwill budget (hours)<input type="number" min="0" step="0.5" data-sf="goodwill" value="${esc(sc.goodwill??4)}"></label>
+   <label class="f">"Small ask" line (realistic hours)<input type="number" min="0" step="0.5" data-sf="smallLine" value="${esc(sc.smallLine??2)}"></label></div>`;
+  h+=`<h3>Change log</h3>`+scopeTable([[p,st.log]]);
+  return h;
+}
+function scopeTable(groups){
+  const all=[]; groups.forEach(([p,log])=>log.forEach(r=>all.push([p,r])));
+  if(!all.length) return `<div class="card empty">No requests logged yet.</div>`;
+  all.sort((a,b)=>a[1].date<b[1].date?1:-1);
+  let h=`<div class="tbl"><table><thead><tr><th>Date</th>${groups.length>1?"<th>Client</th>":""}<th>Request</th><th class="hide-m">Asked by</th><th class="hide-m">Checker</th><th class="hide-m">Est. h</th><th>Decision</th><th></th></tr></thead><tbody>`;
+  all.forEach(([p,r])=>{ h+=`<tr><td>${fmt(r.date)}</td>${groups.length>1?`<td>${esc(p.client)}</td>`:""}<td>${esc(r.request)}${r.notes?`<div class="small">${esc(r.notes)}</div>`:""}</td><td class="hide-m">${esc(r.by||"")}</td><td class="hide-m">${esc(r.verdict||"—")}</td><td class="hide-m">${r.hours||"—"}</td>
+    <td><select class="inl" data-a2="decision" data-pid="${p.id}" data-id="${r.id}">${DECISIONS.map(d=>`<option ${r.decision===d?"selected":""}>${d}</option>`).join("")}</select></td>
+    <td><div class="row" style="flex-wrap:nowrap"><button class="btn sm" data-a="scopecheck" data-pid="${p.id}" data-sid="${r.id}">Check</button><button class="btn sm ghost" data-a="delscope" data-pid="${p.id}" data-id="${r.id}">✕</button></div></td></tr>`; });
+  return h+`</tbody></table></div>`;
+}
+function vScope(){
+  const ps=Object.values(S.projects);
+  let h=`<h1>Scope</h1><p class="sub">Every "can you also…" across your projects, and how much free work you've given away.</p>
+  <div class="card"><div class="row"><div class="grow"><b>Got a new request?</b><div class="small">Don't answer yet. Send the holding line, then run the check.</div></div><button class="btn pri" data-a="scopecheck">Check a request</button></div>
+  <div class="hold-line" style="margin-top:10px">“Good idea — let me check it against our scope and timeline, and I'll come back to you by ${fmt(addBd(today(),2))}.”</div></div>`;
+  if(!ps.length) return h+emptyState();
+  h+=`<h2>Goodwill used by project</h2><div class="grid3">`;
+  ps.forEach(p=>{ const st=scopeStats(p); h+=`<div class="card"><div class="row"><b class="grow">${esc(p.client)}</b>${st.pending?`<span class="chip us">${st.pending} pending</span>`:""}</div>${meter(st)}</div>`; });
+  h+=`</div><h2>All requests</h2>`+scopeTable(ps.map(p=>[p,(p.scope&&p.scope.log)||[]]));
+  return h;
+}
+function vPlaybook(){
+  return `<div class="pb"><h1>Playbook</h1><p class="sub">The research behind how Courtside decides what you should do next.</p>
+  <div class="grid2">
+  <div class="card"><h3>1. Always know who has the ball</h3><p>Construction tools like Procore put a "Ball in Court" field on every open item so it's always clear who owns the next step, and they remind that person when it goes overdue. Courtside does the same at the project level: <b>Us</b> (we owe a reply or a task), <b>Client</b> (an ask is open on their side), or <b>Nobody</b> — no agreed next step, which is where most stalls start.</p></div>
+  <div class="card"><h3>2. A follow-up ladder, not ad-hoc nudges</h3><p>A common professional services pattern: two outreach messages, then a third that sets a firm reply-by date. No reply by then → project goes on hold and the resource is released. Restarting takes about five business days, and time on hold doesn't extend the engagement.</p><p>Courtside's ladder: <b>check-in → second follow-up (name the impact) → reply-by date → sponsor escalation → on-hold notice → re-engage</b>. Default spacing is 3 business days; change it per project.</p></div>
+  <div class="card"><h3>3. Stall thresholds</h3><p>Courtside counts business days since the client last replied while the ball is on their side: <b>Follow-up due</b> → <b>Stalled</b> (7) → <b>Gone dark</b> (15). Post-onboarding teams use far longer limits (one team flags accounts at 60 days and hands off at 90), but mid-implementation every quiet week moves go-live, so the defaults are tight.</p></div>
+  <div class="card"><h3>4. Sponsor + multi-threading</h3><p>Get the executive sponsor's commitment at kickoff by asking what you should do if their team falls behind. GUIDEcx's data across 500,000+ projects: five or more stakeholders → 91% on-time; when the lone contact goes on vacation, everything stops. Courtside flags projects with fewer than 3 client contacts or no sponsor.</p></div>
+  <div class="card"><h3>5. Share status even when it's bad</h3><p>Sharing results even when they aren't good builds trust and keeps the sponsor engaged. Projects with visible completion forecasts finish on time far more often. Courtside asks for a status email every 5 business days and shows a forecast go-live based on how late open tasks are.</p></div>
+  <div class="card"><h3>6. Talk tracks that get a yes</h3><p>Name the dependency and ask for alignment: "To achieve X, your team must complete Y by [date]. Are we aligned?" When dates slip, name the specific task and move straight to a recovery plan. The templates in the email composer follow this pattern.</p></div>
+  </div>
+  <h2>Scope: staying in your lane without being "difficult"</h2>
+  <div class="grid2">
+  <div class="card"><h3>Why "small" asks hurt</h3><p>Scope creep usually shows up as small, reasonable asks that add up to schedule and cost overruns. And if the SOW doesn't list exclusions, clients assume anything not excluded is included — so Courtside keeps an explicit out-of-scope list per project.</p><p>The retail reflex ("customer's always right") makes you answer on the spot. The fix is a pause rule: <b>never say yes or no in the moment</b>. Acknowledge, log, check, then reply.</p></div>
+  <div class="card"><h3>The three questions</h3><p>One veteran trainer asks every client who wants to add something: Will it change the timeline? Will it change the cost? Is it in writing? Courtside's checker expands that into nine yes/no questions (adds data? adds a deliverable? sets a precedent? our defect?) and gives a verdict.</p></div>
+  <div class="card"><h3>Say "yes, and here's what it takes"</h3><p>Instead of "that's out of scope," frame it as a trade-off: we can add this, but something else moves — which matters more? Offer choices: absorb it, swap something out, reduce depth, defer, or raise a formal change request. Pointing to the change process in the SOW takes the personal pushback out of it.</p></div>
+  <div class="card"><h3>Goodwill is a budget, not a habit</h3><p>Occasional out-of-scope favors can help a relationship, but over time they cost revenue and productivity. Courtside gives each project a goodwill budget in hours and doubles your estimate (testing, docs, re-loads always take longer). When the budget's gone, everything becomes a change request. Also watch for gold plating — extra polish nobody asked for is scope creep too.</p></div>
+  </div>
+  <h2>Time: what to track and why</h2>
+  <div class="grid2">
+  <div class="card"><h3>Client × type of work</h3><p>One project per client, with every entry tagged by type of work, is the standard freelance setup. It lets you invoice each client cleanly and still see which kinds of work eat your week. Internal time (laptop setup, orientation, learning) goes under "Internal / no client".</p></div>
+  <div class="card"><h3>Track the non-billable too</h3><p>Admin, proposals, out-of-scope revisions, and client emails all cost you time. Many freelancers land around 60–70% billable. Courtside shows utilization as billable hours ÷ your weekly capacity, and flags non-billable time spent on client work — usually a scope leak.</p></div>
+  <div class="card"><h3>Log the same day</h3><p>Firms that delay time entry lose 10–25% of billable hours to memory gaps and rounding errors. The Today list nudges you when yesterday has no entries.</p></div>
+  <div class="card"><h3>Rounding and budget burn</h3><p>Common billing increments are 6, 10, or 15 minutes. Pick one, put it in your contract, and apply it consistently. Courtside keeps exact minutes and rounds only on export. Set budget hours from the SOW on each project: you'll be warned at 75%, 90%, and 100%, and when hours burn faster than the plan is progressing.</p></div>
+  </div>
+  <p class="src">Sources: Rocketlane (accountability + ghosting playbooks), GUIDEcx (stakeholder and forecast data, project health), Procore (ball in court), HubSpot, Umbrex, Atlassian, Rework, Ignition, AZ Big Media, Teamwork.com, Harvest, Everhour, Clockify, NetSuite.</p></div>`;
+}
+
+
+/* ============ time tracking ============ */
+const DEF_TYPES=[
+ ["Discovery / overview",1],["Client meetings / calls",1],["Email & follow-up",1],["Project management",1],["Data mapping",1],["Data cleanup",1],["Loads & validation",1],["Configuration / build",1],["Testing / UAT",1],["Training delivery",1],["Documentation",1],
+ ["Onboarding / orientation",0],["Admin / setup",0],["Internal meetings",0],["Learning",0],["Sales / proposals",0],["Out-of-scope / goodwill",0],["Travel",0]];
+const TYPE_KW=[[/laptop|setup|set up|install|access|vpn|password|account|admin|expense|invoice|timesheet/i,"Admin / setup"],[/orientation|onboard|\bhr\b|benefit|new hire/i,"Onboarding / orientation"],
+ [/overview|discovery|kickoff|kick-off|intro/i,"Discovery / overview"],[/email|follow.?up|inbox|nudge/i,"Email & follow-up"],[/internal|team meeting|1:1|one.on.one|standup/i,"Internal meetings"],[/meeting|call|sync|demo/i,"Client meetings / calls"],
+ [/mapping|\bmap\b/i,"Data mapping"],[/clean|dedup|duplicate|exception|scrub/i,"Data cleanup"],[/load|import|recon|validat|migrat/i,"Loads & validation"],[/config|build|workflow|field/i,"Configuration / build"],
+ [/\btest|uat/i,"Testing / UAT"],[/training|train\b|teach/i,"Training delivery"],[/\bdoc|sop|write.?up|runbook|notes/i,"Documentation"],[/learn|course|study|tutorial|certif/i,"Learning"],
+ [/proposal|sales|pitch|quote|prospect/i,"Sales / proposals"],[/goodwill|out.of.scope|favor/i,"Out-of-scope / goodwill"],[/travel|drive|commute|flight/i,"Travel"],[/plan|status|pm\b|schedule/i,"Project management"]];
+function types(){ return S.settings.types&&S.settings.types.length?S.settings.types:DEF_TYPES.map(([n,b])=>({name:n,billable:!!b})); }
+function typeBill(n){ const t=types().find(x=>x.name===n); return t?t.billable:true; }
+const tset=k=>({rate:0,round:0,weekTarget:40,billTarget:65})[k]!==undefined&&S.settings[k]===undefined?({rate:0,round:0,weekTarget:40,billTarget:65})[k]:S.settings[k];
+const fmtH=m=>{ m=Math.round(m||0); const h=Math.floor(m/60), r=m%60; return h?(r?h+"h "+r+"m":h+"h"):r+"m"; };
+const hrs=m=>(Math.round((m||0)/60*100)/100);
+function addDays(s,n){ const d=parse(s); d.setDate(d.getDate()+n); return iso(d); }
+function weekStart(s){ const d=parse(s); const w=(d.getDay()+6)%7; d.setDate(d.getDate()-w); return iso(d); }
+function monthDoc(date){ const m=date.slice(0,7); if(!S.time[m]) S.time[m]={entries:[]}; if(!S.time[m].entries) S.time[m].entries=[]; return S.time[m]; }
+function allEntries(){ const out=[]; Object.values(S.time).forEach(d=>(d&&d.entries||[]).forEach(e=>out.push(e))); return out; }
+function entriesBetween(a,b){ return allEntries().filter(e=>e.date>=a&&e.date<=b); }
+function projMins(pid){ return allEntries().filter(e=>e.pid===pid).reduce((s,e)=>s+e.mins,0); }
+function roundM(m){ const r=Number(tset("round")); return r?Math.ceil(m/r)*r:m; }
+function clientName(pid){ return pid&&S.projects[pid]?S.projects[pid].client:"Internal"; }
+function saveMonth(m){ persist("time_"+m); if(S.mode!=="cloud"&&S.mode!=="supabase") lsSave(); }
+function burn(p,A){ const mins=projMins(p.id), bud=Number(p.budgetHours)||0; const used=bud?mins/60/bud:0; const pct=A.pct; const ratio=pct?used/(pct/100):(used?9:0); return {mins,bud,used,pct,ratio}; }
+function projHoursCard(p,A){
+  const b=burn(p,A); const es=allEntries().filter(e=>e.pid===p.id); const bill=es.filter(e=>e.billable).reduce((s,e)=>s+e.mins,0);
+  const cls=b.used>=1?"bad":b.used>=0.75?"warn":"";
+  return `<div class="card"><div class="row"><h3 style="margin:0" class="grow">Hours</h3>${S.tab!=="time"?`<button class="btn sm" data-a="tab" data-t="time">View entries</button>`:""}</div>
+   <div class="grid3" style="grid-template-columns:repeat(4,1fr);margin-top:8px">
+    <div><b style="font-size:20px">${fmtH(b.mins)}</b><div class="small">logged (${fmtH(bill)} billable)</div></div>
+    <label class="f">Budget hours (SOW)<input type="number" min="0" step="1" data-pf="budgetHours" value="${esc(p.budgetHours??"")}" placeholder="e.g. 120"></label>
+    <label class="f">Rate override ($/h)<input type="number" min="0" step="5" data-pf="rate" value="${esc(p.rate??"")}" placeholder="${tset("rate")||"default"}"></label>
+    <div>${b.bud?`<div class="meter ${cls}"><i style="width:${Math.min(100,b.used*100)}%"></i></div><div class="small">${Math.round(b.used*100)}% of budget used · plan ${b.pct}% done${b.ratio>1.15&&b.pct?` · <b style="color:var(--bad)">burning ${b.ratio.toFixed(1)}× faster than progress</b>`:""}</div>`:`<div class="small">Add budget hours to track burn against the SOW.</div>`}</div>
+   </div></div>`;
+}
+function pTime(p){
+  const es=allEntries().filter(e=>e.pid===p.id).sort((a,b)=>a.date<b.date?1:-1);
+  const byType={}; es.forEach(e=>byType[e.type]=(byType[e.type]||0)+e.mins);
+  const tot=es.reduce((s,e)=>s+e.mins,0);
+  let h=projHoursCard(p,analyze(p));
+  h+=`<div class="grid2"><div class="card"><h3 style="margin-top:0">By type of work</h3>${Object.entries(byType).sort((a,b)=>b[1]-a[1]).map(([t,m])=>`<div class="row" style="flex-wrap:nowrap;margin:4px 0"><span style="width:45%">${esc(t)}</span><div class="bar grow ${typeBill(t)?"":"nb"}"><i style="width:${tot?m/tot*100:0}%"></i></div><span class="mono" style="width:70px;text-align:right">${fmtH(m)}</span></div>`).join("")||'<div class="small">No time logged yet.</div>'}</div>
+   <div class="card"><h3 style="margin-top:0">Log time to ${esc(p.client)}</h3><p class="small">Use the Time page (⏱ in the header) — pick this client in the form, or type “45m mapping ${esc(firstWord(p.client))}”.</p><button class="btn pri" data-a="gotime">Open Time</button></div></div>`;
+  h+=entryTable(es,false);
+  return h;
+}
+function firstWord(n){ return (n||"").split(/\s+/).find(w=>w.length>3)||n||""; }
+function entryTable(es,showClient){
+  if(!es.length) return `<div class="card empty">No entries.</div>`;
+  let h=`<div class="tbl"><table><thead><tr><th>Date</th>${showClient?"<th>Client</th>":""}<th>Type of work</th><th>Note</th><th style="text-align:right">Time</th><th></th></tr></thead><tbody>`;
+  es.forEach(e=>{ h+=`<tr><td>${fmt(e.date)}</td>${showClient?`<td>${esc(clientName(e.pid))}</td>`:""}<td>${esc(e.type)} <span class="tchip ${e.billable?"":"nb"}">${e.billable?"billable":"non-billable"}</span></td><td>${esc(e.note||"")}</td><td class="mono" style="text-align:right">${fmtH(e.mins)}</td>
+    <td><div class="row" style="flex-wrap:nowrap"><button class="btn sm ghost" data-a="t_dup" data-id="${e.id}" title="Log again today">↻</button><button class="btn sm ghost" data-a="t_edit" data-id="${e.id}">Edit</button></div></td></tr>`; });
+  return h+`</tbody></table></div>`;
+}
+
+/* --- quick-entry parser: "30m laptop setup", "1h orientation", "1.5h cedar overview yesterday" --- */
+function parseQuick(txt){
+  let t=" "+txt+" ", mins=0, date=today();
+  const take=re=>{ const m=t.match(re); if(m){ t=t.replace(m[0]," "); } return m; };
+  let m;
+  if((m=take(/\s(\d{1,2}):(\d{2})\s/))) mins=(+m[1])*60+(+m[2]);
+  if(!mins && (m=take(/\s(\d+(?:\.\d+)?)\s*h(?:ours?|rs?)?\s*(?:(\d+)\s*m(?:in(?:ute)?s?)?)?(?=\s)/i))) mins=Math.round(parseFloat(m[1])*60)+(m[2]?+m[2]:0);
+  if(!mins && (m=take(/\s(\d+)\s*m(?:in(?:ute)?s?)?(?=\s)/i))) mins=+m[1];
+  if(!mins && (m=take(/^\s(\d+(?:\.\d+)?)(?=\s)/))) mins=Math.round(parseFloat(m[1])*60);
+  if((m=take(/\syesterday\s/i))) date=addBd(today(),-1);
+  if((m=take(/\stoday\s/i))) date=today();
+  // client: any project whose distinctive words appear
+  let pid=null, best=0;
+  Object.values(S.projects).forEach(p=>{ const words=(p.client||"").toLowerCase().split(/\s+/).filter(w=>w.length>3&&!["home","care","health","clinic","center","group","services","inc."].includes(w));
+    const low=t.toLowerCase(); const sc=words.filter(w=>low.includes(w)).length+(low.includes((p.client||"").toLowerCase())?3:0); if(sc>best){ best=sc; pid=p.id; } });
+  if(pid){ (S.projects[pid].client||"").split(/\s+/).forEach(w=>{ if(w.length>3) t=t.replace(new RegExp("\\b"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i")," "); }); }
+  let type=null; for(const [re,n] of TYPE_KW){ if(re.test(txt)&&types().some(x=>x.name===n)){ type=n; break; } }
+  if(!type) type=pid?"Project management":"Admin / setup";
+  const note=t.replace(/\s(on|for|with|to|re|-)\s/gi," ").replace(/\s+/g," ").trim();
+  return {mins,date,pid,type,note:note?note.charAt(0).toUpperCase()+note.slice(1):""};
+}
+function projOptions(sel){ const ps=Object.values(S.projects).sort((a,b)=>(a.status==="Active"?0:1)-(b.status==="Active"?0:1)||a.client.localeCompare(b.client));
+  return `<option value="">Internal / no client</option>`+ps.map(p=>`<option value="${p.id}" ${sel===p.id?"selected":""}>${esc(p.client)}${p.status!=="Active"?" ("+esc(p.status)+")":""}</option>`).join(""); }
+function typeOptions(sel){ return types().map(t=>`<option ${sel===t.name?"selected":""}>${esc(t.name)}</option>`).join(""); }
+function parseDur(v){ v=String(v||"").trim(); if(!v) return 0; let m;
+  if((m=v.match(/^(\d{1,2}):(\d{2})$/))) return (+m[1])*60+(+m[2]);
+  if((m=v.match(/^(\d+(?:\.\d+)?)\s*h(?:\s*(\d+)\s*m?)?$/i))) return Math.round(parseFloat(m[1])*60)+(m[2]?+m[2]:0);
+  if((m=v.match(/^(\d+)\s*m(?:in)?$/i))) return +m[1];
+  if((m=v.match(/^\d+(?:\.\d+)?$/))) return Math.round(parseFloat(v)*60);
+  return 0; }
+
+function vTime(){
+  const ws=S.week||(S.week=weekStart(today())); const we=addDays(ws,6);
+  const es=entriesBetween(ws,we).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.at||0)-(a.at||0));
+  const tot=es.reduce((s,e)=>s+e.mins,0), bill=es.filter(e=>e.billable).reduce((s,e)=>s+e.mins,0);
+  const target=Number(tset("weekTarget"))||40, util=Math.round(bill/60/target*100);
+  const nbClient=es.filter(e=>e.pid&&!e.billable).reduce((s,e)=>s+e.mins,0);
+  const amount=es.filter(e=>e.billable).reduce((s,e)=>s+roundM(e.mins)/60*(Number(S.projects[e.pid]?.rate)||Number(tset("rate"))||0),0);
+  const T=S.settings.timer;
+  let h=`<h1>Time</h1><p class="sub">Log by client and type of work. Type it the way you'd say it: <span class="mono">30m laptop setup</span>, <span class="mono">1h orientation</span>, <span class="mono">1h cedar valley overview</span>.</p>`;
+  h+=`<div class="card"><div class="qe"><input id="t_quick" placeholder="e.g. 45m mapping cedar valley   ·   1:30 orientation yesterday" autocomplete="off"><button class="btn pri" data-a="t_add">Add</button></div>
+   <div class="tform">
+    <label class="f">Date<input type="date" id="t_date" value="${today()}"></label>
+    <label class="f">Time<input id="t_dur" placeholder="30m · 1h · 1:15"></label>
+    <label class="f">Client<select id="t_pid">${projOptions("")}</select></label>
+    <label class="f">Type of work<select id="t_type">${typeOptions("Admin / setup")}</select></label>
+    <label class="f">Billable<select id="t_bill"><option value="1">Yes</option><option value="0">No</option></select></label>
+    <label class="f">Note<input id="t_note" placeholder="What you did"></label>
+   </div>
+   <div class="row" style="margin-top:10px">${T?`<span class="timer-big" id="t_big">0:00</span><span>${esc(clientName(T.pid))} · ${esc(T.type)}${T.note?" · "+esc(T.note):""}</span><span class="grow"></span><button class="btn pri" data-a="t_stop">■ Stop & save</button><button class="btn ghost" data-a="t_discard">Discard</button>`:`<button class="btn" data-a="t_start">▶ Start timer with these details</button><span class="small">Leave "Time" blank, start the timer, stop when done.</span>`}</div></div>`;
+  h+=`<div class="kpis">
+   <div class="kpi"><b>${fmtH(tot)}</b><span>Logged this week</span></div>
+   <div class="kpi cl"><b>${fmtH(bill)}</b><span>Billable</span></div>
+   <div class="kpi ${util<(Number(tset("billTarget"))||65)?"":""}"><b>${util}%</b><span>Utilization (billable ÷ ${target}h)</span></div>
+   <div class="kpi ${nbClient?"us":""}"><b>${fmtH(nbClient)}</b><span>Non-billable on client work</span></div>
+   ${Number(tset("rate"))||Object.values(S.projects).some(p=>p.rate)?`<div class="kpi"><b>$${Math.round(amount).toLocaleString()}</b><span>Billable value${Number(tset("round"))?" ("+tset("round")+"-min rounding)":""}</span></div>`:""}
+  </div>`;
+  // week grid
+  const days=[0,1,2,3,4,5,6].map(i=>addDays(ws,i));
+  const rows={}; es.forEach(e=>{ const k=e.pid||""; rows[k]=rows[k]||{}; rows[k][e.date]=(rows[k][e.date]||0)+e.mins; });
+  h+=`<div class="row" style="margin:6px 0 10px"><button class="btn sm" data-a="t_wk" data-d="-7">← Prev</button><b>Week of ${fmt(ws)}</b><button class="btn sm" data-a="t_wk" data-d="7">Next →</button>${ws!==weekStart(today())?`<button class="btn sm ghost" data-a="t_today">This week</button>`:""}<span class="grow"></span><button class="btn sm" data-a="t_csv">Copy week as CSV</button><button class="btn sm" data-a="t_csvm" data-m="${ws.slice(0,7)}">Copy month CSV</button><button class="btn sm" data-a="t_types">Work types & rates</button></div>`;
+  h+=`<div class="tbl"><table class="wk"><thead><tr><th>Client</th>${days.map(d=>`<th>${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][(parse(d).getDay()+6)%7]} ${parse(d).getDate()}</th>`).join("")}<th>Total</th></tr></thead><tbody>`;
+  const keys=Object.keys(rows).sort((a,b)=>clientName(a).localeCompare(clientName(b)));
+  if(!keys.length) h+=`<tr><td colspan="9" class="empty" style="text-align:center">Nothing logged this week.</td></tr>`;
+  keys.forEach(k=>{ const r=rows[k]; const t=days.reduce((s,d)=>s+(r[d]||0),0); h+=`<tr><td>${esc(clientName(k||null))}</td>${days.map(d=>`<td class="mono">${r[d]?fmtH(r[d]):""}</td>`).join("")}<td class="mono"><b>${fmtH(t)}</b></td></tr>`; });
+  if(keys.length) h+=`<tr class="tot"><td>Total</td>${days.map(d=>{ const m=es.filter(e=>e.date===d).reduce((s,e)=>s+e.mins,0); return `<td class="mono">${m?fmtH(m):""}</td>`; }).join("")}<td class="mono">${fmtH(tot)}</td></tr>`;
+  h+=`</tbody></table></div>`;
+  // by type
+  const byType={}; es.forEach(e=>byType[e.type]=(byType[e.type]||0)+e.mins);
+  h+=`<div class="grid2" style="margin-top:12px"><div class="card"><h3 style="margin-top:0">By type of work</h3>${Object.entries(byType).sort((a,b)=>b[1]-a[1]).map(([t,m])=>`<div class="row" style="flex-wrap:nowrap;margin:4px 0"><span style="width:45%">${esc(t)}</span><div class="bar grow ${typeBill(t)?"":"nb"}"><i style="width:${tot?m/tot*100:0}%"></i></div><span class="mono" style="width:70px;text-align:right">${fmtH(m)}</span></div>`).join("")||'<div class="small">—</div>'}</div>
+   <div class="card"><h3 style="margin-top:0">Habits that keep the hours honest</h3><ul class="why" style="margin:0"><li>Log the same day — memory gaps are where billable time disappears.</li><li>Track non-billable time too; it shows your real hourly rate.</li><li>Keep exact minutes; apply rounding only on the invoice, and only if your contract says so.</li><li>Non-billable time on a client is a scope signal — run it through the scope checker.</li></ul></div></div>`;
+  h+=`<h2>Entries</h2>`+entryTable(es,true);
+  return h;
+}
+function wireTime(){
+  const q=$("#t_quick"); if(!q) return;
+  const fill=()=>{ const v=q.value.trim(); if(!v) return; const r=parseQuick(v);
+    if(r.mins) $("#t_dur").value=fmtH(r.mins).replace(" ","");
+    $("#t_date").value=r.date; $("#t_pid").value=r.pid||""; $("#t_type").value=r.type; $("#t_bill").value=(r.pid&&typeBill(r.type))?"1":"0"; $("#t_note").value=r.note; };
+  q.addEventListener("input",fill);
+  q.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); addEntryFromForm(); } });
+  const syncBill=()=>{ $("#t_bill").value=($("#t_pid").value&&typeBill($("#t_type").value))?"1":"0"; };
+  $("#t_pid").addEventListener("change",syncBill); $("#t_type").addEventListener("change",syncBill);
+  if(!q.value) setTimeout(()=>{ try{ if(window.matchMedia("(min-width:760px)").matches) q.focus(); }catch(e){} },30);
+}
+function addEntryFromForm(){
+  const mins=parseDur($("#t_dur").value);
+  if(!mins){ toast("Add a time — e.g. 30m, 1h, 1:15"); $("#t_dur").focus(); return; }
+  addEntry({date:$("#t_date").value||today(),mins,pid:$("#t_pid").value||null,type:$("#t_type").value,billable:$("#t_bill").value==="1",note:$("#t_note").value.trim()});
+  toast("Logged "+fmtH(mins)+" · "+clientName($("#t_pid").value||null)); S._clearTime=true; render();
+}
+function addEntry(e){ e.id=uid("e"); e.at=Date.now(); const d=monthDoc(e.date); d.entries.push(e); saveMonth(e.date.slice(0,7)); if(e.pid&&S.projects[e.pid]){ /* touch project updated */ } }
+function findEntry(id){ for(const [m,d] of Object.entries(S.time)){ const e=(d.entries||[]).find(x=>x.id===id); if(e) return [m,d,e]; } return [null,null,null]; }
+function delEntry(id){ const [m,d]=findEntry(id); if(!d) return; d.entries=d.entries.filter(x=>x.id!==id); saveMonth(m); toast("Entry deleted"); }
+function dupEntry(id){ const [,,e]=findEntry(id); if(!e) return; const n=clone(e); delete n.id; n.date=today(); addEntry(n); toast("Logged again today"); render(); }
+function mEntry(id){
+  const [,,e]=findEntry(id); if(!e) return;
+  openModal(`<div class="mhead"><h2>Edit time entry</h2><button class="btn ghost" data-a="close">✕</button></div>
+  <div class="grid2"><label class="f">Date<input type="date" id="te_date" value="${e.date}"></label><label class="f">Time<input id="te_dur" value="${fmtH(e.mins).replace(" ","")}"></label>
+  <label class="f">Client<select id="te_pid">${projOptions(e.pid)}</select></label><label class="f">Type of work<select id="te_type">${typeOptions(e.type)}</select></label>
+  <label class="f">Billable<select id="te_bill"><option value="1" ${e.billable?"selected":""}>Yes</option><option value="0" ${!e.billable?"selected":""}>No</option></select></label><label class="f">Note<input id="te_note" value="${esc(e.note||"")}"></label></div>
+  <div class="row"><button class="btn danger" data-a="te_del" data-id="${e.id}">Delete</button><span class="grow"></span><button class="btn" data-a="close">Cancel</button><button class="btn pri" data-a="te_save" data-id="${e.id}">Save</button></div>`);
+}
+function saveEntryModal(id){
+  const [m,d,e]=findEntry(id); if(!e) return; const mins=parseDur($("#te_dur").value); if(!mins){ toast("Enter a time"); return; }
+  const nd=$("#te_date").value||e.date;
+  const upd={date:nd,mins,pid:$("#te_pid").value||null,type:$("#te_type").value,billable:$("#te_bill").value==="1",note:$("#te_note").value.trim()};
+  if(nd.slice(0,7)!==m){ d.entries=d.entries.filter(x=>x.id!==id); saveMonth(m); const n=Object.assign(e,upd); monthDoc(nd).entries.push(n); saveMonth(nd.slice(0,7)); }
+  else { Object.assign(e,upd); saveMonth(m); }
+  closeModal();
+}
+function startTimer(){
+  S.settings.timer={start:Date.now(),pid:$("#t_pid").value||null,type:$("#t_type").value,billable:$("#t_bill").value==="1",note:$("#t_note").value.trim()};
+  saveSettings(); S._clearTime=true; render(); toast("Timer started");
+}
+function stopTimer(keep){
+  const T=S.settings.timer; if(!T) return;
+  const mins=Math.max(1,Math.round((Date.now()-T.start)/60000));
+  if(keep) addEntry({date:iso(new Date(T.start)),mins,pid:T.pid,type:T.type,billable:!!T.billable,note:T.note});
+  S.settings.timer=null; saveSettings(); render(); toast(keep?"Saved "+fmtH(mins):"Timer discarded");
+}
+function tickTimer(){
+  const T=S.settings&&S.settings.timer, p=$("#tpill"); if(!p) return;
+  if(T){ const s=Math.floor((Date.now()-T.start)/1000); const txt=Math.floor(s/3600)+":"+pad(Math.floor(s%3600/60)); p.className="tpill"; p.textContent="■ "+txt+" · "+(clientName(T.pid).split(" ")[0]); const big=$("#t_big"); if(big) big.textContent=txt+":"+pad(s%60); }
+  else { p.className="tpill idle"; p.textContent="⏱ Timer"; }
+}
+setInterval(tickTimer,1000);
+function timeCSV(ws,month){
+  const es=(month?allEntries().filter(e=>e.date.slice(0,7)===month):entriesBetween(ws,addDays(ws,6))).sort((a,b)=>a.date<b.date?-1:1);
+  const q=v=>{ v=String(v??""); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
+  const rows=[["entry_date","client_name","work_type","is_billable","time_spent_minutes","billed_hours","rate_usd","amount_usd","note"]];
+  es.forEach(e=>{ const rate=e.billable?(Number(S.projects[e.pid]?.rate)||Number(tset("rate"))||0):0; const bh=e.billable?hrs(roundM(e.mins)):0;
+    rows.push([e.date,clientName(e.pid),e.type,e.billable?"true":"false",e.mins,bh,rate||"",rate?(Math.round(bh*rate*100)/100):"",e.note||""]); });
+  return rows.map(r=>r.map(q).join(",")).join("\n");
+}
+function mTypes(){
+  const ts=types();
+  openModal(`<div class="mhead"><h2>Work types, rate & rounding</h2><button class="btn ghost" data-a="close">✕</button></div>
+  <div class="grid3" style="grid-template-columns:repeat(4,1fr)">
+   <label class="f">Default rate ($/h)<input type="number" min="0" step="5" id="ty_rate" value="${esc(tset("rate")||"")}"></label>
+   <label class="f">Invoice rounding<select id="ty_round">${[[0,"Exact minutes"],[6,"6 min (0.1 h)"],[15,"15 min"]].map(([v,l])=>`<option value="${v}" ${Number(tset("round"))===v?"selected":""}>${l}</option>`).join("")}</select></label>
+   <label class="f">Weekly capacity (h)<input type="number" min="1" id="ty_week" value="${esc(tset("weekTarget"))}"></label>
+   <label class="f">Billable target (%)<input type="number" min="1" max="100" id="ty_bt" value="${esc(tset("billTarget"))}"></label></div>
+  <p class="small">Rounding applies to the CSV and billable value only; entries keep exact minutes. Say which increment you use in your contract.</p>
+  <label class="f">Work types — one per line. Add <b>*</b> at the end for non-billable.<textarea id="ty_list" rows="14" style="font-family:monospace;font-size:12.5px">${esc(ts.map(t=>t.name+(t.billable?"":" *")).join("\n"))}</textarea></label>
+  <div class="row"><button class="btn ghost" data-a="ty_reset">Reset to defaults</button><span class="grow"></span><button class="btn" data-a="close">Cancel</button><button class="btn pri" data-a="ty_save">Save</button></div>`);
+}
+function saveTypes(){
+  const list=$("#ty_list").value.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>({name:l.replace(/\s*\*$/,"").trim(),billable:!/\*$/.test(l)}));
+  S.settings.types=list.length?list:null; S.settings.rate=Number($("#ty_rate").value)||0; S.settings.round=Number($("#ty_round").value)||0;
+  S.settings.weekTarget=Number($("#ty_week").value)||40; S.settings.billTarget=Number($("#ty_bt").value)||65; saveSettings(); toast("Saved"); closeModal();
+}
+
+/* ============ modals ============ */
+function modalOpen(){ return $("#scrim").classList.contains("on"); }
+function openModal(html,wide){ const m=$("#modal"); m.className="modal"+(wide?" wide":""); m.innerHTML=html; $("#scrim").classList.add("on"); }
+function closeModal(){ $("#scrim").classList.remove("on"); $("#modal").innerHTML=""; render(); }
+$("#scrim").addEventListener("mousedown",e=>{ if(e.target.id==="scrim") closeModal(); });
+
+function mNewProject(){
+  openModal(`<div class="mhead"><h2>New project</h2><button class="btn ghost" data-a="close">✕</button></div>
+  <div class="grid2"><label class="f">Client name<input id="np_client" placeholder="Cedar Valley Home Care"></label><label class="f">Product / scope line<input id="np_prod" placeholder="Platform A → MJN (data migration)"></label>
+  <label class="f">Kickoff<input type="date" id="np_kick" value="${today()}"></label><label class="f">Go-live<input type="date" id="np_gl" value="${addBd(today(),50)}"></label>
+  <label class="f">Primary client contact<input id="np_cname" placeholder="Name"></label><label class="f">Contact email<input id="np_cemail" placeholder="name@client.com"></label></div>
+  <label class="f">Plan<select id="np_tpl"><option value="mig">Data migration — 5 steps + digitization + bridge load (from your workbook)</option><option value="none">Blank — I'll paste from Excel</option></select></label>
+  <div class="row"><span class="grow"></span><button class="btn" data-a="close">Cancel</button><button class="btn pri" data-a="np_save">Create</button></div>`);
+  setTimeout(()=>$("#np_client").focus(),30);
+}
+function mCompose(pid,tpl,o={}){
+  const p=S.projects[pid]; if(!p) return;
+  const e=buildEmail(tpl,p,o);
+  const contacts=(p.contacts||[]).filter(c=>c.email);
+  const A=analyze(p);
+  const links=A.theirAsks.map(a=>`<label class="cbx"><input type="checkbox" class="cm_ask" value="${a.id}" ${(o.askId===a.id||(["asklist","escalate","hold","status"].includes(tpl)))?"checked":""}> <span>${esc(a.text)} <span class="small">(${STAGES[a.stage]})</span></span></label>`).join("");
+  const owed=A.replyOwed.length;
+  openModal(`<div class="mhead"><h2>Email — ${esc(p.client)}</h2><button class="btn ghost" data-a="close">✕</button></div>
+  <div class="grid2"><label class="f">Template<select id="cm_tpl">${Object.entries(TEMPLATES).map(([k,v])=>`<option value="${k}" ${k===tpl?"selected":""}>${v.n}</option>`).join("")}</select></label>
+  <label class="f">To<select id="cm_to">${contacts.map(c=>`<option value="${c.id}" ${e.to&&e.to.id===c.id?"selected":""}>${esc(c.name)} — ${esc(c.email)}${c.sponsor?" (sponsor)":""}</option>`).join("")||"<option value=''>No contacts with email — add in People</option>"}</select></label></div>
+  <label class="f">Subject<input id="cm_subj" value="${esc(e.subj)}"></label>
+  <label class="f">Body<textarea id="cm_body" rows="13">${esc(e.body)}</textarea></label>
+  <div class="row" style="margin-bottom:10px"><button class="btn" data-a="cm_copy">Copy</button><a class="btn" id="cm_mailto" href="#" target="_blank" rel="noopener">Open in email app</a>${CLAUDE_SAMPLE?`<button class="btn" data-a="cm_ai">✦ Polish with Claude</button>`:""}<span class="small" id="cm_note"></span></div>
+  <div class="card" style="background:#fafaf7"><b>After you send it</b>
+   ${links?`<div class="small" style="margin:6px 0 2px">Counts as a follow-up on (moves each up the ladder):</div>${links}`:""}
+   ${tpl==="firm"?`<label class="f" style="margin-top:8px">Reply-by date<input type="date" id="cm_firm" value="${addBd(today(),3)}"></label>`:""}
+   ${owed?`<label class="cbx"><input type="checkbox" id="cm_answers" ${tpl==="reply"||o.commId?"checked":""}> This answers their last message (clears "reply owed")</label>`:""}
+   ${tpl==="hold"?`<label class="cbx"><input type="checkbox" id="cm_hold" checked> Set project status to On hold</label>`:""}
+   <div class="row" style="margin-top:8px"><span class="grow"></span><button class="btn" data-a="close">Cancel</button><button class="btn pri" data-a="cm_sent">Mark as sent</button></div></div>`,true);
+  const m=$("#modal"); m.dataset.pid=pid; m.dataset.o=JSON.stringify(o);
+  updMailto();
+  $("#cm_tpl").onchange=()=>{ const e2=buildEmail($("#cm_tpl").value,p,o); $("#cm_subj").value=e2.subj; $("#cm_body").value=e2.body; if(e2.to&&$("#cm_to").querySelector(`option[value="${e2.to.id}"]`)) $("#cm_to").value=e2.to.id; updMailto(); };
+  ["cm_subj","cm_body","cm_to"].forEach(id=>$("#"+id).addEventListener("input",updMailto));
+}
+function updMailto(){
+  const p=S.projects[$("#modal").dataset.pid]; const c=contact(p,$("#cm_to").value);
+  const href="mailto:"+encodeURIComponent(c?c.email:"")+"?subject="+encodeURIComponent($("#cm_subj").value)+"&body="+encodeURIComponent($("#cm_body").value);
+  $("#cm_mailto").href=href; $("#cm_note").textContent=c?"To: "+c.email:"";
+}
+async function composeAI(){
+  const p=S.projects[$("#modal").dataset.pid]; const A=analyze(p); const tpl=$("#cm_tpl").value;
+  const ctx={client:p.client,product:p.product,goLive:p.goLive,forecast:A.forecast,health:A.health,ball:A.ball,openClientAsks:A.theirAsks.map(a=>({text:a.text,openSince:a.date,stage:STAGES[a.stage]})),ourCommitments:A.ourAsks.map(a=>a.text),recentComms:(p.comms||[]).slice(-4).map(m=>({dir:m.dir,date:m.date,subject:m.subject,summary:m.summary}))};
+  const prompt=`You polish short emails for a software implementation lead. Purpose: "${TEMPLATES[tpl].n}". Project context (JSON): ${JSON.stringify(ctx)}.
+Rewrite the draft below so it is clear, warm, and firm: one specific ask with a date, no filler, no apologies for following up, under 160 words, US spelling. Keep any [bracketed] placeholders the writer must fill. Return ONLY the email body, starting with the greeting.
+
+DRAFT:
+${$("#cm_body").value}`;
+  const note=$("#cm_note"); note.textContent="Claude is writing…";
+  try{ const r=await CLAUDE_SAMPLE(prompt,{modelTier:"quick",onText:({text})=>{ $("#cm_body").value=text; }}); $("#cm_body").value=r.text.trim(); note.textContent="Polished — review before sending"; updMailto(); }
+  catch(e){ note.textContent=e&&e.code==="rate_limited"?"Busy — try again in a minute":e&&e.code==="not_granted"?"Claude isn't available here":"Couldn't reach Claude"; }
+}
+function composeSent(){
+  const m=$("#modal"); const p=S.projects[m.dataset.pid]; const o=JSON.parse(m.dataset.o||"{}"); const t=today();
+  const askIds=[...document.querySelectorAll(".cm_ask:checked")].map(x=>x.value);
+  const tpl=$("#cm_tpl").value;
+  const firm=$("#cm_firm")?$("#cm_firm").value:null;
+  (p.asks||[]).forEach(a=>{ if(!askIds.includes(a.id)) return;
+    let ns=a.stage;
+    const target=NEXT_TPL.indexOf(tpl);
+    if(target>=0) ns=Math.max(a.stage,target+1); else if(["nudge1","nudge2","firm","escalate","hold"].includes(tpl)) ns=a.stage+1;
+    a.stage=Math.min(5,ns); a.lastTouch=t; if(tpl==="firm"&&firm) a.firmDate=firm; });
+  if($("#cm_answers")&&$("#cm_answers").checked) (p.comms||[]).forEach(x=>{ if(x.dir==="in"&&x.needsReply&&!x.replied) x.replied=t; });
+  if(o.commId){ const c=(p.comms||[]).find(x=>x.id===o.commId); if(c&&$("#cm_answers")?.checked!==false) c.replied=t; }
+  if(tpl==="hold"&&$("#cm_hold")?.checked){ p.status="On hold"; p.holdSince=t; }
+  if(tpl==="reengage"&&p.status==="On hold"){ p.status="Active"; p.holdSince=null; (p.asks||[]).forEach(a=>{ if(a.status!=="Done"&&a.stage>=5){ a.stage=0; a.lastTouch=t; } }); }
+  if(o.scopeId){ const r=(p.scope?.log||[]).find(x=>x.id===o.scopeId); if(r){
+    const map={scope_yes:"In scope",scope_gw:"Goodwill",scope_cr:"Change request sent",scope_later:"Parked (phase 2)",scope_trade:"Change request sent"};
+    if(map[tpl]) r.decision=map[tpl]; r.responded=t;
+    if(tpl==="scope_cr"||tpl==="scope_trade"){ p.asks=p.asks||[]; p.asks.push({id:uid("a"),code:"CR",text:"Approve or decline change request: "+r.request,side:"Client",contactId:$("#cm_to").value||null,date:t,due:addBd(t,5),status:"Open",stage:0,lastTouch:t,source:"Scope"}); }
+  } }
+  p.comms=p.comms||[]; p.comms.push({id:uid("m"),date:t,dir:"out",channel:"Email",contactId:$("#cm_to").value||null,subject:$("#cm_subj").value,summary:TEMPLATES[tpl].n,askIds});
+  save(p); toast("Logged as sent"); closeModal();
+}
+function mLogComm(pid,o={}){
+  const p=S.projects[pid]; const A=analyze(p);
+  const asks=(p.asks||[]).filter(a=>a.status!=="Done");
+  openModal(`<div class="mhead"><h2>Log email / call — ${esc(p.client)}</h2><button class="btn ghost" data-a="close">✕</button></div>
+  <div class="grid3"><label class="f">Direction<select id="lc_dir"><option value="in" ${o.dir!=="out"?"selected":""}>From client (in)</option><option value="out" ${o.dir==="out"?"selected":""}>To client (out)</option></select></label>
+  <label class="f">Channel<select id="lc_ch"><option>Email</option><option>Call</option><option>Meeting</option><option>Chat</option></select></label>
+  <label class="f">Date<input type="date" id="lc_date" value="${today()}"></label></div>
+  <div class="grid2"><label class="f">Person<select id="lc_who">${(p.contacts||[]).map(c=>`<option value="${c.id}" ${(o.contactId===c.id)?"selected":""}>${esc(c.name)}${c.role?" — "+esc(c.role):""}</option>`).join("")}<option value="">(not listed)</option></select></label>
+  <label class="f">Subject<input id="lc_subj"></label></div>
+  <label class="f">Summary — what they said / what you need to do<textarea id="lc_sum" rows="3"></textarea></label>
+  <label class="cbx" id="lc_nr_wrap"><input type="checkbox" id="lc_nr" checked> Needs a reply from us</label>
+  ${asks.length?`<div class="small" style="margin:8px 0 2px" id="lc_ask_lbl">Related asks:</div>${asks.map(a=>`<label class="cbx"><input type="checkbox" class="lc_ask" value="${a.id}" ${o.askId===a.id?"checked":""}> <span>${esc(a.text)} ${sideChip(a.side)}</span></label>`).join("")}
+   <label class="cbx" id="lc_res_wrap"><input type="checkbox" id="lc_res" ${o.askId?"checked":""}> Their reply resolves the checked asks (mark Done)</label>`:""}
+  <div class="row" style="margin-top:10px"><span class="grow"></span><button class="btn" data-a="close">Cancel</button><button class="btn pri" data-a="lc_save">Save</button></div>`);
+  $("#modal").dataset.pid=pid;
+  const sync=()=>{ const out=$("#lc_dir").value==="out"; $("#lc_nr_wrap").style.display=out?"none":""; if($("#lc_res_wrap")) $("#lc_res_wrap").style.display=out?"none":""; if($("#lc_ask_lbl")) $("#lc_ask_lbl").textContent=out?"Counts as a follow-up on:":"Related asks:"; };
+  $("#lc_dir").onchange=sync; sync();
+}
+function logCommSave(){
+  const p=S.projects[$("#modal").dataset.pid]; const dir=$("#lc_dir").value; const date=$("#lc_date").value||today();
+  const askIds=[...document.querySelectorAll(".lc_ask:checked")].map(x=>x.value);
+  const m={id:uid("m"),date,dir,channel:$("#lc_ch").value,contactId:$("#lc_who").value||null,subject:$("#lc_subj").value,summary:$("#lc_sum").value,askIds};
+  if(dir==="in"){ m.needsReply=$("#lc_nr").checked;
+    if($("#lc_res")&&$("#lc_res").checked) (p.asks||[]).forEach(a=>{ if(askIds.includes(a.id)){ a.status="Done"; a.closed=date; } });
+    else (p.asks||[]).forEach(a=>{ if(askIds.includes(a.id)) a.lastReply=date; });
+  } else {
+    (p.asks||[]).forEach(a=>{ if(askIds.includes(a.id)&&(a.side==="Client"||a.side==="Vendor")){ a.stage=Math.min(5,a.stage+1); a.lastTouch=date; } });
+    (p.comms||[]).forEach(x=>{ if(x.dir==="in"&&x.needsReply&&!x.replied&&x.date<=date) x.replied=date; });
+  }
+  p.comms=p.comms||[]; p.comms.push(m); save(p); toast("Logged"); closeModal();
+}
+function mAsk(pid,id,pre={}){
+  const p=S.projects[pid]; const a=id?(p.asks||[]).find(x=>x.id===id):Object.assign({side:"Client",date:today(),due:addBd(today(),3),stage:0,status:"Open"},pre);
+  openModal(`<div class="mhead"><h2>${id?"Edit ask":"New ask / action"}</h2><button class="btn ghost" data-a="close">✕</button></div>
+  <label class="f">What's needed<input id="ak_text" value="${esc(a.text||"")}" placeholder="Send the production data extract"></label>
+  <div class="grid3"><label class="f">Who owes it<select id="ak_side">${SIDES.map(s=>`<option ${a.side===s?"selected":""}>${s}</option>`).join("")}</select></label>
+  <label class="f">Person<select id="ak_who"><option value="">—</option>${(p.contacts||[]).map(c=>`<option value="${c.id}" ${a.contactId===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select></label>
+  <label class="f">ID<input id="ak_code" value="${esc(a.code||"A"+String((p.asks||[]).length+1).padStart(3,"0"))}"></label>
+  <label class="f">Asked on<input type="date" id="ak_date" value="${esc(a.date||"")}"></label>
+  <label class="f">Needed by<input type="date" id="ak_due" value="${esc(a.due||"")}"></label>
+  <label class="f">Ladder stage<select id="ak_stage">${STAGES.map((s,i)=>`<option value="${i}" ${a.stage===i?"selected":""}>${s}</option>`).join("")}</select></label></div>
+  <div class="grid2"><label class="f">Linked task<select id="ak_task"><option value="">—</option>${(p.tasks||[]).map(t=>`<option value="${t.id}" ${a.taskId===t.id?"selected":""}>${esc((t.code?t.code+" ":"")+t.name)}</option>`).join("")}</select></label>
+  <label class="f">Source<select id="ak_src">${["Email","Call","Meeting","Kickoff","Internal handoff","Scope","Go-live"].map(s=>`<option ${a.source===s?"selected":""}>${s}</option>`).join("")}</select></label></div>
+  <label class="f">Notes<input id="ak_notes" value="${esc(a.notes||"")}"></label>
+  <div class="row">${id?`<button class="btn danger" data-a="ak_del" data-id="${id}">Delete</button>`:""}<span class="grow"></span><button class="btn" data-a="close">Cancel</button><button class="btn pri" data-a="ak_save" data-id="${id||""}">Save</button></div>`);
+  $("#modal").dataset.pid=pid;
+}
+function askSave(id){
+  const p=S.projects[$("#modal").dataset.pid]; p.asks=p.asks||[];
+  const text=$("#ak_text").value.trim(); if(!text){ toast("Describe the ask"); return; }
+  let a=id?p.asks.find(x=>x.id===id):null;
+  if(!a){ a={id:uid("a"),status:"Open"}; p.asks.push(a); }
+  Object.assign(a,{text,side:$("#ak_side").value,contactId:$("#ak_who").value||null,code:$("#ak_code").value,date:$("#ak_date").value||today(),due:$("#ak_due").value||null,stage:Number($("#ak_stage").value),taskId:$("#ak_task").value||null,source:$("#ak_src").value,notes:$("#ak_notes").value});
+  if(!a.lastTouch||!id) a.lastTouch=a.date;
+  save(p); closeModal();
+}
+function mPerson(pid){
+  openModal(`<div class="mhead"><h2>Add person</h2><button class="btn ghost" data-a="close">✕</button></div>
+  <div class="grid2"><label class="f">Name<input id="pp_name"></label><label class="f">Role<input id="pp_role" placeholder="Client PM, IT, Data Owner, Sponsor…"></label>
+  <label class="f">Email<input id="pp_email"></label><label class="f">Side<select id="pp_side"><option>Client</option><option>Vendor</option><option>Internal</option></select></label></div>
+  <label class="cbx"><input type="checkbox" id="pp_pri"> Primary contact</label><label class="cbx"><input type="checkbox" id="pp_spo"> Executive sponsor (escalation contact)</label>
+  <div class="row"><span class="grow"></span><button class="btn" data-a="close">Cancel</button><button class="btn pri" data-a="pp_save">Add</button></div>`);
+  $("#modal").dataset.pid=pid;
+}
+function mPaste(pid){
+  openModal(`<div class="mhead"><h2>Paste tasks from Excel</h2><button class="btn ghost" data-a="close">✕</button></div>
+  <p class="small">Copy rows from your Migration Plan tab (with or without the header) and paste below. Columns: <b>Task ID · Task · Owner · Status · Start · Due · (Work Days) · Deliverable</b>. Phase rows (no owner/status) become section headers. Owner text containing "Client", "Vendor", or both sides sets the Side.</p>
+  <textarea id="ps_txt" rows="12" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;font-family:monospace;font-size:12px" placeholder="1.1\tKickoff meeting with client\tMike / Client PM\tDone\t7/6/2026\t7/6/2026\t1\tGoals aligned"></textarea>
+  <label class="cbx"><input type="checkbox" id="ps_rep"> Replace existing tasks</label>
+  <div class="row"><span class="small" id="ps_note"></span><span class="grow"></span><button class="btn" data-a="close">Cancel</button><button class="btn pri" data-a="ps_go">Import</button></div>`);
+  $("#modal").dataset.pid=pid;
+}
+function parseDate(s){
+  s=String(s||"").trim(); if(!s) return null;
+  if(/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0,10);
+  let m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/); if(m){ let y=+m[3]; if(y<100) y+=2000; return y+"-"+pad(+m[1])+"-"+pad(+m[2]); }
+  if(/^\d{5}$/.test(s)){ const d=new Date(Date.UTC(1899,11,30)+(+s)*864e5); return d.getUTCFullYear()+"-"+pad(d.getUTCMonth()+1)+"-"+pad(d.getUTCDate()); }
+  const d=new Date(s); return isNaN(d)?null:iso(d);
+}
+function sideFromOwner(o){ o=o||""; const c=/client|customer|mjn/i.test(o), v=/vendor/i.test(o), u=/mike|lead|\bme\b|us\b/i.test(o)||(!c&&!v);
+  return (u&&(c||v))?"Shared":c?"Client":v?"Vendor":"Us"; }
+function doPaste(){
+  const p=S.projects[$("#modal").dataset.pid]; const lines=$("#ps_txt").value.split(/\r?\n/).filter(l=>l.trim());
+  const out=[]; let phase="";
+  lines.forEach(l=>{ const c=l.split("\t").map(x=>x.trim());
+    if(/^task id$/i.test(c[0])) return;
+    if(c.length<3 || (!c[2]&&!c[3])){ phase=c[1]||c[0]; return; }
+    const st=TSTAT.find(s=>s.toLowerCase()===(c[3]||"").toLowerCase())||"Not Started";
+    out.push({id:uid("t"),code:c[0],phase,name:c[1],owner:c[2],side:sideFromOwner(c[2]),status:st,start:parseDate(c[4]),due:parseDate(c[5]),deliv:c[7]||c[6]&&!/^\d+$/.test(c[6])&&c[6]||""});
+  });
+  if(!out.length){ $("#ps_note").textContent="No task rows found — paste tab-separated rows from Excel."; return; }
+  p.tasks=$("#ps_rep").checked?out:(p.tasks||[]).concat(out); save(p); toast(out.length+" tasks imported"); closeModal();
+}
+
+/* ---- scope checker ---- */
+let SC={};
+function mScope(pid,sid){
+  const ps=Object.values(S.projects);
+  if(!ps.length){ toast("Add a project first"); return; }
+  const p=S.projects[pid]||S.projects[S.pid]||ps[0];
+  const r=sid?(p.scope?.log||[]).find(x=>x.id===sid):null;
+  SC={pid:p.id,sid:sid||null,answers:Object.assign({},r&&r.answers||{}),hours:r?r.hours||"":"",ai:null};
+  openModal(`<div class="mhead"><h2>Scope check</h2><button class="btn ghost" data-a="close">✕</button></div>
+  <div class="hold-line"><b>Before anything else:</b> don't say yes or no yet. Send this, then finish the check:<br>“Good idea — let me check it against our scope and timeline, and I'll come back to you by ${fmt(addBd(today(),2))}.” <button class="btn sm" data-a="sc_copyhold">Copy</button></div>
+  <div class="grid2" style="margin-top:12px"><label class="f">Project<select id="sc_p">${ps.map(x=>`<option value="${x.id}" ${x.id===p.id?"selected":""}>${esc(x.client)}</option>`).join("")}</select></label>
+  <label class="f">Asked by<input id="sc_by" value="${esc(r?r.by:"")}" list="sc_people"><datalist id="sc_people">${(p.contacts||[]).map(c=>`<option value="${esc(c.name)}">`).join("")}</datalist></label></div>
+  <label class="f">The request, in their words<textarea id="sc_req" rows="2" placeholder="Can you also bring over the 2015–2018 visit notes?">${esc(r?r.request:"")}</textarea></label>
+  <div id="sc_match"></div>
+  <div class="grid2" style="align-items:start"><div><h3 style="margin-top:4px">Answer honestly</h3><div id="sc_qs"></div>
+   <label class="f" style="margin-top:10px">Your gut estimate (hours, all-in)<input type="number" min="0" step="0.5" id="sc_hrs" value="${esc(SC.hours)}"></label></div>
+   <div><h3 style="margin-top:4px">Verdict</h3><div id="sc_verdict"></div><div id="sc_resp"></div></div></div>
+  <div class="row" style="margin-top:12px"><span class="grow"></span><button class="btn" data-a="close">Cancel</button><button class="btn pri" data-a="sc_save">Save to change log</button></div>`,true);
+  $("#sc_p").onchange=()=>{ SC.pid=$("#sc_p").value; SC.sid=null; scRefresh(); };
+  $("#sc_req").addEventListener("input",()=>{ clearTimeout(SC._t); SC._t=setTimeout(scRefresh,250); });
+  $("#sc_hrs").addEventListener("input",()=>{ SC.hours=$("#sc_hrs").value; scVerdictRender(); });
+  scRefresh();
+}
+const STOP=new Set("the and for with that this from have also into your our their them they can could would will just only some more about over than then what when which there these those were been being does make made want need like using used".split(" "));
+const toks=s=>String(s||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w.length>2&&!STOP.has(w)).map(w=>w.replace(/(ies|es|s|ing|ed)$/,""));
+function scMatches(p,req){
+  const rq=new Set(toks(req)); if(!rq.size) return {inn:[],out:[]};
+  const score=line=>toks(line).filter(w=>rq.has(w)).length;
+  const f=list=>(list||[]).map(l=>[l,score(l)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  return {inn:f(p.scope?.inScope),out:f(p.scope?.outScope)};
+}
+function scRefresh(){
+  const p=S.projects[SC.pid]; const req=$("#sc_req").value; const m=scMatches(p,req);
+  let h="";
+  if(!(p.scope?.inScope||[]).length&&!(p.scope?.outScope||[]).length) h=`<div class="banner">No scope lists for ${esc(p.client)} yet. Add in-scope and out-of-scope lines in the project's Scope tab — the checker matches against them.</div>`;
+  else if(req.trim()){
+    h=`<div class="card" style="padding:10px 12px"><div class="small" style="margin-bottom:4px">Closest lines in your scope lists (word match):</div>`+
+     (m.out.map(([l])=>`<div class="match out">✕ Out of scope: ${esc(l)}</div>`).join("")+m.inn.map(([l])=>`<div class="match in">✓ In scope: ${esc(l)}</div>`).join("")||'<div class="small">No obvious match — if it isn\'t written down, treat it as not included.</div>')+
+     (CLAUDE_SAMPLE?`<div class="row" style="margin-top:6px"><button class="btn sm" data-a="sc_ai">✦ Ask Claude to compare with the scope lists</button><span class="small" id="sc_ai_note"></span></div>`:"")+
+     (SC.ai?`<div class="match ${SC.ai.verdict==="out"?"out":SC.ai.verdict==="in"?"in":""}" style="margin-top:6px"><b>Claude:</b> ${esc(SC.ai.verdict==="in"?"Looks in scope":SC.ai.verdict==="out"?"Looks out of scope":"Unclear")} — ${esc(SC.ai.reason||"")}</div>`:"")+`</div>`;
+    if(m.out.length&&!SC.answers.outList) SC.answers.outList="y";
+    if(m.inn.length&&!m.out.length&&!SC.answers.inSow) SC.answers.inSow="?";
+  }
+  $("#sc_match").innerHTML=h;
+  $("#sc_qs").innerHTML=SCOPE_Q.map(([k,q])=>`<div class="qa"><span>${esc(q)}</span><span class="yn">${[["y","Yes"],["n","No"],["u","Unsure"]].map(([v,l])=>`<button class="${v} ${(SC.answers[k]===v||(v==="u"&&SC.answers[k]==="?"))?"on":""}" data-a="sc_ans" data-k="${k}" data-v="${v}">${l}</button>`).join("")}</span></div>`).join("");
+  scVerdictRender();
+}
+function scopeVerdict(p,a,hours){
+  const sc=p.scope||{}; const line=Number(sc.smallLine??2); const real=Number(hours||0)*2;
+  const st=scopeStats(p); const left=Math.max(0,st.budget-st.gw);
+  const unsure=Object.entries(a).filter(([k,v])=>v==="u"||v==="?").map(([k])=>k);
+  const adds=Object.keys(ADD_KEYS).filter(k=>a[k]==="y");
+  if(a.defect==="y") return {v:"In scope — fix it",cls:"ok",why:"Fixing our own mistake is part of delivering what was sold. Do it and log it.",tpls:["scope_yes"],dec:"In scope"};
+  if(a.outList==="y") return {v:"Change request",cls:"cr",why:"It's on (or next to) the out-of-scope list. Say yes, and here's what it takes.",tpls:["scope_cr","scope_trade","scope_later"],dec:"Change request sent"};
+  if(adds.length) return {v:"Change request",cls:"cr",why:"It "+adds.map(k=>ADD_KEYS[k]).join(", ")+". That's new work, not a favor — even if it feels small.",tpls:["scope_cr","scope_trade","scope_later"],dec:"Change request sent"};
+  if(a.inSow==="y") return {v:"In scope",cls:"ok",why:"It's in the SOW and adds nothing new. Confirm and schedule it.",tpls:["scope_yes"],dec:"In scope"};
+  if(a.clarify==="y"&&real<=1) return {v:"In scope (clarification)",cls:"ok",why:"It's about how, not what, and it's quick. Answer it.",tpls:["scope_yes"],dec:"In scope"};
+  if(unsure.length||!a.inSow) return {v:"Check before you answer",cls:"chk",why:(unsure.length?"You're unsure on "+unsure.length+" question(s). ":"")+"Look it up in the SOW or ask your manager before replying. Send the holding line now.",tpls:["scope_hold"],dec:"Pending"};
+  if(!hours) return {v:"Estimate it first",cls:"chk",why:"Not in the SOW and adds nothing obvious. Put a number on it before deciding — small asks are where the hours leak.",tpls:["scope_hold"],dec:"Pending"};
+  if(real>line) return {v:"Change request",cls:"cr",why:"Realistic effort is ~"+real+" h (your estimate × 2). That's over your "+line+" h small-ask line.",tpls:["scope_cr","scope_trade","scope_later"],dec:"Change request sent"};
+  if(real<=left) return {v:"Goodwill (your call)",cls:"gw",why:"Small and not in the SOW. You can absorb it once — log it and call it a one-time courtesy. "+left.toFixed(1)+" h of goodwill left; this uses "+real+" h.",tpls:["scope_gw","scope_cr"],dec:"Goodwill"};
+  return {v:"Change request",cls:"cr",why:"Small, but the goodwill budget for this project is used up ("+st.gw.toFixed(1)+" of "+st.budget+" h). Time to route it through the change process.",tpls:["scope_cr","scope_later"],dec:"Change request sent"};
+}
+function scVerdictRender(){
+  const p=S.projects[SC.pid]; const V=scopeVerdict(p,SC.answers,SC.hours); SC.V=V;
+  $("#sc_verdict").innerHTML=`<div class="verdict ${V.cls}"><b>${esc(V.v)}</b>${esc(V.why)}</div>`;
+  $("#sc_resp").innerHTML=`<div class="small" style="margin-bottom:6px">Draft a reply (saves the request first):</div><div class="row">${V.tpls.map(t=>`<button class="btn sm ${t===V.tpls[0]?"pri":""}" data-a="sc_draft" data-t="${t}">${esc(TEMPLATES[t].n.replace("Scope: ",""))}</button>`).join("")}</div>
+   <p class="small" style="margin-top:10px">Not sure? Offer choices instead of a flat no: absorb it, swap something out, do a lighter version, defer it, or raise a change request.</p>`;
+}
+function scSave(){
+  const req=$("#sc_req").value.trim(); if(!req){ toast("Type the request first"); return null; }
+  const p=S.projects[SC.pid]; p.scope=p.scope||{inScope:[],outScope:[],log:[]}; p.scope.log=p.scope.log||[];
+  let r=SC.sid?p.scope.log.find(x=>x.id===SC.sid):null;
+  if(!r){ r={id:uid("s"),date:today(),decision:"Pending"}; p.scope.log.push(r); SC.sid=r.id; }
+  const V=SC.V||scopeVerdict(p,SC.answers,SC.hours);
+  Object.assign(r,{request:req,by:$("#sc_by").value,answers:clone(SC.answers),hours:Number(SC.hours||0),verdict:V.v});
+  if(r.decision==="Pending"&&V.dec==="In scope") r.decision="In scope";
+  save(p); return r;
+}
+async function scAI(){
+  const p=S.projects[SC.pid]; const n=$("#sc_ai_note"); n.textContent="Checking…";
+  const prompt=`You check whether a client request in a software implementation is inside the signed scope. Be strict: anything not clearly included counts as out of scope.
+IN SCOPE:\n${(p.scope?.inScope||[]).map(x=>"- "+x).join("\n")||"(none listed)"}
+OUT OF SCOPE:\n${(p.scope?.outScope||[]).map(x=>"- "+x).join("\n")||"(none listed)"}
+ASSUMPTIONS: ${p.scope?.assumptions||"(none)"}
+REQUEST: ${$("#sc_req").value}
+Reply with JSON only: {"verdict":"in"|"out"|"unclear","reason":"one sentence naming the scope line it matches or why it's unclear","adds":["data"|"deliverable"|"session"|"date"|"precedent"]}`;
+  try{ const r=await CLAUDE_SAMPLE(prompt,{modelTier:"quick"}); const j=JSON.parse((r.text.match(/\{[\s\S]*\}/)||["{}"])[0]); SC.ai=j;
+    const map={data:"data",deliverable:"deliv",session:"extra",date:"date",precedent:"precedent"}; (j.adds||[]).forEach(x=>{ if(map[x]&&!SC.answers[map[x]]) SC.answers[map[x]]="y"; });
+    if(j.verdict==="out"&&!SC.answers.outList) SC.answers.outList="y"; if(j.verdict==="in"&&!SC.answers.inSow) SC.answers.inSow="?";
+    scRefresh();
+  }catch(e){ n.textContent=e&&e.code==="rate_limited"?"Busy — try again shortly":"Couldn't check with Claude"; }
+}
+
+function mSettings(){
+  const s=S.settings; const c=Object.assign({},DEF_CAD,s.cad||{});
+  openModal(`<div class="mhead"><h2>Settings</h2><button class="btn ghost" data-a="close">✕</button></div>
+  <div class="grid2"><label class="f">Your name (email sign-off)<input id="st_me" value="${esc(s.me||"")}"></label><div class="small" style="padding-top:20px">Storage: ${S.mode==="cloud"?"synced to your Claude account (private to you)":"this browser only"}</div></div>
+  <h3>Default cadence (business days)</h3><div class="grid3" style="grid-template-columns:repeat(4,1fr)">
+   <label class="f">Nudge after<input type="number" id="st_n" value="${c.nudge}"></label><label class="f">Stalled after<input type="number" id="st_s" value="${c.stall}"></label><label class="f">Dark after<input type="number" id="st_d" value="${c.dark}"></label><label class="f">Status every<input type="number" id="st_u" value="${c.status}"></label></div>
+  <div class="row" style="margin-bottom:12px"><span class="grow"></span><button class="btn pri" data-a="st_save">Save settings</button></div>
+  <h3>Cloud sync (Supabase)</h3>
+  <p class="small" style="margin-top:0">Status: <b>${S.mode==="supabase"?"Signed in as "+esc(SBUSER&&SBUSER.email||""):"Not syncing"}</b>. Use the Project URL and the anon / publishable key — never the service_role or secret key.</p>
+  <div class="grid2"><label class="f">Project URL<input id="sb_url" value="${esc((sbCfg()||{}).url||"")}" placeholder="https://xxxx.supabase.co"></label><label class="f">Anon / publishable key<input id="sb_key" value="${esc((sbCfg()||{}).key||"")}"></label>
+  <label class="f">Email<input id="sb_email" type="email" value="${esc(SBUSER&&SBUSER.email||"")}"></label><label class="f">Password<input id="sb_pw" type="password"></label></div>
+  <div class="row" style="margin-bottom:6px">${S.mode==="supabase"?`<button class="btn" data-a="sb_sync">Sync now</button><button class="btn" data-a="sb_out">Sign out</button>`:`<button class="btn pri" data-a="sb_in">Save + sign in</button><button class="btn" data-a="sb_up">Create account</button>`}<span class="small" id="sb_note"></span></div>
+  <h3>Data</h3><div class="row"><button class="btn" data-a="sample">Load sample projects</button><button class="btn" data-a="exportall">Copy backup (JSON)</button><button class="btn" data-a="dlbackup">Download backup</button><button class="btn" data-a="importshow">Restore from JSON</button></div>
+  <div id="imp" style="display:none;margin-top:10px"><textarea id="imp_txt" rows="6" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;font-family:monospace;font-size:12px" placeholder="Paste a backup or a single project's JSON"></textarea><button class="btn pri" data-a="importgo" style="margin-top:6px">Import</button></div>`);
+}
+
+/* ============ events ============ */
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-a]"); if(!b) return;
+  const a=b.dataset.a; const p=S.projects[b.dataset.pid||S.pid];
+  switch(a){
+   case "close": closeModal(); break;
+   case "new": mNewProject(); break;
+   case "sample": sampleData().forEach(x=>{ S.projects[x.id]=x; save(x); }); toast("Sample projects loaded"); if(modalOpen()) closeModal(); else render(); break;
+   case "filter": S.filter=b.dataset.f; if(S.route!=="board") location.hash="board"; else render(); break;
+   case "open": location.hash=b.dataset.pid; S.tab="overview"; break;
+   case "tab": S.tab=b.dataset.t; render(); break;
+   case "np_save": { const name=$("#np_client").value.trim(); if(!name){ toast("Client name needed"); return; }
+     const kick=$("#np_kick").value||today(); const id=uid("p");
+     const pr={id,client:name,product:$("#np_prod").value,kickoff:kick,goLive:$("#np_gl").value||null,status:"Active",lead:S.settings.me,created:today(),contacts:[],tasks:$("#np_tpl").value==="mig"?planFromTemplate(kick):[],asks:[],comms:[],notes:"",snooze:{},scope:{inScope:[],outScope:[],assumptions:"",goodwill:4,smallLine:2,log:[]}};
+     const cn=$("#np_cname").value.trim(); if(cn) pr.contacts.push({id:uid("c"),name:cn,email:$("#np_cemail").value.trim(),role:"Client PM",side:"Client",primary:true});
+     S.projects[id]=pr; save(pr); $("#scrim").classList.remove("on"); S.tab="overview"; location.hash=id; render(); break; }
+   case "gotime": if(modalOpen()) $("#scrim").classList.remove("on"); location.hash="time"; break;
+   case "t_add": addEntryFromForm(); break;
+   case "t_start": startTimer(); break;
+   case "t_stop": stopTimer(true); break;
+   case "t_discard": stopTimer(false); break;
+   case "t_wk": S.week=addDays(S.week||weekStart(today()),Number(b.dataset.d)); render(); break;
+   case "t_today": S.week=weekStart(today()); render(); break;
+   case "t_edit": mEntry(b.dataset.id); break;
+   case "te_save": saveEntryModal(b.dataset.id); break;
+   case "te_del": delEntry(b.dataset.id); closeModal(); break;
+   case "t_dup": dupEntry(b.dataset.id); break;
+   case "t_csv": copy(timeCSV(S.week||weekStart(today()))); break;
+   case "t_csvm": copy(timeCSV(null,b.dataset.m)); break;
+   case "t_types": mTypes(); break;
+   case "ty_reset": S.settings.types=null; saveSettings(); closeModal(); mTypes(); break;
+   case "ty_save": saveTypes(); break;
+   case "snoozetime": S.settings.snoozeTime=addBd(today(),1); saveSettings(); render(); break;
+   case "q": { const act=b.dataset.act, arg=b.dataset.arg, x=JSON.parse(b.dataset.x||"{}");
+     if(act==="gotime"){ location.hash="time"; break; }
+     if(act==="snoozetime"){ S.settings.snoozeTime=addBd(today(),1); saveSettings(); render(); break; }
+     if(act==="draft") mCompose(p.id,arg,x);
+     else if(act==="open"){ S.tab=arg||"overview"; if(location.hash==="#"+p.id) render(); else location.hash=p.id; }
+     else if(act==="snooze"){ p.snooze=p.snooze||{}; p.snooze[b.dataset.key]=addBd(today(),1); save(p); render(); toast("Snoozed to "+fmt(addBd(today(),1))); }
+     else if(act==="answered"){ const c=(p.comms||[]).find(m=>m.id===x.commId); if(c){ c.replied=today(); save(p); render(); } }
+     else if(act==="logreply") mLogComm(p.id,{dir:"in",askId:x.askId,contactId:(p.asks.find(k=>k.id===x.askId)||{}).contactId});
+     else if(act==="askdone"){ const k=p.asks.find(k=>k.id===x.askId); if(k){ k.status="Done"; k.closed=today(); save(p); render(); } }
+     else if(act==="taskdone"){ const k=p.tasks.find(k=>k.id===x.taskId); if(k){ k.status="Done"; save(p); render(); } }
+     else if(act==="taskask"){ const k=p.tasks.find(k=>k.id===x.taskId); mAsk(p.id,null,{text:k.name,taskId:k.id,due:k.due,side:k.side==="Vendor"?"Vendor":"Client"}); }
+     else if(act==="addask") mAsk(p.id);
+     else if(act==="scopecheck") mScope(p.id,x.scopeId);
+     break; }
+   case "compose": mCompose(b.dataset.pid,b.dataset.tpl); break;
+   case "cm_copy": copy("Subject: "+$("#cm_subj").value+"\n\n"+$("#cm_body").value); break;
+   case "cm_ai": composeAI(); break;
+   case "cm_sent": composeSent(); break;
+   case "logcomm": mLogComm(b.dataset.pid); break;
+   case "lc_save": logCommSave(); break;
+   case "addask": mAsk(p.id); break;
+   case "editask": mAsk(p.id,b.dataset.id); break;
+   case "ak_save": askSave(b.dataset.id); break;
+   case "ak_del": { const q=S.projects[$("#modal").dataset.pid]; q.asks=q.asks.filter(x=>x.id!==b.dataset.id); save(q); closeModal(); break; }
+   case "askdone": { const k=p.asks.find(k=>k.id===b.dataset.id); k.status="Done"; k.closed=today(); save(p); render(); break; }
+   case "askreopen": { const k=p.asks.find(k=>k.id===b.dataset.id); k.status="Open"; k.lastTouch=today(); save(p); render(); break; }
+   case "addtask": { p.tasks=p.tasks||[]; const last=p.tasks[p.tasks.length-1]; p.tasks.push({id:uid("t"),code:"",phase:last?last.phase:"",name:"New task",owner:S.settings.me,side:"Us",status:"Not Started",start:today(),due:addBd(today(),3)}); save(p); render(); break; }
+   case "deltask": p.tasks=p.tasks.filter(x=>x.id!==b.dataset.id); save(p); render(); break;
+   case "taskask": { const k=p.tasks.find(k=>k.id===b.dataset.id); mAsk(p.id,null,{text:k.name,taskId:k.id,due:k.due,side:k.side==="Vendor"?"Vendor":"Client"}); break; }
+   case "tpl": p.tasks=planFromTemplate(p.kickoff||today()); save(p); render(); break;
+   case "paste": mPaste(p.id); break;
+   case "ps_go": doPaste(); break;
+   case "addperson": mPerson(p.id); break;
+   case "pp_save": { const q=S.projects[$("#modal").dataset.pid]; const n=$("#pp_name").value.trim(); if(!n){ toast("Name needed"); return; }
+     q.contacts=q.contacts||[]; q.contacts.push({id:uid("c"),name:n,role:$("#pp_role").value,email:$("#pp_email").value.trim(),side:$("#pp_side").value,primary:$("#pp_pri").checked,sponsor:$("#pp_spo").checked}); save(q); closeModal(); break; }
+   case "delperson": p.contacts=p.contacts.filter(x=>x.id!==b.dataset.id); save(p); render(); break;
+   case "delcomm": p.comms=p.comms.filter(x=>x.id!==b.dataset.id); save(p); render(); break;
+   case "delp": { if(b.dataset.confirm!=="1"){ b.dataset.confirm="1"; b.textContent="Click again to delete permanently"; return; } delete S.projects[p.id]; persist(p.id); location.hash="board"; toast("Project deleted"); break; }
+   case "exportp": copy(JSON.stringify(p,null,1)); break;
+   case "exportall": copy(JSON.stringify({projects:S.projects,settings:S.settings,time:S.time})); break;
+   case "sb_in": case "sb_up": { const url=$("#sb_url").value.trim(), key=$("#sb_key").value.trim(), em=$("#sb_email").value.trim(), pw=$("#sb_pw").value; const note=$("#sb_note");
+     if(!url||!key||!em||!pw){ note.textContent="Fill in all four fields."; return; }
+     if(/service_role|sb_secret_/.test(key)){ note.textContent="That's a secret key — use the anon / publishable key."; return; }
+     try{ localStorage.setItem(SB_KEY,JSON.stringify({url,key})); }catch(err){}
+     SB=null; if(!sbClient()){ note.textContent="Supabase library didn't load — check your connection."; return; }
+     note.textContent="Working…";
+     if(a==="sb_up"){ const {data,error}=await SB.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.href.split("#")[0]}}); if(error){ note.textContent=error.message; return; } if(!data.session){ note.textContent="Check your email to confirm, then click Save + sign in."; return; } }
+     else { const {error}=await SB.auth.signInWithPassword({email:em,password:pw}); if(error){ note.textContent=error.message; return; } }
+     await sbStart(); if(S.mode==="supabase"){ toast("Connected to Supabase"); closeModal(); } else note.textContent=$("#saveState").textContent; break; }
+   case "sb_out": await SB.auth.signOut(); SBUSER=null; S.mode="local"; setSave("Signed out — saving in this browser only"); closeModal(); break;
+   case "sb_sync": $("#scrim").classList.remove("on"); await sbRefresh(); toast("Synced"); break;
+   case "dlbackup": { const blob=new Blob([JSON.stringify({projects:S.projects,settings:S.settings,time:S.time},null,1)],{type:"application/json"}); const u=URL.createObjectURL(blob); const l=document.createElement("a"); l.href=u; l.download="courtside_backup_"+today()+".json"; document.body.appendChild(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(u),1000); break; }
+   case "importshow": $("#imp").style.display="block"; break;
+   case "importgo": { try{ const o=JSON.parse($("#imp_txt").value); const list=o.projects?Object.values(o.projects):o.id?[o]:[]; list.forEach(x=>{ S.projects[x.id]=x; save(x); }); if(o.time){ Object.entries(o.time).forEach(([m,d])=>{ S.time[m]=d; persist("time_"+m); }); } if(o.settings){ S.settings=o.settings; saveSettings(); } toast(plural(list.length,"project")+" restored"); closeModal(); }catch(err){ toast("That isn't valid JSON"); } break; }
+   case "st_save": S.settings.me=$("#st_me").value.trim()||"Mike"; S.settings.cad={nudge:+$("#st_n").value||3,stall:+$("#st_s").value||7,dark:+$("#st_d").value||15,status:+$("#st_u").value||5}; saveSettings(); toast("Saved"); closeModal(); break;
+   case "scopecheck": mScope(b.dataset.pid||S.pid,b.dataset.sid); break;
+   case "sc_copyhold": copy("Good idea — let me check it against our scope and timeline, and I'll come back to you by "+fmt(addBd(today(),2))+"."); break;
+   case "sc_ans": { const k=b.dataset.k, v=b.dataset.v; SC.answers[k]=SC.answers[k]===v?undefined:v; if(!SC.answers[k]) delete SC.answers[k]; scRefresh(); break; }
+   case "sc_ai": scAI(); break;
+   case "sc_save": if(scSave()){ toast("Saved to change log"); closeModal(); } break;
+   case "sc_draft": { const r=scSave(); if(!r) return; const pid=SC.pid; mCompose(pid,b.dataset.t,{scopeId:r.id,contactId:(S.projects[pid].contacts||[]).find(c=>c.name===r.by)?.id}); break; }
+   case "delscope": { const q=S.projects[b.dataset.pid]; q.scope.log=q.scope.log.filter(x=>x.id!==b.dataset.id); save(q); render(); break; }
+  }
+});
+document.addEventListener("change",e=>{
+  const el=e.target; const p=S.projects[S.pid];
+  if(el.dataset.a2==="decision"){ const q=S.projects[el.dataset.pid]; const r=q.scope.log.find(x=>x.id===el.dataset.id); r.decision=el.value; save(q); render(); return; }
+  if(el.dataset.tset){ const k=el.dataset.tset; S.settings[k]=el.type==="number"||el.tagName==="SELECT"&&k!=="x"?Number(el.value):el.value; saveSettings(); render(); return; }
+  if(!p) return;
+  if(el.dataset.pf==="budgetHours"||el.dataset.pf==="rate"){ p[el.dataset.pf]=el.value===""?null:Number(el.value); save(p); render(); return; }
+  if(el.dataset.pf){ const k=el.dataset.pf; p[k]=el.value||(k==="healthOverride"?null:""); if(k==="status"&&el.value==="On hold") p.holdSince=today(); save(p); render(); }
+  else if(el.dataset.cad){ p.cad=Object.assign({},p.cad||{}); p.cad[el.dataset.cad]=Math.max(1,+el.value||1); save(p); render(); }
+  else if(el.dataset.tf){ const t=p.tasks.find(x=>x.id===el.dataset.id); t[el.dataset.tf]=el.value; save(p); if(["status","due","side"].includes(el.dataset.tf)) render(); }
+  else if(el.dataset.cf){ const c=p.contacts.find(x=>x.id===el.dataset.id); c[el.dataset.cf]=el.type==="checkbox"?el.checked:el.value; save(p); if(el.type==="checkbox"||el.dataset.cf==="side") render(); }
+  else if(el.dataset.sf){ const k=el.dataset.sf; p.scope=p.scope||{}; p.scope[k]=(k==="inScope"||k==="outScope")?el.value.split(/\n/).map(s=>s.trim()).filter(Boolean):(k==="goodwill"||k==="smallLine")?Number(el.value):el.value; save(p); if(k==="goodwill") render(); }
+});
+$("#btnNew").onclick=mNewProject;
+$("#btnSettings").onclick=mSettings;
+$("#btnScope").onclick=()=>mScope(S.route==="project"?S.pid:null);
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&modalOpen()) closeModal(); });
+window.addEventListener("hashchange",()=>{ if(modalOpen()) $("#scrim").classList.remove("on"); render(); });
+render(); initStore();
+</script>
+</body>
+</html>
