@@ -53,3 +53,7 @@ Or skip the dashboard and open any app directly from the menu: `index.html`
 - Progress is saved in your own browser on your own device. Nothing is sent anywhere.
 - All people, companies, and data in the examples are fictional.
 - The Anticipation Lab and Learning Science apps are educational only, not medical or therapy advice.
+
+## License
+
+Copyright (c) 2026 Michael Nocito. All rights reserved. You can use the hosted apps for personal learning, but copying, modifying, or redistributing the code or content requires written permission. See [LICENSE](LICENSE).
