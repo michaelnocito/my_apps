@@ -1,0 +1,742 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!--
+  File: Recipe-Cook-Along_v01.html (artifact "Michael's Kitchen")
+  Version: 1.3.0
+  Changelog:
+    1.3.0 (2026-11-27) Updated Candy look: palette button on every screen, 9 colors, shared color setting,
+          how-it-works strip, raised tappable cards, collapsed rows, green/pink result panels with faces, Done badge.
+    1.2.0 (2026-11-26) Ingredient swaps and "Cook with what you have".
+    1.1.0 (2026-11-26) Candy look (design N).
+    1.0.0 (2026-11-26) Ask Claude for a recipe, saved recipes, cook mode.
+  Art: Open Peeps by Pablo Stanley (CC0). Character look: head bun, skin d08b5b, shirt follows flavor.
+-->
+<title>Michael's Kitchen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Nunito:wght@600;700;800&family=Cousine:wght@400;700&display=swap">
+<style>
+/* Candy kit design N + engagement layer. One column, max 560px, thumb dock with one main action. */
+:root{
+  --fa:#6fd3ee;--fb:#1aa3c7;--fc:#0f86a8;--fink:#ffffff;--fsoft:#dff3fa;--fdeep:#0a5f78;
+  --bg:#ffffff;--card:#ffffff;--ink:#203040;--muted:#5a6b7a;--faint:#7d8e9b;--line:#d7e3ea;--sep:#eef3f6;--chipbg:#eef5f8;
+  --pf:#4d5d6c;--pe:#e3e9ee;--pcur:#9aa7b2;--todo:#c9d3db;
+  --tile:var(--fsoft);--tdeep:var(--fdeep);
+  --warm:#fff3dc;--warm-ink:#8a5a00;--code:#f3f8fb;
+  --ok-a:#c9eda6;--ok-b:#9ad466;--ok-ink:#1f3d0c;--ok-deep:#2f6b0f;
+  --bad-a:#fbc3cf;--bad-b:#f593aa;--bad-ink:#5a0f22;--bad:#b0243f;--bad-soft:#fde6ec;
+  --shadow:0 2px 8px rgba(20,50,80,.08);
+  --round:"Varela Round","Nunito",system-ui,sans-serif;
+  --sans:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"Cousine",ui-monospace,Consolas,Menlo,monospace;
+  --gutL:max(16px,env(safe-area-inset-left,0px));--gutR:max(16px,env(safe-area-inset-right,0px));
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --bg:#16182a;--card:#222540;--ink:#f1f3fb;--muted:#aab0c8;--faint:#8e95b0;--line:#353a5e;--sep:#2d3152;--chipbg:#2b2f50;
+  --pf:#c3ccd4;--pe:#353a5e;--pcur:#7d8796;--todo:#4a5078;
+  --tile:color-mix(in srgb,var(--fb) 22%,#222540);--tdeep:var(--fa);
+  --warm:#3a3020;--warm-ink:#ffd27a;--code:#1b1e36;
+  --bad:#ff9db4;--bad-soft:#3a1d29;
+  --shadow:0 2px 8px rgba(0,0,0,.3);
+  color-scheme:dark;
+}
+html[data-theme="dark"][data-flavor="black"]{--tdeep:#e4e4e8;--tile:#2c2c33}
+html[data-theme="dark"][data-flavor="black"] .s-a{fill:#c4c4cc}html[data-theme="dark"][data-flavor="black"] .s-b{fill:#8a8a95}html[data-theme="dark"][data-flavor="black"] .s-c{fill:#6a6a75}
+html[data-theme="dark"][data-flavor="slate"]{--tdeep:#c9d4df}
+html[data-flavor="matrix"]{--bg:#020a04;--card:#07140b;--ink:#b8ffcc;--muted:#5fd98a;--faint:#3e9c5f;--line:#14542a;--sep:#0c2e17;--chipbg:#0b2414;--pf:#4dff88;--pe:#0f3a1d;--pcur:#2a9d55;--todo:#1e6b3a;--tile:#0b2414;--tdeep:#4dff88;--warm:#0b2414;--warm-ink:#7dffa6;--code:#03100a;--shadow:0 2px 10px rgba(0,255,100,.12);color-scheme:dark}
+html[data-flavor="matrix"] h1,html[data-flavor="matrix"] .brand,html[data-flavor="matrix"] .eyebrow{font-family:var(--mono)}
+html[data-flavor="matrix"] .brand{font-size:17px;letter-spacing:-.3px}
+*{box-sizing:border-box}
+html,body{margin:0;color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{background:linear-gradient(var(--tile),var(--bg) 260px) no-repeat;background-color:var(--bg)}
+a{color:var(--tdeep)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--fb);outline-offset:2px}
+p{margin:0}
+.app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:14px var(--gutR) 6px var(--gutL)}
+.brand{font-family:var(--round);font-size:22px;color:var(--tdeep);flex:1}
+main{flex:1;padding:6px var(--gutR) 18px var(--gutL);display:flex;flex-direction:column;gap:12px}
+.gloss{position:relative;overflow:hidden}
+.gloss::before{content:"";position:absolute;left:8px;right:8px;top:3px;height:42%;border-radius:16px;background:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,0));pointer-events:none}
+.gloss>*{position:relative}
+.pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:0;border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;font-size:13px;font-weight:800;box-shadow:0 2px 6px rgba(20,50,80,.1);cursor:pointer;flex:none}
+.xbtn{width:36px;height:36px;flex:none;border:0;border-radius:50%;background:var(--card);color:var(--muted);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(20,50,80,.1);cursor:pointer}
+.go{flex:1;min-height:56px;border:0;border-radius:999px;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));color:var(--fink);font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;padding:6px 18px;cursor:pointer;box-shadow:0 5px 12px color-mix(in srgb,var(--fb) 35%,transparent)}
+.go:disabled{opacity:.45;cursor:default}
+.soft{min-height:56px;padding:0 16px;flex:none;border:0;border-radius:999px;background:var(--chipbg);color:var(--ink);font-weight:800;font-size:14px;cursor:pointer}
+.soft:disabled{opacity:.5;cursor:default}
+.dock{position:sticky;bottom:0;z-index:5;background:var(--card);border-radius:26px 26px 0 0;box-shadow:0 -6px 18px rgba(20,50,80,.1);padding:12px var(--gutR) calc(16px + env(safe-area-inset-bottom,0px)) var(--gutL);display:flex;gap:8px;align-items:center}
+.dock.ok{background:linear-gradient(160deg,var(--ok-a),var(--ok-b));color:var(--ok-ink)}
+.dock.bad{background:linear-gradient(160deg,var(--bad-a),var(--bad-b));color:var(--bad-ink)}
+.dock .cont{min-height:54px;border:0;border-radius:999px;background:#fff;color:#203040;font-weight:800;font-size:17px;cursor:pointer}
+h1{margin:0;font-family:var(--round);font-weight:400;font-size:26px;line-height:1.15;text-wrap:balance}
+h2{margin:0;font-family:var(--round);font-weight:400;font-size:20px;line-height:1.2}
+.eyebrow{font-size:12px;font-weight:800;color:var(--tdeep)}
+.label{font-size:12px;font-weight:800;color:var(--muted)}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow)}
+.stat{background:var(--tile);border-radius:14px;padding:10px 10px 8px;display:flex;flex-direction:column;min-width:0}
+.stat b{font-family:var(--round);font-weight:400;font-size:21px;color:var(--tdeep);line-height:1.2;font-variant-numeric:tabular-nums}
+.stat span{font-size:11px;font-weight:800;color:var(--muted)}
+.tilebtn{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:0;border-radius:18px;background:var(--tile);color:var(--ink);text-align:left;cursor:pointer;min-width:0}
+.tiles3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.steps{flex:1;display:flex;gap:4px;min-width:0}
+.steps span{flex:1;height:6px;border-radius:999px;background:var(--pe)}
+.steps span.f{background:var(--pf)}
+.steps span.c{background:var(--pcur)}
+.dot{width:30px;height:32px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.dot span{position:relative;width:16px;height:16px;border-radius:50%;box-shadow:inset 0 -2px 3px rgba(0,0,0,.2)}
+.dot span::after{content:"";position:absolute;left:3px;top:2px;width:7px;height:4px;border-radius:50%;background:rgba(255,255,255,.7)}
+.dot[aria-pressed="true"] span{outline:2px solid var(--tdeep);outline-offset:2px}
+.opt{display:flex;flex-direction:column;gap:2px;text-align:left;padding:12px 14px;border:2px solid var(--line);border-radius:18px;background:var(--card);cursor:pointer;font-weight:800;color:var(--ink)}
+.opt span{font-weight:600;font-size:14px;color:var(--muted)}
+.warmnote{padding:8px 12px;border-radius:12px;background:var(--warm);color:var(--warm-ink);font-size:14px;font-weight:700}
+/* engagement layer */
+.ttl{font-family:var(--round);font-size:18px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.count{font-size:12px;font-weight:800;color:var(--muted);flex:none}
+.fname{font-size:13px;font-weight:800;color:var(--muted);margin-left:6px;flex:1}
+.pad{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.chev{flex:none;transition:transform .2s;color:var(--muted)}
+[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.mark{width:22px;height:22px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.mark.done{background:var(--pf);color:var(--card)}
+.mark.next{border:3px solid var(--fb)}
+.mark.todo{border:2px solid var(--todo)}
+.rowbtn{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;border:0;background:none;padding:10px 16px;cursor:pointer;text-align:left;color:inherit;border-radius:18px;font-weight:800;font-size:14px}
+.rowbody{padding:0 16px 14px;display:flex;flex-direction:column;gap:10px}
+.rowicon{width:38px;height:38px;flex:none;border-radius:12px;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));color:var(--fink);display:flex;align-items:center;justify-content:center}
+.rowtext{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.rowtext small{font-size:12px;font-weight:700;color:var(--muted)}
+.press{transition:transform .1s ease,box-shadow .1s ease}
+.press:active{transform:translateY(3px)}
+.raised{box-shadow:0 4px 0 color-mix(in srgb,var(--fb) 28%,var(--line)),0 3px 12px rgba(20,50,80,.10)}
+.raised:active{box-shadow:0 1px 0 color-mix(in srgb,var(--fb) 28%,var(--line)),0 2px 6px rgba(20,50,80,.08)}
+.hero{display:flex;flex-direction:row;align-items:center;gap:12px;padding:16px;cursor:pointer;border:0;width:100%;text-align:left;color:inherit}
+.hero .htext{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.hero h1{font-size:24px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;height:26px;white-space:nowrap;padding:0 10px;border-radius:999px;font-size:12px;font-weight:800;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));color:var(--fink)}
+.chip.unit{background:var(--tile);color:var(--tdeep)}
+.arrow{width:52px;height:52px;flex:none;border-radius:50%;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));color:var(--fink);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px color-mix(in srgb,var(--fb) 40%,transparent)}
+.storycard{padding:14px 16px 12px;display:flex;flex-direction:column;gap:8px}
+.strip{display:block;width:100%;height:auto}
+.caps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;font-size:12px;font-weight:800;color:var(--muted);line-height:1.3}
+.s-panel{fill:var(--tile)}
+.s-a{fill:var(--fa)} .s-b{fill:var(--fb)} .s-c{fill:var(--fc)}
+.s-card{fill:var(--card)} .s-line{stroke:var(--line);stroke-width:2;fill:none}
+.s-arr{stroke:var(--fb);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.introhead{display:flex;align-items:flex-start;gap:12px}
+.introhead .htext{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.spot{width:64px;height:64px;flex:none;border-radius:18px;background:var(--tile);display:flex;align-items:center;justify-content:center}
+.spot svg{width:52px;height:52px}
+.face{flex:none;display:inline-flex}
+.peep{display:block;border-radius:50%;background:var(--tile);overflow:hidden}
+.peep svg{display:block;width:100%;height:100%}
+.fbrow{display:flex;gap:10px;align-items:flex-start}
+.fbt{flex:1;margin:0;font-weight:700;max-height:34vh;overflow:auto}
+.fbt b{display:block;font-family:var(--round);font-weight:400;font-size:21px}
+.whyl{margin:0;font-size:13px;font-weight:700;opacity:.9}
+.dock.fb{flex-direction:column;align-items:stretch;gap:10px}
+.dock.ok{animation:pop .3s ease-out}
+.dock.bad{animation:shake .3s}
+@keyframes pop{0%{transform:scale(.97)}60%{transform:scale(1.01)}100%{transform:none}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.donebadge{width:84px;height:84px;border-radius:50%;margin:6px auto 0;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));display:flex;align-items:center;justify-content:center;color:var(--fink);box-shadow:0 6px 16px color-mix(in srgb,var(--fb) 35%,transparent)}
+.donebadge .peep{background:transparent}
+.ver{font-size:12px;color:var(--faint);text-align:center;margin:0}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:-1px}
+.palette{display:flex;align-items:center;flex-wrap:wrap;margin:0 var(--gutR) 4px var(--gutL);padding:6px 10px;border-radius:999px;background:var(--card);box-shadow:var(--shadow)}
+.palette .dot{width:26px}
+.palette{padding:6px 6px;flex-wrap:nowrap}
+.palette .fname{margin-left:2px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.stat .q{font-size:17px;color:var(--ink)}
+
+/* App-specific */
+textarea{width:100%;min-height:84px;resize:vertical;border:2px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;font-weight:600;background:var(--card);color:var(--ink)}
+.suggs{display:flex;flex-wrap:wrap;gap:8px}
+.sugg{border:0;border-radius:999px;background:var(--chipbg);padding:8px 14px;font-size:14px;font-weight:700;cursor:pointer;text-align:left;color:var(--ink)}
+.status{font-size:14px;font-weight:700;color:var(--muted)}
+.status.err{color:var(--bad)}
+.rows{display:flex;flex-direction:column;gap:10px}
+.rrow{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border:0;border-radius:18px;background:var(--card);color:var(--ink);text-align:left;cursor:pointer}
+.rrow .rowtext>span{font-family:var(--round);font-size:17px;line-height:1.25}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px;background:var(--warm);color:var(--warm-ink);margin-right:6px}
+.empty{padding:16px;border:2px dashed var(--line);border-radius:18px;color:var(--muted);font-weight:700;text-align:center}
+.link{border:0;background:none;color:var(--tdeep);font-weight:800;cursor:pointer;padding:6px 0;align-self:flex-start;font-size:14px}
+.link.bad{color:var(--bad)}
+.stepper{display:flex;align-items:center;gap:12px}
+.stepper .n{font-family:var(--round);font-size:24px;min-width:2ch;text-align:center;color:var(--tdeep);font-variant-numeric:tabular-nums}
+.round{width:44px;height:44px;border:0;border-radius:50%;background:var(--chipbg);color:var(--ink);font-size:22px;font-weight:800;cursor:pointer}
+.ings{list-style:none;margin:0;padding:0}
+.ings li{display:block}
+.ingbtn{width:100%;display:grid;grid-template-columns:5.2rem 1fr auto;gap:10px;align-items:center;min-height:48px;padding:8px 0;border:0;border-top:1px solid var(--sep);background:none;text-align:left;font-weight:600;cursor:pointer;color:var(--ink)}
+.ings li:first-child .ingbtn{border-top:0}
+.ingbtn .sw{display:inline-flex;align-items:center;gap:2px;font-size:12px;font-weight:800;color:var(--tdeep)}
+.q{font-weight:800;font-variant-numeric:tabular-nums}
+.swap{margin:2px 0 10px;padding:12px;border-radius:14px;background:var(--tile);display:flex;flex-direction:column;gap:8px}
+.swap .soft{min-height:44px;align-self:flex-start}
+.inrow{display:flex;gap:8px}
+.inrow input{flex:1;min-width:0;min-height:44px;border:2px solid var(--line);border-radius:999px;padding:0 14px;font:inherit;font-weight:600;background:var(--card);color:var(--ink)}
+.inrow .soft{min-height:44px}
+.slist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.slist li{display:grid;grid-template-columns:28px 1fr;gap:10px;font-weight:600}
+.num{width:26px;height:26px;border-radius:50%;background:var(--pe);color:var(--ink);display:grid;place-items:center;font-size:13px;font-weight:800}
+.confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:700}
+.confirm .soft{min-height:44px}
+.cook-text{font-family:var(--round);font-size:clamp(23px,6.4vw,30px);line-height:1.35}
+.checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.checks button{width:100%;display:grid;grid-template-columns:22px 1fr;gap:12px;align-items:center;text-align:left;padding:12px 14px;min-height:56px;border:0;border-radius:18px;background:var(--card);color:var(--ink);font-size:17px;font-weight:700;cursor:pointer}
+.checks .on .it{text-decoration:line-through;color:var(--muted)}
+.timers{display:flex;flex-wrap:wrap;gap:8px}
+.tpill{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--warm);color:var(--warm-ink);font-weight:800;font-variant-numeric:tabular-nums;cursor:pointer}
+.tpill.done{background:linear-gradient(160deg,var(--ok-a),var(--ok-b));color:var(--ok-ink);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.timerbtn{align-self:flex-start;min-height:52px;padding:0 20px;border:0;border-radius:999px;background:var(--warm);color:var(--warm-ink);font-weight:800;font-size:16px;cursor:pointer}
+.wake{font-size:12px;font-weight:700;color:var(--faint);text-align:center}
+@media (max-width:360px){h1{font-size:23px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+[hidden]{display:none!important} /* keep LAST */
+</style>
+
+<div id="app"></div>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<script>
+(() => {
+const VERSION = "1.3.0";
+const app = document.getElementById("app");
+const live = document.getElementById("live");
+const say = t => { live.textContent = t; };
+
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  if (attrs) for (const [k,v] of Object.entries(attrs)){
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const k of kids.flat()){ if (k == null || k === false) continue; el.append(k instanceof Node ? k : document.createTextNode(String(k))); }
+  return el;
+}
+/* Trusted constant markup only (icons, faces, art). Never user or Claude text. */
+function raw(html){ const t = document.createElement("template"); t.innerHTML = html; return t.content; }
+const ls = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch{ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} }
+};
+
+/* ---------- palette ---------- */
+const FLAVORS = [
+  { id: "aqua", name: "Aqua", a: "#6fd3ee", b: "#1aa3c7", c: "#0f86a8", ink: "#ffffff", soft: "#dff3fa", deep: "#0a5f78" },
+  { id: "tangerine", name: "Tangerine", a: "#ffc27a", b: "#ff9a2e", c: "#e57d10", ink: "#4a2400", soft: "#ffefdc", deep: "#9a4a00" },
+  { id: "grape", name: "Grape", a: "#c3a4ea", b: "#8b5cc4", c: "#6d3fa8", ink: "#ffffff", soft: "#efe6fa", deep: "#4d2a80" },
+  { id: "lime", name: "Lime", a: "#b5e58a", b: "#7cc242", c: "#5ea52a", ink: "#1f3d0c", soft: "#eaf7dc", deep: "#2f6b0f" },
+  { id: "strawberry", name: "Strawberry", a: "#f7a0b3", b: "#e44a6c", c: "#c8304f", ink: "#ffffff", soft: "#fde6ec", deep: "#8f1d36" },
+  { id: "blueberry", name: "Blueberry", a: "#94b8f5", b: "#3f7be0", c: "#2a5fc0", ink: "#ffffff", soft: "#e3ecfc", deep: "#1d4590" },
+  { id: "black", name: "Black", a: "#5c5c66", b: "#2b2b31", c: "#111114", ink: "#ffffff", soft: "#ececef", deep: "#18181b" },
+  { id: "slate", name: "Slate", a: "#a3b1bf", b: "#5f6f80", c: "#435160", ink: "#ffffff", soft: "#e8edf2", deep: "#2f3b48" },
+  { id: "matrix", name: "Matrix", a: "#4dff88", b: "#00c853", c: "#00872f", ink: "#001a08", soft: "#0b2414", deep: "#4dff88" }
+];
+const THEME_KEY = "candy.theme.v1", OLD_THEME_KEY = "recipes.theme.v1";
+const mq = q => { try{ return !!(window.matchMedia && window.matchMedia(q).matches); }catch{ return false; } };
+function loadTheme(){
+  let t = ls.get(THEME_KEY, null);
+  if (!t || typeof t !== "object" || !FLAVORS.some(f => f.id === t.flavor)) t = ls.get(OLD_THEME_KEY, {}) || {};
+  const saved = t.mode === "dark" || t.mode === "light";
+  return { mode: saved ? t.mode : (mq("(prefers-color-scheme: dark)") ? "dark" : "light"), flavor: FLAVORS.some(f => f.id === t.flavor) ? t.flavor : "aqua", saved };
+}
+let theme = loadTheme();
+function saveTheme(){ const o = { flavor: theme.flavor }; if (theme.saved) o.mode = theme.mode; ls.set(THEME_KEY, o); }
+const flavor = () => FLAVORS.find(f => f.id === theme.flavor) || FLAVORS[0];
+function applyLook(){
+  const r = document.documentElement, f = flavor();
+  r.setAttribute("data-theme", theme.mode); r.setAttribute("data-flavor", f.id);
+  [["--fa",f.a],["--fb",f.b],["--fc",f.c],["--fink",f.ink],["--fsoft",f.soft],["--fdeep",f.deep]].forEach(([k,v]) => r.style.setProperty(k, v));
+}
+applyLook();
+try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => { if (!theme.saved){ theme.mode = e.matches ? "dark" : "light"; applyLook(); render(); } }); }catch{}
+
+/* ---------- icons ---------- */
+const IC = {
+  back: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  x: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+  chev: '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+  moon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+  sun: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  palette: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.9-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg>',
+  arrow: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>',
+  book: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>',
+  list: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>',
+  info: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>'
+};
+const ic = name => raw(IC[name]);
+
+/* ---------- faces (Open Peeps, CC0) ---------- */
+const PEEPS = {"calm":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 704 704\" fill=\"none\" shape-rendering=\"auto\"><g><g fill-rule=\"evenodd\" clip-rule=\"evenodd\"><path d=\"M705.3 1074a2351.1 2351.1 0 0 1-15.6-101c-1-7.7-2.5-16.4 2.7-22 7.3-8 14-14.8 14.8-26.2.8-10.7-2.8-22.4-5-32.8a809.4 809.4 0 0 0-17.3-64.7c-6.6-21.7-13.9-43.2-21.3-64.6-6.9-20-13.5-40.3-22.5-59.5-17-36.5-46-63.5-81.6-81.6-9-4.5-27-20.5-36.3-24-8.5-3.4-8.5 6.3-16.9 2.6-6.7-2.9-13-6.7-16.7-13.2-4-7-14.3-16.9-15.9-25-3.3-17.4.3-32.2-12-45.3a90 90 0 0 0-41.1-23.8c-33.7-9.3-78.5-2.8-98.8 28.5-9.7 14.9-13 33-26.2 45.1-11.4 10.7-8.8 18-23.6 23.4-.9.3-23.6-4.5-24.4-4.2-16.2-3.5-31.7 6.2-46.5 11.8a325.4 325.4 0 0 0-63 32.3 399.2 399.2 0 0 0-102.3 98.5 482.5 482.5 0 0 0-76.4 161c-1.7 6.4-3.5 13-1.5 19.4 1.7 5.3 5.4 9.2 9.8 12.4 6 4.3 18 7 17.7 15.7-.1 6.6-2.4 13.5-3.5 20-1.3 7.7-2.3 15.5-3.4 23.2-4.8 35.4-8.6 71-10.3 106.6a920 920 0 0 0-.5 106c.1 2.3.8 4.5 2 6.2-1 .4-1.2 2.4.1 2.7l2.7.5a12 12 0 0 0 7 2.4l5.5.2c19.3 4 38.6 7.9 58.1 10.8 23.8 3.5 47.6 6.3 71.5 8.7 49.2 4.8 98 3.2 147.1.6a1877 1877 0 0 1 147.4-2c49.2 1.4 98.4 3.5 147.6 4.4 55 1 110-.5 164.8-5 7.5-.5 12.2-6.5 10.7-14-8.9-44.7-19-89.1-27-134Z\" fill=\"#d08b5b\"/><path d=\"m201 597.5 1.2-.4c14.5-5.7 29.6-14.8 45.4-11.4.5-.2 10.8 1.9 17.9 3.2l-6.7 7L247 598c40.7 67.1 88.8 100.7 144.3 100.7 55.5 0 97.7-33.6 126.4-100.7l4-1c.4 0 1 .2 1.5.4 9.3 3.6 27.4 19.6 36.3 24.1 35.6 18 64.5 45 81.6 81.6 8.7 18.6 15.2 38 21.8 57.5l.7 2c7.4 21.4 14.7 43 21.3 64.6 6.3 20.4 12 41 16.6 61.8l.7 2.9c2.2 10.4 5.8 22 5 32.8a29 29 0 0 1-3 10.7l-80.4 29 38.4 261.3c-35.1 1.5-70.3 2-105.5 1.3-49.2-.9-98.4-3-147.6-4.3-47.7-1.2-95.3-.7-143 1.7l-12 .6a946.3 946.3 0 0 1-139.5-1l-3.1-.3v-38.3l16.3-212.9-83-15.6-81.3-39.5a21.7 21.7 0 0 1-5.6-8.8c-1.9-6-.5-12 1-18l.5-1.3a492.8 492.8 0 0 1 76.4-161A399.3 399.3 0 0 1 138 629.7c19.8-13 40.9-23.9 63-32.3Z\" style=\"fill:var(--fb)\"/><path d=\"M232.2 584.6c5.1-.3 10.3.6 15.4 1 .4.1.6.8 0 .9-9 1.9-18 4.5-26.9 7.1l-3.8 1.2c-10 3-19.8 6-29.6 10-19.4 7.9-37.8 18.5-54.8 30.8C67.2 682.8 20 754.3-9.9 828.3a526 526 0 0 0-24.3 77c-.4 1.6-2 5.4-1 7 .7 1.3 3.6 2.1 5 2.9l4.5 2.3 25.2 12.9 2.3 1.1c38 18.6 78.4 34.4 121 35.5l.4-3.7a342 342 0 0 1 9.9-60c.3-1 1.6-.6 1.7.3 3 23.1 2 46.4 1 69.7-1.8 41-4.3 82.2-6.5 123.3-1.2 20.6-2.6 41-3.9 61.7-1.3 20.5-1.7 41.6-4.7 62-.6 4.6-6 7-10 6.6-4.4-.5-7.9-4.5-8-9 0-11.9 1.5-24 2.4-35.8l2.5-33.8c3.1-41.1 6.8-82.2 10.2-123.3a4771 4771 0 0 1 3.8-43.7C76.4 979.8 34.2 963-6.1 943.5c-.6 13.2-2 26.5-3.4 39.6-3.8 36.8-7.1 73.6-9.6 110.5a2254.2 2254.2 0 0 0-4.2 92.7l-.2 7c0 4.4-.5 8.5-4.3 11.7-3.7 3.3-8.9 3.5-12.6 0-5-4.6-4.2-10.9-4-17.1a1675.6 1675.6 0 0 1 1.8-47.2 1321 1321 0 0 1 10.5-109.5l2-14c3.5-26 7.5-52.7 15.5-77.9-3.1-1.5-6.2-3-9.3-4.7-5.5-2.7-11.2-5.4-16.6-8.4-4.2-2.5-7.9-5.8-9-10.8-1.4-5.5.6-11.5 2-16.9v-.4a502 502 0 0 1 26.6-80 523.2 523.2 0 0 1 67.8-117 353.8 353.8 0 0 1 88.7-83.3 239 239 0 0 1 53.8-25.7 142.6 142.6 0 0 1 42.8-7.5Zm90.1-66c6-6.5 18.1.2 15.2 8.8a108.2 108.2 0 0 1-34.7 52A79.4 79.4 0 0 1 247 598l1.7 2.4a321.1 321.1 0 0 0 46.1 52.6c36 31.2 84.8 48 132 36 37.1-9.4 69.8-38.8 79.4-76.2-1.3.6-3 .9-4.8.5-7.7-1.7-15.3-9.8-20.3-15.6-5.3-6.3-9.5-13-12.6-20.7-5.6-14-7.4-32.1.3-45.7 1-1.7 3-.7 3.3 1l.3 2.5c1.5 12.7 3.3 25 9.3 36.6a76 76 0 0 0 18.2 23.1c2.6 2 5.8 3.6 8.1 6l.5.4c.6-5 4.1-7.3 7.6-7.2 3.3.2 7.3 1.6 8.8 2.3l.1.1a341 341 0 0 1 65.1 42 259 259 0 0 1 88.4 129c7.5 25.3 11.8 51.4 16.3 77.4l2.8 16c4.2 23.9 8.9 48.4 18.4 70.7 2.5 5.7.6 11.1-5.5 13.4A1493 1493 0 0 1 688 953c3.7 16 6 32.5 8.7 48.5 6 34.1 13.2 68 19.4 102 3.2 17.5 6.1 35 9.3 52.3l4.7 25.2 2.4 13.6.1.7c.5 2.4 1 4.9.4 7.3-.8 2.7-2.9 4.6-4.8 6.6-1.6 1.6-3.8 1.6-5.7.7l-.7-.3c-3.4-1.6-6-3.2-7.3-7-.7-2.5-1-5.2-1.5-7.7a3535.6 3535.6 0 0 1-7.8-43.6l-1.6-9.1c-5.2-31.4-10.2-62.9-12.8-94.5-1-14-2.3-28.1-3.5-42.2l-.9-10.5c-1.1-13.3-2.5-27-2.7-40.5l-4.5 1.6L657 964c-5.5 2-12.5 6-18.4 5.2-2.9-.3-5-1.2-6.8-2.9 2 28.8 4.8 57.4 8.5 86a1965.7 1965.7 0 0 0 22 135c.6 3.2 1.4 6.4 1.9 9.6.5 3.7-.5 5.9-2.5 9-1.7 2.4-5 3.7-7.8 2-3.6-2.3-5.5-4.3-6.5-8.4-1-3.7-1.6-7.6-2.3-11.4a1654.2 1654.2 0 0 1-11.4-65.2c-7.8-52-12.7-104.4-15.2-156.8a1388 1388 0 0 1-1.4-77.8c0-13.3.5-26.6 1.4-39.9 1-13.4 3-26.5 4.8-39.8 0-.5.7-.5.7 0 .8 14.9 2.1 29.8 2.8 44.7.6 14.3.9 28.5 1.4 42.8.6 18.7 1.5 37.5 2.7 56.2a9.6 9.6 0 0 1 8.5-3.1c4.7-1 9.7-3.4 14.1-5l16.8-5.5 26.4-8.7a679 679 0 0 1-18-80.8l-2-12.3c-4-24.2-8.5-48.5-15.8-72a229.8 229.8 0 0 0-34.8-68.2 370.2 370.2 0 0 0-52.7-55.3C557 627 539.7 614 523 600c.1.9.2 2 0 3-3.5 25.9-17 50-35.8 67.9-37.7 36-93.6 43.4-142 26.5-46.7-16.3-88-55-102.6-102.8-.3-.8.8-1 1.3-.5l2.4 3.3c0-.4.2-.9.7-1a129 129 0 0 0 46.6-29.2 100.2 100.2 0 0 0 21.3-33.3l.4-1c1.7-5 3.2-10.2 7-14.2Z\" fill=\"#000\"/><\/g><g transform=\"matrix(.99789 0 0 1 156 62)\"><g fill-rule=\"evenodd\" clip-rule=\"evenodd\"><path d=\"M120.4 26.5c63-3.4 118.9-21.1 163.2 18.5 0 0 71.8-53.6 83.8-33.2 8 13.7-3.1 32-.2 49 19.5 33 18.4 89.2 19.5 102.4 2.8 33.1 20.2 157.9 20.2 187.5 0 15.1-12.4 54.7-20.2 76.8-17.3 49-50.3 74-104.4 74-54 0-142.4-45.2-170.7-85.3-2.5-3.5-18.5 6.7-35.3-11C58 385.7 48 349 48 327c0-27.8-18-47.1-15.9-82.8 4.7-79.5 21-214 88.3-217.8Z\" fill=\"#d08b5b\"/><path d=\"M367.4 11.6c8 13.7-3 32 0 49 7.4 12.7 11.9 29 14.6 44.8l-14.8 7.8-5.4.8c-88.2 13-144.6 24.7-169 35.1-24.6 10.5-54.5 47.5-89.7 110.8l-1 2-7 47.2-32 9.8-15 7.1c-.4-27.3-18-46.6-16-81.9 4.7-79.5 21-214 88.4-217.8 63-3.4 118.8-21.1 163.2 18.5C331.5 9.1 359.4-2 367.4 11.6Z\" style=\"fill:var(--fb)\"/><path d=\"M113.4-66h2.5l2.7.4a22 22 0 0 1 12 6.8l.2.3a31 31 0 0 1 4.1 3.7l.7-.6 2-1.6c3-2.6 6.6-4.5 10.4-5.6l.5-.1h.3c2.7-1 5.6-1.4 8.4-1.4 3.5-.1 6.9.4 10 1.7 3.9 1.6 7.2 4 10 7 1.8 1.6 3.4 3.2 5 5a37.5 37.5 0 0 1 8.6 14.9 170.7 170.7 0 0 1 27-1.3 132.3 132.3 0 0 1 45.9 9.9c3.6 1.4 7.1 3.3 10.4 5.5l2.8 1.7 4.1 2.5c3.2 2 6.3 4.4 9.2 7A99.8 99.8 0 0 1 301.1 0c6.3 3.4 12 7.8 17.2 13a128.4 128.4 0 0 1 28.2-11.9 98.6 98.6 0 0 1 18.8-3.5l4.1-.3 1.8-.2h1.5c.4-.1 1 .9 1 1.3l.1.3.9 1h.8c.7 0 1.6 1.3 2.1 1.9l.4.4a4 4 0 0 1 1 2c.6 4.1 1 8.3 1.5 12.5.1 3.1 0 6.2-.5 9.3l-1.2 9-2 6.3-.7 2.4c-1.6 5.3-3.5 10.4-5.7 15.4 1.6 1.8 3.1 3.6 4.5 5.6l1 1 .4-.3c.5-.2.8 0 1.1.4 3.2 3 5.4 6.6 6.9 10.6l.8 2 .5 1.1a73.7 73.7 0 0 1 4.1 16.9 312 312 0 0 1 5.5 22 5 5 0 0 1-.2 3l.9 1 1.6 1.5c2.7 2.7 5.5 5.6 7.5 8.8 2 3.3 3.6 6.9 5.3 10.4l.3.8.8 1.5a37 37 0 0 1 4 14.6 30.3 30.3 0 0 1-1.9 15.6c-1 4.6-3.5 8.8-7.3 11.5-.9.8-1.7 1.5-2.7 2a8.4 8.4 0 0 1-6.8.9h-.3l-.8-.3c.4.3.6.7 0 1a5 5 0 0 1-1.6.5c.2.3.2.6-.2.8-1 .5-1.8.7-2.6.5l.2 1.4c1.3 10.5 2.5 12.6 3.5 24 .7 11.5 1.8 23 3.3 34.5l.5 4.2a444.4 444.4 0 0 0 10 56.8c1.5 4.4 2.5 8.8 3 13.4a133 133 0 0 1 1.8 14.1c1.1 3 1.7 6.1 1.7 9.3.1 4.2 0 8.4-.5 12.6-.2 4.4-.8 8.7-1.8 13a73.5 73.5 0 0 1-4.6 17 164.8 164.8 0 0 1-20.2 44c-5 7.8-10.3 15.4-16.4 22.4A153.4 153.4 0 0 1 304 504a99.8 99.8 0 0 1-47 2.8 96 96 0 0 1-19.5-4.7c-5.2-1.8-10-4-15-6.3a80 80 0 0 1-21.4-15.7c-.5-.4-.2-1 .4-1.2h.2l-.7-.7-.2-.1-.3-.3c-.4-.4 0-1.1.3-1.3h.5v-.2l-.1-.2h-.2c-.5-.5-.2-1.2.4-1.4h1.3l.2.1-.4-.3c-.6-.5-.4-1 .3-1.3.6 0 1.1.2 1.7.3h.4l.6.3-1-1c-.4-.2 0-1 .3-1.2.4-.3 1.2 0 1.6.3.9.1 2 .5 2.5.9l3.7 3.3c.8.3 1.5.6 2.1 1 1.4 1.5 3 2.8 4.5 4l1.1.8.6.4 6.6 3.9 24 8.1 1.2.3 7.7 1c5.2.5 10.3.5 15.4 0a106 106 0 0 0 30.1-6 141.3 141.3 0 0 0 29.3-15.4 181.4 181.4 0 0 0 19.8-17.5l.9-.8 5.3-6.3 1.6-1.9c6.6-8.1 12.5-17 17.7-26 5.2-9 9.5-18.5 13-28.3 1-3.5 2-7 2.8-10.6a58.3 58.3 0 0 0 3.3-15.8v-1.4l.1-.7a85.7 85.7 0 0 0 .6-8.4v-8.7l-.1-.8-.3-2-1.3-11.8-.6-4.5-.4-2.6-.2-1.5a99 99 0 0 0-1.7-8l-.3-1.1-1.8-8.8-2-8.6a681.6 681.6 0 0 1-9.8-73.1c-.7-8.6-1-17.3-1.2-26 0-.4.2-.7.6-.9v-1.6c-.1-1.5-.1.3-.2-1.4v-5.3c-5.3.4-8.9 0-14-.2h-1c-4.7-.3-9.4-.8-14-1.6 0 .3-.2.4-.5.5h-1.4l.2.7c0 .3-.1.5-.5.6h-1.3a30.2 30.2 0 0 1-10-1l-3-.8-7.5-2.4c-2.6-.6-5.3-.8-8-.1-3 .7-5.4 2-8.5 1.2l-1.8-.7h-.8c-3.2-.5-6-2.5-9-3.6a5 5 0 0 0-3.2.2l-.3.2-1 .7-1.2 1.5-.6.7a15 15 0 0 1-3.6 3.4 9.1 9.1 0 0 1-6.2 2.6c-1.3 0-2.7-.3-4-.7-5 1.6-10.3 1.9-15.3.4a22.1 22.1 0 0 1-8.3-3c-3.5 1.4-6.9 3.4-10.2 5l-.8.5A22.7 22.7 0 0 1 234 197a139.8 139.8 0 0 1-14.8-1.8l-.7-.1-2.4-.4-2-.4-1 .4c-8 3-16.7 5.4-24.8 3.3a22 22 0 0 1-10-3.9l-1.3-.8h-.1l-.1-.1a11 11 0 0 1-6.5-11.2c-.3-1.5-.3-3 0-4.6l-4.3 5a334.7 334.7 0 0 0-15.7 20.1l-1 1.6c-2.8 3.8-5.3 7.8-7.6 11.8l-7.3 12c-3.2 3.5-6.3 7.2-9.4 11l-1.2 1.5-4.4 5.7a116.5 116.5 0 0 0-13.4 24.3 97.3 97.3 0 0 0-5.2 20.7v1a60 60 0 0 0-.3 3.5l.7.5.7.3.6.1c1 .3 2.5 1 2.1 1.6l-1.9 3.7c.2.2.3.5.2.7l-4 7.4v.2l3.1 1.7c2 1.2 3.5 2.6 4.9 4.2 1.4.9 2.8 1.8 4 2.9a30.5 30.5 0 0 1 6.8 11.3c.3 1 .5 2.1.5 3.3-1.2 8.5-11 2.7-11.2 2a26 26 0 0 0-6.3-12.3l-.1-.1c-2-.9-4-1.8-6-2.4l-1 .1c.3.5.1 1-.6 1.1-3.1.6-6.3.8-9.5.5l-4.9-.7c-2 .8-4 1.8-5.7 3l-.6.4h-.1A38.8 38.8 0 0 0 60.7 341l-.3.7A55.7 55.7 0 0 0 66 380 316 316 0 0 0 76 395.2l3.4 4.5a172 172 0 0 1 6.9 6.8l3.1 1.7 1.3.4c2 1 4.1 1.5 6.4 1.6 3 .2 5.8-.2 8.6-1l.6-.3.4-.1c1.5-1 3-2.2 4.3-3.6.3-.3.8-.3 1.5-.2l1-1.1c.2-.3.6-.3.9 0 1-.2 3.5 1.3 2.8 2l-.3.6 1.3.7c2 .6 5.2 2.7 5 3.3h-.1c-.5 1-1.1 1.8-2 2.4l-.2.2-.6.4c.9.5 1.6 1.1 1.2 1.5l-.5 1 5 6.2c1.7 3.7 3.8 7 6.3 10.2 2 3.5 4.5 6.5 7.5 9.3l.7.7 6.7 4.5 1 .6c.5.3 1.4.7 1 1.5l-.2.2c1.5 1 3 1.9 4.6 2.7h.1c.6.5 1.4 1.2.6 1.7-.7.5-2.6-.8-3.5-1.4l-.6-.1.9.5.4.2c.4.3 2.1 1.4 1 1.9-.7 0-1.2-.1-1.7-.5l-1.8-.9c.2.3.2.6-.3.8a3 3 0 0 1-.5 0c1.2.8 2.4 1.5 3.7 2.1l.2.1c.5.4 1.3 1 .7 1.6-.7.6-2.6-.7-3-1l-1.5-.9a1 1 0 0 1-.4.1l1.3.8.6.4c.8.4 1.9 1 1.5 1.8-.4.7-1.6.1-2.3-.3l-.8-.5-.1-.1v.1c-.5.7-1.4.3-2 0l-.6-.4-2.6-1.6-1.3-.8a82.6 82.6 0 0 1-19.3-15.5c-4.1-4.7-7.3-10.1-10.3-15.6l.2-.6-1-2a29.6 29.6 0 0 1-14.7 0 37.3 37.3 0 0 1-15-6.1l-.7-.6c-1.9-1-3.6-2.2-5.2-3.6a87 87 0 0 1-14.8-16.1l-5.5-7.7a66 66 0 0 1-9.7-26.6 53.5 53.5 0 0 1 0-18.1l-1-.9c0 .3-.2.5-.3.4l-2.3-2.3a53.3 53.3 0 0 1-14-32.6c-.7-5.2 0-10.2.7-15.3 0-.3.2-.5.5-.7l.1-1.2a35.2 35.2 0 0 1-11-25.7c.2-3.2.8-6.4 2-9.3l.2-.3c-5.5-.9-9.9-4.8-13.2-9.6l-.8-.7c-6-5-10-12.2-12.8-19.7a46 46 0 0 1-3.9-13.9v-1a89 89 0 0 1-1.2-23 114.8 114.8 0 0 1-4-21.5v-.5l-.2-1v-.6a139 139 0 0 1 11-62.3l2.2-5.3.7-1.9c8-12.8 20-23.2 30-34.1 3.5-3.8-2.1-9.5-5.6-5.7C16 61.6 8.8 68.6 2.4 76a28.1 28.1 0 0 1-9.3-.8c-4.7-.7-9-2.6-12.8-5.4-5.2-2.4-9.7-7-10.1-13v-1.7c-.5-3 0-6 1.2-8.8a15.2 15.2 0 0 1 5.4-8l.1-.2.7-.6 1-.9a54.8 54.8 0 0 1-3.6-6.9 28.4 28.4 0 0 1-2.2-11.5l-.1-1.5c-.3-4 .2-8.1 1.7-11.8l.3-.9 1-2.5c1.5-3.1 3.6-5.8 6.2-8a25.6 25.6 0 0 1 8-5.3c2.2-1.2 5-2.2 7.2-2.3h.8c.2-5.7 1-12 3.2-17.2 1.3-3.7 3.3-7 6.3-9.5C9-42.6 11.2-44 13.9-45l.5-.2h.1a17 17 0 0 1 7.7-1.6A17.3 17.3 0 0 1 32.8-44l1.5-2.6c2-3.1 4.2-5.8 7-8.3l1-.8 4-3.3c3.2-2.1 6.6-3.8 10.2-4.8 4.1-1.5 8.5-2.2 12.8-2h1.5a38.6 38.6 0 0 1 23.8 10c.8-1 1.7-2 2.8-3l1-.8.7-.7c1.2-1 2.5-2 3.9-2.8 1.5-.9 3.2-1.5 5-1.9 1.7-.6 3.5-1 5.4-1ZM92.8 346.3c.2 0 9.5 3.4 14 5.7h.3c5.3 2.7 8 4.6 12.7 8 .3.3.6.6.6 1 0 4.9-1.2 11-5.3 8.2l-1.8-1-1-.6c-9-5.6-18.5-9.9-28.6-13-.7-.2 4.4-8 5.8-7.5-.8-.3 3.2-.8 3.3-.8Zm95-218.1a4591.5 4591.5 0 0 1-29.5 3 81.9 81.9 0 0 1-23.3-1.4c-1.4 1-2.8 2-4.2 2.8l-15.9 12.1c-10.6 8.4-21 17.3-30.4 27a176.8 176.8 0 0 0-38.2 59.4c-.7.4-1.3 1.2-1.5 2.4-1.5 9-5.8 17.4-7.4 26.4-1.5 9 .5 16.5 6.1 23.6 1.2 1.5 3.7 1.4 5.2.4.3.7 1.8.6 2.4-2.4 2.5-2.7 4.6-5.5 6-9 1-2.6-.7-4.4-2.9-4.7a136.8 136.8 0 0 1 16.2-36.6 151.8 151.8 0 0 1 16.5-20.5l1.2-1.4c.2-.2.5-.2 1 0l1-1.3c.4-.4.8-.2 1 0 .7 0 1.8.6 2.2.8.6.4.8.9.3 1.5l-.3.3c.7.2 1.4.6 1.9 1 1.8.4 4.4 2.1 4 2.7l-2.8 3c.8.5 1.3 1 1.1 1.3A122.8 122.8 0 0 0 64.3 290v.7c-.3 3.5-.3 13-.7 15.3A49.6 49.6 0 0 0 72 309l.8-.3a28.1 28.1 0 0 1 11.6-2h.6l2.1.1v-1.2c-.3 0-.4-.3-.4-.5a66.2 66.2 0 0 1 2.3-26.2 107 107 0 0 1 5.1-15.6c6-14.4 14.6-27.4 23.2-40.4 6.3-9.4 12.2-19 18.8-28.4 5.5-7.9 11.3-15.7 17.5-23a235 235 0 0 1 23.3-24.2c6.7-6 14-11 21.6-15.8.3-.2.8 0 1.2.4l1.2-.8.6-.3c.2-.1.4 0 .6.2l1.5-.8 1.2-.9c-5.7-.2-11.3-.7-16.9-1.2Zm70.5-66.7c-4.5-.9-9-1-13.7-.3-1.9.2-3.8.6-5.7 1 4.3 3.7 7.8 8.5 10 14 2.4 6-7.2 8.6-9.6 2.7-2.3-5.7-6.7-10-12-12.6l-3.3 2a36.4 36.4 0 0 0-10.6 14.3 41.4 41.4 0 0 0-1.5 8c-1 10.3 2 20.4 7 29.3h.3c4.5-2.5 9.3-4.6 14.2-6.3a132.6 132.6 0 0 1 40.1-18l1.2-.3 6.9-1.6 1.4-.2-.2-1.5a43.6 43.6 0 0 0-15.3-27v-.1c-1.7-1-3.5-1.8-5.3-2.4l-.7-.3-3.2-.7Zm-121.9-8.9a161.3 161.3 0 0 0-58.9 5.5l2.3 4.6c3.8 7.7 7.7 15.3 12.3 22.5a108.3 108.3 0 0 0 15.9 19.6c2 1.8 4.3 3.3 6.8 4.6 2 1.4 4 2.7 6.1 3.8l.8.4 7.5 2.9 1.2.3.6.2 1.2.2.8-.5.5-.2c.2-.1.4.1.4.3v.3l1-.6a31.3 31.3 0 0 0 9 2.2h.1v.1h1.1c7.5.8 15.1-.2 22.6-1.5 10.5-1 21-2.3 31.6-3.4.2 0 .3.1.3.3l.7-.1c1-.1 2 1.5 1.3 2l1.5 1.2h.3a43.5 43.5 0 0 1-3.4-8.9l-1-5.2a47.3 47.3 0 0 1-.6-8.5v-2.2l-6-2.1-17.6-2.2a249.4 249.4 0 0 0-22.4 2.1c-.3 0-1-.4-1.4-1l-1.7.2c-.9.1-1.8-1.6-.6-2l1.2-.5.7-.2h-.8c-1 0-2 .2-2.8.3-1.2.1-1-1.4-.1-1.8h.4c-.7-.5-1.3-1.7-.5-2l.2-.1 1.1-.5v-.3l-1.6.2c-.1 0 .6-1 1-1.3l.8-.2c0-.4.7-1.1 1-1.2a102.8 102.8 0 0 1 14.2-3.7c0-.2.2-.3.3-.3a68.4 68.4 0 0 1 32.6 3.7l1 .4 2.8 1.1a40.3 40.3 0 0 1 2.1-6l-1-.5c-.1.4-.6.7-.8.5-7-4.7-14.3-8.6-22-11.7a112.8 112.8 0 0 0-23.8-7.6c-6-1.6-12-2.7-18.3-3.2Zm229 16-2.6 4.2c-4.5 7-10 13.4-16.1 19.1a50 50 0 0 1 12.8 1.6c.2-.2.4-.3.6-.2l.7.5a52.6 52.6 0 0 1 15.5 7v-4.6a82 82 0 0 0-6.3-20.5v-.5c-1.3-2.3-2.9-4.6-4.6-6.7Zm1.3-56.8-6.2 1.5c-3.9.6-7.6 1.6-11.2 3a188 188 0 0 0-14.7 6c-9.3 4.3-18.1 9.7-26.1 16.1l-1.5 1.2a79.2 79.2 0 0 0-5.2 4.9l-5.2 5.6c-2.1 2.3-4.5 4.3-6.5 6.7l-1 1.5 1.1.4c1 .4.8 2.1-.1 1.9l-1-.3c.2.1.3.3.3.4 0 .5-.3 1.2-1 1l-.7-.3-.2 1h.2c.7.2 2 1.3 2 2 .2.5-.2 1-.8 1l-1.3-.6c.3.3.5.6.5.8 0 .5-.4 1.1-1 1a7 7 0 0 1-2.4-1.3c-.2.3-.5.5-.7.4l-.4-.1.3.3.2.2c2.7 3 5.1 6.2 7 9.8l.4-.3 2.8-2.2.3-.3.2-.2-2 .7c.1-.3.6-1 .8-1.1 3-2.6 6-4.8 9.5-6.6a141.6 141.6 0 0 1 24.5-10.2l2.7-.9c.2 0 .3 0 .3.2l.4-.1c.9-.3 2.3 1.2 1.7 1.9l1 .9.2.2h.3c.7-.3 1.9.8 2.6 1.6l.6.6c.4.5 1.3 1.4.2 1.8l-1.2.4c0 .3-.1.5-.5.7l-1.3.4.7.7.4.4c.5.5 1.5 1.5.6 2h-.1l-1.2.4c.1.4 0 .7-.5 1-7.1 2.4-14.2 5.2-21 8.5-5.1 2.8-10.6 5-16.3 6.3-.4.2-1.5-.5-1.9-1.2l-.8.2-.5.1a44 44 0 0 1 2.3 9.8l3.4-.2c7.7-.4 15.6-.2 23.3.7a93 93 0 0 0 11.7-8.2 100.3 100.3 0 0 0 24-31 78 78 0 0 0 8.6-34.8V17.4l-.6-5.7Zm-73.2 67-.8.2.4 1 1-.8c-.2 0-.4-.2-.6-.4Zm71.8-81.2c1.8-.6 3.2-.8 4.1-.3-1.4 0-2.7.2-4 .3Z\" fill=\"#000\"/><\/g><\/g><g transform=\"translate(315 248)\"><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M171 240.2a40.7 40.7 0 0 1-22.7 0c-6.9-2-13.8-6.3-18.9-12.1a27.4 27.4 0 0 1-7.2-18.2c0-.8.3-1.4.7-2a3.3 3.3 0 0 1 3.9-.8 174.4 174.4 0 0 0 3.7 4.3c6.1 7.7 12.1 13.4 21.4 15.4 5 1.2 10.1.7 14.8-1 5-1.8 9.4-5 13-9.1a7 7 0 0 1 5.2-2.6c2 0 4.1 1 5.7 2.4a8.8 8.8 0 0 1 2.6 5.8c0 1.9-.5 3.8-2.2 5.6a44.3 44.3 0 0 1-20 12.3Zm-.2-95.8c7.6 4.6 19 15.3 11 26.6-9.6 10-23.4-1.4-30.2-6.6-6.3-4-13.3 6.3-7.5 11 49 36.3 69-29.8 30.5-36.4-4.2-.8-5.8 4-3.8 5.4Zm-70.6-20.2a8.4 8.4 0 0 0-8.5-.7 27.5 27.5 0 0 0-9.8 9.8c-2 3.4-3.5 7.4-3.2 11.5 0 1-.3 1.6-.9 2.2-.4.4-1 .7-1.8.8-.6 0-1.3 0-2-.2-1-.4-1.6-1-1.8-1.6a23.8 23.8 0 0 1 1.2-17.6c3.2-7.6 9-14 12.8-16a21.4 21.4 0 0 1 20.7-.1c5.5 3 9 8 12.4 13l2.2 3.2c1.6 2 1.7 4.1 1.1 5.9-.6 2-2.3 3.6-4.3 4.5-2 .8-4.2 1-6.1 0-1.7-.6-3.2-2-4.1-4.3a23.1 23.1 0 0 0-8-10.4Zm123.2 8.6c-1.6.9-3 1.1-4.8.6-1-.3-2-1-2.8-1.7a5.6 5.6 0 0 1-1.5-2.8c-.6-2.7-2-5.2-4.1-6.8a8.2 8.2 0 0 0-6.5-1.7c-2.7.4-5.3 2.2-7 4.2-.6.7-1 1.4-1.5 2.2-.9 1.4-1.7 2.8-3 3.8-.4.4-1 .7-1.7.7l-.8-.1c-2.7-2.7-3.2-4.8-3.1-6.8 0-2 1-4.2 2.2-6.2 3.2-4.7 9.2-8.5 13.2-9.4 5.6-1.2 11 .2 15.5 3.3a22 22 0 0 1 9 13.7c.2 1.4 0 2.8-.4 4a5.6 5.6 0 0 1-2.7 3Zm-111-58.5c-3.3 3.2-7.3 3.7-11.2 4.1a53 53 0 0 0-37 20.4 74.6 74.6 0 0 0-3.2 4 28 28 0 0 1-1.5 2.7c-.5.9-.8 1.1-1 1.3l-1.3.2a2 2 0 0 1-1-.5c-1.7-1.5-2.2-3.8-2.2-6.3 0-3.9 1.5-8 2.8-10.7 3-6 7.2-12.3 12.2-16.8 5.7-5.1 12-9 19.2-11.7a39 39 0 0 1 14.6-3c3.5.2 6.8 1.2 9.6 3.8A8.4 8.4 0 0 1 115 68c0 2.3-.8 4.6-2.5 6.3Zm117.8 29.6c-.2.4-.5.6-.8.7a2 2 0 0 1-2-.3c-.4-.2-.6-.6-.7-1-2.2-9.7-6.4-16.9-15.6-21.5a66 66 0 0 0-14.6-5l-4.4-.7c-4.8-.7-9.5-1.5-12.6-5.3a10.2 10.2 0 0 1-2.2-8c.4-2.5 1.9-4.9 4.6-6.3 6.7-3.5 15 0 21.9 2.9l1.4.6A51 51 0 0 1 223 71.8c4 4.2 7.7 10.4 9.1 16.8 1.3 5.3 1 10.8-1.8 15.3Z\" fill=\"#000\"/><\/g><g transform=\"translate(279 400)\"><\/g><g transform=\"translate(179 343)\"><\/g><g transform=\"translate(203 303)\"><\/g><\/g><\/svg>","smile":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 704 704\" fill=\"none\" shape-rendering=\"auto\"><g><g fill-rule=\"evenodd\" clip-rule=\"evenodd\"><path d=\"M705.3 1074a2351.1 2351.1 0 0 1-15.6-101c-1-7.7-2.5-16.4 2.7-22 7.3-8 14-14.8 14.8-26.2.8-10.7-2.8-22.4-5-32.8a809.4 809.4 0 0 0-17.3-64.7c-6.6-21.7-13.9-43.2-21.3-64.6-6.9-20-13.5-40.3-22.5-59.5-17-36.5-46-63.5-81.6-81.6-9-4.5-27-20.5-36.3-24-8.5-3.4-8.5 6.3-16.9 2.6-6.7-2.9-13-6.7-16.7-13.2-4-7-14.3-16.9-15.9-25-3.3-17.4.3-32.2-12-45.3a90 90 0 0 0-41.1-23.8c-33.7-9.3-78.5-2.8-98.8 28.5-9.7 14.9-13 33-26.2 45.1-11.4 10.7-8.8 18-23.6 23.4-.9.3-23.6-4.5-24.4-4.2-16.2-3.5-31.7 6.2-46.5 11.8a325.4 325.4 0 0 0-63 32.3 399.2 399.2 0 0 0-102.3 98.5 482.5 482.5 0 0 0-76.4 161c-1.7 6.4-3.5 13-1.5 19.4 1.7 5.3 5.4 9.2 9.8 12.4 6 4.3 18 7 17.7 15.7-.1 6.6-2.4 13.5-3.5 20-1.3 7.7-2.3 15.5-3.4 23.2-4.8 35.4-8.6 71-10.3 106.6a920 920 0 0 0-.5 106c.1 2.3.8 4.5 2 6.2-1 .4-1.2 2.4.1 2.7l2.7.5a12 12 0 0 0 7 2.4l5.5.2c19.3 4 38.6 7.9 58.1 10.8 23.8 3.5 47.6 6.3 71.5 8.7 49.2 4.8 98 3.2 147.1.6a1877 1877 0 0 1 147.4-2c49.2 1.4 98.4 3.5 147.6 4.4 55 1 110-.5 164.8-5 7.5-.5 12.2-6.5 10.7-14-8.9-44.7-19-89.1-27-134Z\" fill=\"#d08b5b\"/><path d=\"m201 597.5 1.2-.4c14.5-5.7 29.6-14.8 45.4-11.4.5-.2 10.8 1.9 17.9 3.2l-6.7 7L247 598c40.7 67.1 88.8 100.7 144.3 100.7 55.5 0 97.7-33.6 126.4-100.7l4-1c.4 0 1 .2 1.5.4 9.3 3.6 27.4 19.6 36.3 24.1 35.6 18 64.5 45 81.6 81.6 8.7 18.6 15.2 38 21.8 57.5l.7 2c7.4 21.4 14.7 43 21.3 64.6 6.3 20.4 12 41 16.6 61.8l.7 2.9c2.2 10.4 5.8 22 5 32.8a29 29 0 0 1-3 10.7l-80.4 29 38.4 261.3c-35.1 1.5-70.3 2-105.5 1.3-49.2-.9-98.4-3-147.6-4.3-47.7-1.2-95.3-.7-143 1.7l-12 .6a946.3 946.3 0 0 1-139.5-1l-3.1-.3v-38.3l16.3-212.9-83-15.6-81.3-39.5a21.7 21.7 0 0 1-5.6-8.8c-1.9-6-.5-12 1-18l.5-1.3a492.8 492.8 0 0 1 76.4-161A399.3 399.3 0 0 1 138 629.7c19.8-13 40.9-23.9 63-32.3Z\" style=\"fill:var(--fb)\"/><path d=\"M232.2 584.6c5.1-.3 10.3.6 15.4 1 .4.1.6.8 0 .9-9 1.9-18 4.5-26.9 7.1l-3.8 1.2c-10 3-19.8 6-29.6 10-19.4 7.9-37.8 18.5-54.8 30.8C67.2 682.8 20 754.3-9.9 828.3a526 526 0 0 0-24.3 77c-.4 1.6-2 5.4-1 7 .7 1.3 3.6 2.1 5 2.9l4.5 2.3 25.2 12.9 2.3 1.1c38 18.6 78.4 34.4 121 35.5l.4-3.7a342 342 0 0 1 9.9-60c.3-1 1.6-.6 1.7.3 3 23.1 2 46.4 1 69.7-1.8 41-4.3 82.2-6.5 123.3-1.2 20.6-2.6 41-3.9 61.7-1.3 20.5-1.7 41.6-4.7 62-.6 4.6-6 7-10 6.6-4.4-.5-7.9-4.5-8-9 0-11.9 1.5-24 2.4-35.8l2.5-33.8c3.1-41.1 6.8-82.2 10.2-123.3a4771 4771 0 0 1 3.8-43.7C76.4 979.8 34.2 963-6.1 943.5c-.6 13.2-2 26.5-3.4 39.6-3.8 36.8-7.1 73.6-9.6 110.5a2254.2 2254.2 0 0 0-4.2 92.7l-.2 7c0 4.4-.5 8.5-4.3 11.7-3.7 3.3-8.9 3.5-12.6 0-5-4.6-4.2-10.9-4-17.1a1675.6 1675.6 0 0 1 1.8-47.2 1321 1321 0 0 1 10.5-109.5l2-14c3.5-26 7.5-52.7 15.5-77.9-3.1-1.5-6.2-3-9.3-4.7-5.5-2.7-11.2-5.4-16.6-8.4-4.2-2.5-7.9-5.8-9-10.8-1.4-5.5.6-11.5 2-16.9v-.4a502 502 0 0 1 26.6-80 523.2 523.2 0 0 1 67.8-117 353.8 353.8 0 0 1 88.7-83.3 239 239 0 0 1 53.8-25.7 142.6 142.6 0 0 1 42.8-7.5Zm90.1-66c6-6.5 18.1.2 15.2 8.8a108.2 108.2 0 0 1-34.7 52A79.4 79.4 0 0 1 247 598l1.7 2.4a321.1 321.1 0 0 0 46.1 52.6c36 31.2 84.8 48 132 36 37.1-9.4 69.8-38.8 79.4-76.2-1.3.6-3 .9-4.8.5-7.7-1.7-15.3-9.8-20.3-15.6-5.3-6.3-9.5-13-12.6-20.7-5.6-14-7.4-32.1.3-45.7 1-1.7 3-.7 3.3 1l.3 2.5c1.5 12.7 3.3 25 9.3 36.6a76 76 0 0 0 18.2 23.1c2.6 2 5.8 3.6 8.1 6l.5.4c.6-5 4.1-7.3 7.6-7.2 3.3.2 7.3 1.6 8.8 2.3l.1.1a341 341 0 0 1 65.1 42 259 259 0 0 1 88.4 129c7.5 25.3 11.8 51.4 16.3 77.4l2.8 16c4.2 23.9 8.9 48.4 18.4 70.7 2.5 5.7.6 11.1-5.5 13.4A1493 1493 0 0 1 688 953c3.7 16 6 32.5 8.7 48.5 6 34.1 13.2 68 19.4 102 3.2 17.5 6.1 35 9.3 52.3l4.7 25.2 2.4 13.6.1.7c.5 2.4 1 4.9.4 7.3-.8 2.7-2.9 4.6-4.8 6.6-1.6 1.6-3.8 1.6-5.7.7l-.7-.3c-3.4-1.6-6-3.2-7.3-7-.7-2.5-1-5.2-1.5-7.7a3535.6 3535.6 0 0 1-7.8-43.6l-1.6-9.1c-5.2-31.4-10.2-62.9-12.8-94.5-1-14-2.3-28.1-3.5-42.2l-.9-10.5c-1.1-13.3-2.5-27-2.7-40.5l-4.5 1.6L657 964c-5.5 2-12.5 6-18.4 5.2-2.9-.3-5-1.2-6.8-2.9 2 28.8 4.8 57.4 8.5 86a1965.7 1965.7 0 0 0 22 135c.6 3.2 1.4 6.4 1.9 9.6.5 3.7-.5 5.9-2.5 9-1.7 2.4-5 3.7-7.8 2-3.6-2.3-5.5-4.3-6.5-8.4-1-3.7-1.6-7.6-2.3-11.4a1654.2 1654.2 0 0 1-11.4-65.2c-7.8-52-12.7-104.4-15.2-156.8a1388 1388 0 0 1-1.4-77.8c0-13.3.5-26.6 1.4-39.9 1-13.4 3-26.5 4.8-39.8 0-.5.7-.5.7 0 .8 14.9 2.1 29.8 2.8 44.7.6 14.3.9 28.5 1.4 42.8.6 18.7 1.5 37.5 2.7 56.2a9.6 9.6 0 0 1 8.5-3.1c4.7-1 9.7-3.4 14.1-5l16.8-5.5 26.4-8.7a679 679 0 0 1-18-80.8l-2-12.3c-4-24.2-8.5-48.5-15.8-72a229.8 229.8 0 0 0-34.8-68.2 370.2 370.2 0 0 0-52.7-55.3C557 627 539.7 614 523 600c.1.9.2 2 0 3-3.5 25.9-17 50-35.8 67.9-37.7 36-93.6 43.4-142 26.5-46.7-16.3-88-55-102.6-102.8-.3-.8.8-1 1.3-.5l2.4 3.3c0-.4.2-.9.7-1a129 129 0 0 0 46.6-29.2 100.2 100.2 0 0 0 21.3-33.3l.4-1c1.7-5 3.2-10.2 7-14.2Z\" fill=\"#000\"/><\/g><g transform=\"matrix(.99789 0 0 1 156 62)\"><g fill-rule=\"evenodd\" clip-rule=\"evenodd\"><path d=\"M120.4 26.5c63-3.4 118.9-21.1 163.2 18.5 0 0 71.8-53.6 83.8-33.2 8 13.7-3.1 32-.2 49 19.5 33 18.4 89.2 19.5 102.4 2.8 33.1 20.2 157.9 20.2 187.5 0 15.1-12.4 54.7-20.2 76.8-17.3 49-50.3 74-104.4 74-54 0-142.4-45.2-170.7-85.3-2.5-3.5-18.5 6.7-35.3-11C58 385.7 48 349 48 327c0-27.8-18-47.1-15.9-82.8 4.7-79.5 21-214 88.3-217.8Z\" fill=\"#d08b5b\"/><path d=\"M367.4 11.6c8 13.7-3 32 0 49 7.4 12.7 11.9 29 14.6 44.8l-14.8 7.8-5.4.8c-88.2 13-144.6 24.7-169 35.1-24.6 10.5-54.5 47.5-89.7 110.8l-1 2-7 47.2-32 9.8-15 7.1c-.4-27.3-18-46.6-16-81.9 4.7-79.5 21-214 88.4-217.8 63-3.4 118.8-21.1 163.2 18.5C331.5 9.1 359.4-2 367.4 11.6Z\" style=\"fill:var(--fb)\"/><path d=\"M113.4-66h2.5l2.7.4a22 22 0 0 1 12 6.8l.2.3a31 31 0 0 1 4.1 3.7l.7-.6 2-1.6c3-2.6 6.6-4.5 10.4-5.6l.5-.1h.3c2.7-1 5.6-1.4 8.4-1.4 3.5-.1 6.9.4 10 1.7 3.9 1.6 7.2 4 10 7 1.8 1.6 3.4 3.2 5 5a37.5 37.5 0 0 1 8.6 14.9 170.7 170.7 0 0 1 27-1.3 132.3 132.3 0 0 1 45.9 9.9c3.6 1.4 7.1 3.3 10.4 5.5l2.8 1.7 4.1 2.5c3.2 2 6.3 4.4 9.2 7A99.8 99.8 0 0 1 301.1 0c6.3 3.4 12 7.8 17.2 13a128.4 128.4 0 0 1 28.2-11.9 98.6 98.6 0 0 1 18.8-3.5l4.1-.3 1.8-.2h1.5c.4-.1 1 .9 1 1.3l.1.3.9 1h.8c.7 0 1.6 1.3 2.1 1.9l.4.4a4 4 0 0 1 1 2c.6 4.1 1 8.3 1.5 12.5.1 3.1 0 6.2-.5 9.3l-1.2 9-2 6.3-.7 2.4c-1.6 5.3-3.5 10.4-5.7 15.4 1.6 1.8 3.1 3.6 4.5 5.6l1 1 .4-.3c.5-.2.8 0 1.1.4 3.2 3 5.4 6.6 6.9 10.6l.8 2 .5 1.1a73.7 73.7 0 0 1 4.1 16.9 312 312 0 0 1 5.5 22 5 5 0 0 1-.2 3l.9 1 1.6 1.5c2.7 2.7 5.5 5.6 7.5 8.8 2 3.3 3.6 6.9 5.3 10.4l.3.8.8 1.5a37 37 0 0 1 4 14.6 30.3 30.3 0 0 1-1.9 15.6c-1 4.6-3.5 8.8-7.3 11.5-.9.8-1.7 1.5-2.7 2a8.4 8.4 0 0 1-6.8.9h-.3l-.8-.3c.4.3.6.7 0 1a5 5 0 0 1-1.6.5c.2.3.2.6-.2.8-1 .5-1.8.7-2.6.5l.2 1.4c1.3 10.5 2.5 12.6 3.5 24 .7 11.5 1.8 23 3.3 34.5l.5 4.2a444.4 444.4 0 0 0 10 56.8c1.5 4.4 2.5 8.8 3 13.4a133 133 0 0 1 1.8 14.1c1.1 3 1.7 6.1 1.7 9.3.1 4.2 0 8.4-.5 12.6-.2 4.4-.8 8.7-1.8 13a73.5 73.5 0 0 1-4.6 17 164.8 164.8 0 0 1-20.2 44c-5 7.8-10.3 15.4-16.4 22.4A153.4 153.4 0 0 1 304 504a99.8 99.8 0 0 1-47 2.8 96 96 0 0 1-19.5-4.7c-5.2-1.8-10-4-15-6.3a80 80 0 0 1-21.4-15.7c-.5-.4-.2-1 .4-1.2h.2l-.7-.7-.2-.1-.3-.3c-.4-.4 0-1.1.3-1.3h.5v-.2l-.1-.2h-.2c-.5-.5-.2-1.2.4-1.4h1.3l.2.1-.4-.3c-.6-.5-.4-1 .3-1.3.6 0 1.1.2 1.7.3h.4l.6.3-1-1c-.4-.2 0-1 .3-1.2.4-.3 1.2 0 1.6.3.9.1 2 .5 2.5.9l3.7 3.3c.8.3 1.5.6 2.1 1 1.4 1.5 3 2.8 4.5 4l1.1.8.6.4 6.6 3.9 24 8.1 1.2.3 7.7 1c5.2.5 10.3.5 15.4 0a106 106 0 0 0 30.1-6 141.3 141.3 0 0 0 29.3-15.4 181.4 181.4 0 0 0 19.8-17.5l.9-.8 5.3-6.3 1.6-1.9c6.6-8.1 12.5-17 17.7-26 5.2-9 9.5-18.5 13-28.3 1-3.5 2-7 2.8-10.6a58.3 58.3 0 0 0 3.3-15.8v-1.4l.1-.7a85.7 85.7 0 0 0 .6-8.4v-8.7l-.1-.8-.3-2-1.3-11.8-.6-4.5-.4-2.6-.2-1.5a99 99 0 0 0-1.7-8l-.3-1.1-1.8-8.8-2-8.6a681.6 681.6 0 0 1-9.8-73.1c-.7-8.6-1-17.3-1.2-26 0-.4.2-.7.6-.9v-1.6c-.1-1.5-.1.3-.2-1.4v-5.3c-5.3.4-8.9 0-14-.2h-1c-4.7-.3-9.4-.8-14-1.6 0 .3-.2.4-.5.5h-1.4l.2.7c0 .3-.1.5-.5.6h-1.3a30.2 30.2 0 0 1-10-1l-3-.8-7.5-2.4c-2.6-.6-5.3-.8-8-.1-3 .7-5.4 2-8.5 1.2l-1.8-.7h-.8c-3.2-.5-6-2.5-9-3.6a5 5 0 0 0-3.2.2l-.3.2-1 .7-1.2 1.5-.6.7a15 15 0 0 1-3.6 3.4 9.1 9.1 0 0 1-6.2 2.6c-1.3 0-2.7-.3-4-.7-5 1.6-10.3 1.9-15.3.4a22.1 22.1 0 0 1-8.3-3c-3.5 1.4-6.9 3.4-10.2 5l-.8.5A22.7 22.7 0 0 1 234 197a139.8 139.8 0 0 1-14.8-1.8l-.7-.1-2.4-.4-2-.4-1 .4c-8 3-16.7 5.4-24.8 3.3a22 22 0 0 1-10-3.9l-1.3-.8h-.1l-.1-.1a11 11 0 0 1-6.5-11.2c-.3-1.5-.3-3 0-4.6l-4.3 5a334.7 334.7 0 0 0-15.7 20.1l-1 1.6c-2.8 3.8-5.3 7.8-7.6 11.8l-7.3 12c-3.2 3.5-6.3 7.2-9.4 11l-1.2 1.5-4.4 5.7a116.5 116.5 0 0 0-13.4 24.3 97.3 97.3 0 0 0-5.2 20.7v1a60 60 0 0 0-.3 3.5l.7.5.7.3.6.1c1 .3 2.5 1 2.1 1.6l-1.9 3.7c.2.2.3.5.2.7l-4 7.4v.2l3.1 1.7c2 1.2 3.5 2.6 4.9 4.2 1.4.9 2.8 1.8 4 2.9a30.5 30.5 0 0 1 6.8 11.3c.3 1 .5 2.1.5 3.3-1.2 8.5-11 2.7-11.2 2a26 26 0 0 0-6.3-12.3l-.1-.1c-2-.9-4-1.8-6-2.4l-1 .1c.3.5.1 1-.6 1.1-3.1.6-6.3.8-9.5.5l-4.9-.7c-2 .8-4 1.8-5.7 3l-.6.4h-.1A38.8 38.8 0 0 0 60.7 341l-.3.7A55.7 55.7 0 0 0 66 380 316 316 0 0 0 76 395.2l3.4 4.5a172 172 0 0 1 6.9 6.8l3.1 1.7 1.3.4c2 1 4.1 1.5 6.4 1.6 3 .2 5.8-.2 8.6-1l.6-.3.4-.1c1.5-1 3-2.2 4.3-3.6.3-.3.8-.3 1.5-.2l1-1.1c.2-.3.6-.3.9 0 1-.2 3.5 1.3 2.8 2l-.3.6 1.3.7c2 .6 5.2 2.7 5 3.3h-.1c-.5 1-1.1 1.8-2 2.4l-.2.2-.6.4c.9.5 1.6 1.1 1.2 1.5l-.5 1 5 6.2c1.7 3.7 3.8 7 6.3 10.2 2 3.5 4.5 6.5 7.5 9.3l.7.7 6.7 4.5 1 .6c.5.3 1.4.7 1 1.5l-.2.2c1.5 1 3 1.9 4.6 2.7h.1c.6.5 1.4 1.2.6 1.7-.7.5-2.6-.8-3.5-1.4l-.6-.1.9.5.4.2c.4.3 2.1 1.4 1 1.9-.7 0-1.2-.1-1.7-.5l-1.8-.9c.2.3.2.6-.3.8a3 3 0 0 1-.5 0c1.2.8 2.4 1.5 3.7 2.1l.2.1c.5.4 1.3 1 .7 1.6-.7.6-2.6-.7-3-1l-1.5-.9a1 1 0 0 1-.4.1l1.3.8.6.4c.8.4 1.9 1 1.5 1.8-.4.7-1.6.1-2.3-.3l-.8-.5-.1-.1v.1c-.5.7-1.4.3-2 0l-.6-.4-2.6-1.6-1.3-.8a82.6 82.6 0 0 1-19.3-15.5c-4.1-4.7-7.3-10.1-10.3-15.6l.2-.6-1-2a29.6 29.6 0 0 1-14.7 0 37.3 37.3 0 0 1-15-6.1l-.7-.6c-1.9-1-3.6-2.2-5.2-3.6a87 87 0 0 1-14.8-16.1l-5.5-7.7a66 66 0 0 1-9.7-26.6 53.5 53.5 0 0 1 0-18.1l-1-.9c0 .3-.2.5-.3.4l-2.3-2.3a53.3 53.3 0 0 1-14-32.6c-.7-5.2 0-10.2.7-15.3 0-.3.2-.5.5-.7l.1-1.2a35.2 35.2 0 0 1-11-25.7c.2-3.2.8-6.4 2-9.3l.2-.3c-5.5-.9-9.9-4.8-13.2-9.6l-.8-.7c-6-5-10-12.2-12.8-19.7a46 46 0 0 1-3.9-13.9v-1a89 89 0 0 1-1.2-23 114.8 114.8 0 0 1-4-21.5v-.5l-.2-1v-.6a139 139 0 0 1 11-62.3l2.2-5.3.7-1.9c8-12.8 20-23.2 30-34.1 3.5-3.8-2.1-9.5-5.6-5.7C16 61.6 8.8 68.6 2.4 76a28.1 28.1 0 0 1-9.3-.8c-4.7-.7-9-2.6-12.8-5.4-5.2-2.4-9.7-7-10.1-13v-1.7c-.5-3 0-6 1.2-8.8a15.2 15.2 0 0 1 5.4-8l.1-.2.7-.6 1-.9a54.8 54.8 0 0 1-3.6-6.9 28.4 28.4 0 0 1-2.2-11.5l-.1-1.5c-.3-4 .2-8.1 1.7-11.8l.3-.9 1-2.5c1.5-3.1 3.6-5.8 6.2-8a25.6 25.6 0 0 1 8-5.3c2.2-1.2 5-2.2 7.2-2.3h.8c.2-5.7 1-12 3.2-17.2 1.3-3.7 3.3-7 6.3-9.5C9-42.6 11.2-44 13.9-45l.5-.2h.1a17 17 0 0 1 7.7-1.6A17.3 17.3 0 0 1 32.8-44l1.5-2.6c2-3.1 4.2-5.8 7-8.3l1-.8 4-3.3c3.2-2.1 6.6-3.8 10.2-4.8 4.1-1.5 8.5-2.2 12.8-2h1.5a38.6 38.6 0 0 1 23.8 10c.8-1 1.7-2 2.8-3l1-.8.7-.7c1.2-1 2.5-2 3.9-2.8 1.5-.9 3.2-1.5 5-1.9 1.7-.6 3.5-1 5.4-1ZM92.8 346.3c.2 0 9.5 3.4 14 5.7h.3c5.3 2.7 8 4.6 12.7 8 .3.3.6.6.6 1 0 4.9-1.2 11-5.3 8.2l-1.8-1-1-.6c-9-5.6-18.5-9.9-28.6-13-.7-.2 4.4-8 5.8-7.5-.8-.3 3.2-.8 3.3-.8Zm95-218.1a4591.5 4591.5 0 0 1-29.5 3 81.9 81.9 0 0 1-23.3-1.4c-1.4 1-2.8 2-4.2 2.8l-15.9 12.1c-10.6 8.4-21 17.3-30.4 27a176.8 176.8 0 0 0-38.2 59.4c-.7.4-1.3 1.2-1.5 2.4-1.5 9-5.8 17.4-7.4 26.4-1.5 9 .5 16.5 6.1 23.6 1.2 1.5 3.7 1.4 5.2.4.3.7 1.8.6 2.4-2.4 2.5-2.7 4.6-5.5 6-9 1-2.6-.7-4.4-2.9-4.7a136.8 136.8 0 0 1 16.2-36.6 151.8 151.8 0 0 1 16.5-20.5l1.2-1.4c.2-.2.5-.2 1 0l1-1.3c.4-.4.8-.2 1 0 .7 0 1.8.6 2.2.8.6.4.8.9.3 1.5l-.3.3c.7.2 1.4.6 1.9 1 1.8.4 4.4 2.1 4 2.7l-2.8 3c.8.5 1.3 1 1.1 1.3A122.8 122.8 0 0 0 64.3 290v.7c-.3 3.5-.3 13-.7 15.3A49.6 49.6 0 0 0 72 309l.8-.3a28.1 28.1 0 0 1 11.6-2h.6l2.1.1v-1.2c-.3 0-.4-.3-.4-.5a66.2 66.2 0 0 1 2.3-26.2 107 107 0 0 1 5.1-15.6c6-14.4 14.6-27.4 23.2-40.4 6.3-9.4 12.2-19 18.8-28.4 5.5-7.9 11.3-15.7 17.5-23a235 235 0 0 1 23.3-24.2c6.7-6 14-11 21.6-15.8.3-.2.8 0 1.2.4l1.2-.8.6-.3c.2-.1.4 0 .6.2l1.5-.8 1.2-.9c-5.7-.2-11.3-.7-16.9-1.2Zm70.5-66.7c-4.5-.9-9-1-13.7-.3-1.9.2-3.8.6-5.7 1 4.3 3.7 7.8 8.5 10 14 2.4 6-7.2 8.6-9.6 2.7-2.3-5.7-6.7-10-12-12.6l-3.3 2a36.4 36.4 0 0 0-10.6 14.3 41.4 41.4 0 0 0-1.5 8c-1 10.3 2 20.4 7 29.3h.3c4.5-2.5 9.3-4.6 14.2-6.3a132.6 132.6 0 0 1 40.1-18l1.2-.3 6.9-1.6 1.4-.2-.2-1.5a43.6 43.6 0 0 0-15.3-27v-.1c-1.7-1-3.5-1.8-5.3-2.4l-.7-.3-3.2-.7Zm-121.9-8.9a161.3 161.3 0 0 0-58.9 5.5l2.3 4.6c3.8 7.7 7.7 15.3 12.3 22.5a108.3 108.3 0 0 0 15.9 19.6c2 1.8 4.3 3.3 6.8 4.6 2 1.4 4 2.7 6.1 3.8l.8.4 7.5 2.9 1.2.3.6.2 1.2.2.8-.5.5-.2c.2-.1.4.1.4.3v.3l1-.6a31.3 31.3 0 0 0 9 2.2h.1v.1h1.1c7.5.8 15.1-.2 22.6-1.5 10.5-1 21-2.3 31.6-3.4.2 0 .3.1.3.3l.7-.1c1-.1 2 1.5 1.3 2l1.5 1.2h.3a43.5 43.5 0 0 1-3.4-8.9l-1-5.2a47.3 47.3 0 0 1-.6-8.5v-2.2l-6-2.1-17.6-2.2a249.4 249.4 0 0 0-22.4 2.1c-.3 0-1-.4-1.4-1l-1.7.2c-.9.1-1.8-1.6-.6-2l1.2-.5.7-.2h-.8c-1 0-2 .2-2.8.3-1.2.1-1-1.4-.1-1.8h.4c-.7-.5-1.3-1.7-.5-2l.2-.1 1.1-.5v-.3l-1.6.2c-.1 0 .6-1 1-1.3l.8-.2c0-.4.7-1.1 1-1.2a102.8 102.8 0 0 1 14.2-3.7c0-.2.2-.3.3-.3a68.4 68.4 0 0 1 32.6 3.7l1 .4 2.8 1.1a40.3 40.3 0 0 1 2.1-6l-1-.5c-.1.4-.6.7-.8.5-7-4.7-14.3-8.6-22-11.7a112.8 112.8 0 0 0-23.8-7.6c-6-1.6-12-2.7-18.3-3.2Zm229 16-2.6 4.2c-4.5 7-10 13.4-16.1 19.1a50 50 0 0 1 12.8 1.6c.2-.2.4-.3.6-.2l.7.5a52.6 52.6 0 0 1 15.5 7v-4.6a82 82 0 0 0-6.3-20.5v-.5c-1.3-2.3-2.9-4.6-4.6-6.7Zm1.3-56.8-6.2 1.5c-3.9.6-7.6 1.6-11.2 3a188 188 0 0 0-14.7 6c-9.3 4.3-18.1 9.7-26.1 16.1l-1.5 1.2a79.2 79.2 0 0 0-5.2 4.9l-5.2 5.6c-2.1 2.3-4.5 4.3-6.5 6.7l-1 1.5 1.1.4c1 .4.8 2.1-.1 1.9l-1-.3c.2.1.3.3.3.4 0 .5-.3 1.2-1 1l-.7-.3-.2 1h.2c.7.2 2 1.3 2 2 .2.5-.2 1-.8 1l-1.3-.6c.3.3.5.6.5.8 0 .5-.4 1.1-1 1a7 7 0 0 1-2.4-1.3c-.2.3-.5.5-.7.4l-.4-.1.3.3.2.2c2.7 3 5.1 6.2 7 9.8l.4-.3 2.8-2.2.3-.3.2-.2-2 .7c.1-.3.6-1 .8-1.1 3-2.6 6-4.8 9.5-6.6a141.6 141.6 0 0 1 24.5-10.2l2.7-.9c.2 0 .3 0 .3.2l.4-.1c.9-.3 2.3 1.2 1.7 1.9l1 .9.2.2h.3c.7-.3 1.9.8 2.6 1.6l.6.6c.4.5 1.3 1.4.2 1.8l-1.2.4c0 .3-.1.5-.5.7l-1.3.4.7.7.4.4c.5.5 1.5 1.5.6 2h-.1l-1.2.4c.1.4 0 .7-.5 1-7.1 2.4-14.2 5.2-21 8.5-5.1 2.8-10.6 5-16.3 6.3-.4.2-1.5-.5-1.9-1.2l-.8.2-.5.1a44 44 0 0 1 2.3 9.8l3.4-.2c7.7-.4 15.6-.2 23.3.7a93 93 0 0 0 11.7-8.2 100.3 100.3 0 0 0 24-31 78 78 0 0 0 8.6-34.8V17.4l-.6-5.7Zm-73.2 67-.8.2.4 1 1-.8c-.2 0-.4-.2-.6-.4Zm71.8-81.2c1.8-.6 3.2-.8 4.1-.3-1.4 0-2.7.2-4 .3Z\" fill=\"#000\"/><\/g><\/g><g transform=\"translate(315 248)\"><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M146.6 241a40.7 40.7 0 0 1-17.1-13.2c-1.5-2-2-4.2-1.6-6.2a8.9 8.9 0 0 1 9.6-7.2c1.9.3 3.7 1.3 5.2 3.5l.3.4a27 27 0 0 0 10 8.3c3.6 1.8 7.8 2.6 12.1 2.1 8.3-1 14-5.4 20-11.4l2.2-2.3c.5-.8 1.1-1.2 1.9-1.5a4 4 0 0 1 4.6 1.6c.4.7.7 1.5.6 2.5a25.7 25.7 0 0 1-8.5 16.2c-5.1 4.9-12 8.2-18.4 9.4-7.1 1.3-14.4.4-21-2.3Zm24.2-96.6c7.6 4.6 19 15.3 11 26.6-9.6 10-23.4-1.4-30.2-6.6-6.3-4-13.3 6.3-7.5 11 49 36.3 69-29.8 30.5-36.4-4.2-.8-5.8 4-3.8 5.4ZM83 102c.8-10.3 16.6-12.7 18.1-2.4a42 42 0 0 1-4.3 25.9c-4 7.9-14 4.2-14.7-3-1-9.7.3-14 .9-20.5Zm120-4.5c2.2-3 5.4-4.9 9.2-3.8 11.9 3.5 8.4 20.4 4.2 28.6-2.3 4.4-9.6 5.6-12.9 1.6-5.4-6.4-8-19.1-1.1-25.5l.6-1ZM96.6 56.8l1.9-.3c5.8-1 13-2 17.1 2.7 2.2 2.5 3 7 0 9.4-5.1 4.2-10.8 2.6-17 3-5.1.2-10 1-14.9 2.5C73 77 64.2 82.8 55 88.9c-1.2.8-2.4-.7-1.9-1.8a59.3 59.3 0 0 1 26-24.1 64 64 0 0 1 17.5-6.2Zm95.6-4.6 1.4.3c15.7 3.2 36 9.8 43.4 25.1.3 2.2 0 2.7-.3 3-.2.3-.4.7-1.4 1A36 36 0 0 1 226 78l-2.8-1.4a77.7 77.7 0 0 0-10.1-4.3c-7.5-2.4-15.1-4.1-23-5a9.4 9.4 0 0 1-4.5-1.8 7 7 0 0 1-2.6-4 7 7 0 0 1 .8-5.8 7.4 7.4 0 0 1 3.6-3.1c1.5-.6 3.2-.8 4.9-.4Z\" fill=\"#000\"/><\/g><g transform=\"translate(279 400)\"><\/g><g transform=\"translate(179 343)\"><\/g><g transform=\"translate(203 303)\"><\/g><\/g><\/svg>","think":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 704 704\" fill=\"none\" shape-rendering=\"auto\"><g><g fill-rule=\"evenodd\" clip-rule=\"evenodd\"><path d=\"M705.3 1074a2351.1 2351.1 0 0 1-15.6-101c-1-7.7-2.5-16.4 2.7-22 7.3-8 14-14.8 14.8-26.2.8-10.7-2.8-22.4-5-32.8a809.4 809.4 0 0 0-17.3-64.7c-6.6-21.7-13.9-43.2-21.3-64.6-6.9-20-13.5-40.3-22.5-59.5-17-36.5-46-63.5-81.6-81.6-9-4.5-27-20.5-36.3-24-8.5-3.4-8.5 6.3-16.9 2.6-6.7-2.9-13-6.7-16.7-13.2-4-7-14.3-16.9-15.9-25-3.3-17.4.3-32.2-12-45.3a90 90 0 0 0-41.1-23.8c-33.7-9.3-78.5-2.8-98.8 28.5-9.7 14.9-13 33-26.2 45.1-11.4 10.7-8.8 18-23.6 23.4-.9.3-23.6-4.5-24.4-4.2-16.2-3.5-31.7 6.2-46.5 11.8a325.4 325.4 0 0 0-63 32.3 399.2 399.2 0 0 0-102.3 98.5 482.5 482.5 0 0 0-76.4 161c-1.7 6.4-3.5 13-1.5 19.4 1.7 5.3 5.4 9.2 9.8 12.4 6 4.3 18 7 17.7 15.7-.1 6.6-2.4 13.5-3.5 20-1.3 7.7-2.3 15.5-3.4 23.2-4.8 35.4-8.6 71-10.3 106.6a920 920 0 0 0-.5 106c.1 2.3.8 4.5 2 6.2-1 .4-1.2 2.4.1 2.7l2.7.5a12 12 0 0 0 7 2.4l5.5.2c19.3 4 38.6 7.9 58.1 10.8 23.8 3.5 47.6 6.3 71.5 8.7 49.2 4.8 98 3.2 147.1.6a1877 1877 0 0 1 147.4-2c49.2 1.4 98.4 3.5 147.6 4.4 55 1 110-.5 164.8-5 7.5-.5 12.2-6.5 10.7-14-8.9-44.7-19-89.1-27-134Z\" fill=\"#d08b5b\"/><path d=\"m201 597.5 1.2-.4c14.5-5.7 29.6-14.8 45.4-11.4.5-.2 10.8 1.9 17.9 3.2l-6.7 7L247 598c40.7 67.1 88.8 100.7 144.3 100.7 55.5 0 97.7-33.6 126.4-100.7l4-1c.4 0 1 .2 1.5.4 9.3 3.6 27.4 19.6 36.3 24.1 35.6 18 64.5 45 81.6 81.6 8.7 18.6 15.2 38 21.8 57.5l.7 2c7.4 21.4 14.7 43 21.3 64.6 6.3 20.4 12 41 16.6 61.8l.7 2.9c2.2 10.4 5.8 22 5 32.8a29 29 0 0 1-3 10.7l-80.4 29 38.4 261.3c-35.1 1.5-70.3 2-105.5 1.3-49.2-.9-98.4-3-147.6-4.3-47.7-1.2-95.3-.7-143 1.7l-12 .6a946.3 946.3 0 0 1-139.5-1l-3.1-.3v-38.3l16.3-212.9-83-15.6-81.3-39.5a21.7 21.7 0 0 1-5.6-8.8c-1.9-6-.5-12 1-18l.5-1.3a492.8 492.8 0 0 1 76.4-161A399.3 399.3 0 0 1 138 629.7c19.8-13 40.9-23.9 63-32.3Z\" style=\"fill:var(--fb)\"/><path d=\"M232.2 584.6c5.1-.3 10.3.6 15.4 1 .4.1.6.8 0 .9-9 1.9-18 4.5-26.9 7.1l-3.8 1.2c-10 3-19.8 6-29.6 10-19.4 7.9-37.8 18.5-54.8 30.8C67.2 682.8 20 754.3-9.9 828.3a526 526 0 0 0-24.3 77c-.4 1.6-2 5.4-1 7 .7 1.3 3.6 2.1 5 2.9l4.5 2.3 25.2 12.9 2.3 1.1c38 18.6 78.4 34.4 121 35.5l.4-3.7a342 342 0 0 1 9.9-60c.3-1 1.6-.6 1.7.3 3 23.1 2 46.4 1 69.7-1.8 41-4.3 82.2-6.5 123.3-1.2 20.6-2.6 41-3.9 61.7-1.3 20.5-1.7 41.6-4.7 62-.6 4.6-6 7-10 6.6-4.4-.5-7.9-4.5-8-9 0-11.9 1.5-24 2.4-35.8l2.5-33.8c3.1-41.1 6.8-82.2 10.2-123.3a4771 4771 0 0 1 3.8-43.7C76.4 979.8 34.2 963-6.1 943.5c-.6 13.2-2 26.5-3.4 39.6-3.8 36.8-7.1 73.6-9.6 110.5a2254.2 2254.2 0 0 0-4.2 92.7l-.2 7c0 4.4-.5 8.5-4.3 11.7-3.7 3.3-8.9 3.5-12.6 0-5-4.6-4.2-10.9-4-17.1a1675.6 1675.6 0 0 1 1.8-47.2 1321 1321 0 0 1 10.5-109.5l2-14c3.5-26 7.5-52.7 15.5-77.9-3.1-1.5-6.2-3-9.3-4.7-5.5-2.7-11.2-5.4-16.6-8.4-4.2-2.5-7.9-5.8-9-10.8-1.4-5.5.6-11.5 2-16.9v-.4a502 502 0 0 1 26.6-80 523.2 523.2 0 0 1 67.8-117 353.8 353.8 0 0 1 88.7-83.3 239 239 0 0 1 53.8-25.7 142.6 142.6 0 0 1 42.8-7.5Zm90.1-66c6-6.5 18.1.2 15.2 8.8a108.2 108.2 0 0 1-34.7 52A79.4 79.4 0 0 1 247 598l1.7 2.4a321.1 321.1 0 0 0 46.1 52.6c36 31.2 84.8 48 132 36 37.1-9.4 69.8-38.8 79.4-76.2-1.3.6-3 .9-4.8.5-7.7-1.7-15.3-9.8-20.3-15.6-5.3-6.3-9.5-13-12.6-20.7-5.6-14-7.4-32.1.3-45.7 1-1.7 3-.7 3.3 1l.3 2.5c1.5 12.7 3.3 25 9.3 36.6a76 76 0 0 0 18.2 23.1c2.6 2 5.8 3.6 8.1 6l.5.4c.6-5 4.1-7.3 7.6-7.2 3.3.2 7.3 1.6 8.8 2.3l.1.1a341 341 0 0 1 65.1 42 259 259 0 0 1 88.4 129c7.5 25.3 11.8 51.4 16.3 77.4l2.8 16c4.2 23.9 8.9 48.4 18.4 70.7 2.5 5.7.6 11.1-5.5 13.4A1493 1493 0 0 1 688 953c3.7 16 6 32.5 8.7 48.5 6 34.1 13.2 68 19.4 102 3.2 17.5 6.1 35 9.3 52.3l4.7 25.2 2.4 13.6.1.7c.5 2.4 1 4.9.4 7.3-.8 2.7-2.9 4.6-4.8 6.6-1.6 1.6-3.8 1.6-5.7.7l-.7-.3c-3.4-1.6-6-3.2-7.3-7-.7-2.5-1-5.2-1.5-7.7a3535.6 3535.6 0 0 1-7.8-43.6l-1.6-9.1c-5.2-31.4-10.2-62.9-12.8-94.5-1-14-2.3-28.1-3.5-42.2l-.9-10.5c-1.1-13.3-2.5-27-2.7-40.5l-4.5 1.6L657 964c-5.5 2-12.5 6-18.4 5.2-2.9-.3-5-1.2-6.8-2.9 2 28.8 4.8 57.4 8.5 86a1965.7 1965.7 0 0 0 22 135c.6 3.2 1.4 6.4 1.9 9.6.5 3.7-.5 5.9-2.5 9-1.7 2.4-5 3.7-7.8 2-3.6-2.3-5.5-4.3-6.5-8.4-1-3.7-1.6-7.6-2.3-11.4a1654.2 1654.2 0 0 1-11.4-65.2c-7.8-52-12.7-104.4-15.2-156.8a1388 1388 0 0 1-1.4-77.8c0-13.3.5-26.6 1.4-39.9 1-13.4 3-26.5 4.8-39.8 0-.5.7-.5.7 0 .8 14.9 2.1 29.8 2.8 44.7.6 14.3.9 28.5 1.4 42.8.6 18.7 1.5 37.5 2.7 56.2a9.6 9.6 0 0 1 8.5-3.1c4.7-1 9.7-3.4 14.1-5l16.8-5.5 26.4-8.7a679 679 0 0 1-18-80.8l-2-12.3c-4-24.2-8.5-48.5-15.8-72a229.8 229.8 0 0 0-34.8-68.2 370.2 370.2 0 0 0-52.7-55.3C557 627 539.7 614 523 600c.1.9.2 2 0 3-3.5 25.9-17 50-35.8 67.9-37.7 36-93.6 43.4-142 26.5-46.7-16.3-88-55-102.6-102.8-.3-.8.8-1 1.3-.5l2.4 3.3c0-.4.2-.9.7-1a129 129 0 0 0 46.6-29.2 100.2 100.2 0 0 0 21.3-33.3l.4-1c1.7-5 3.2-10.2 7-14.2Z\" fill=\"#000\"/><\/g><g transform=\"matrix(.99789 0 0 1 156 62)\"><g fill-rule=\"evenodd\" clip-rule=\"evenodd\"><path d=\"M120.4 26.5c63-3.4 118.9-21.1 163.2 18.5 0 0 71.8-53.6 83.8-33.2 8 13.7-3.1 32-.2 49 19.5 33 18.4 89.2 19.5 102.4 2.8 33.1 20.2 157.9 20.2 187.5 0 15.1-12.4 54.7-20.2 76.8-17.3 49-50.3 74-104.4 74-54 0-142.4-45.2-170.7-85.3-2.5-3.5-18.5 6.7-35.3-11C58 385.7 48 349 48 327c0-27.8-18-47.1-15.9-82.8 4.7-79.5 21-214 88.3-217.8Z\" fill=\"#d08b5b\"/><path d=\"M367.4 11.6c8 13.7-3 32 0 49 7.4 12.7 11.9 29 14.6 44.8l-14.8 7.8-5.4.8c-88.2 13-144.6 24.7-169 35.1-24.6 10.5-54.5 47.5-89.7 110.8l-1 2-7 47.2-32 9.8-15 7.1c-.4-27.3-18-46.6-16-81.9 4.7-79.5 21-214 88.4-217.8 63-3.4 118.8-21.1 163.2 18.5C331.5 9.1 359.4-2 367.4 11.6Z\" style=\"fill:var(--fb)\"/><path d=\"M113.4-66h2.5l2.7.4a22 22 0 0 1 12 6.8l.2.3a31 31 0 0 1 4.1 3.7l.7-.6 2-1.6c3-2.6 6.6-4.5 10.4-5.6l.5-.1h.3c2.7-1 5.6-1.4 8.4-1.4 3.5-.1 6.9.4 10 1.7 3.9 1.6 7.2 4 10 7 1.8 1.6 3.4 3.2 5 5a37.5 37.5 0 0 1 8.6 14.9 170.7 170.7 0 0 1 27-1.3 132.3 132.3 0 0 1 45.9 9.9c3.6 1.4 7.1 3.3 10.4 5.5l2.8 1.7 4.1 2.5c3.2 2 6.3 4.4 9.2 7A99.8 99.8 0 0 1 301.1 0c6.3 3.4 12 7.8 17.2 13a128.4 128.4 0 0 1 28.2-11.9 98.6 98.6 0 0 1 18.8-3.5l4.1-.3 1.8-.2h1.5c.4-.1 1 .9 1 1.3l.1.3.9 1h.8c.7 0 1.6 1.3 2.1 1.9l.4.4a4 4 0 0 1 1 2c.6 4.1 1 8.3 1.5 12.5.1 3.1 0 6.2-.5 9.3l-1.2 9-2 6.3-.7 2.4c-1.6 5.3-3.5 10.4-5.7 15.4 1.6 1.8 3.1 3.6 4.5 5.6l1 1 .4-.3c.5-.2.8 0 1.1.4 3.2 3 5.4 6.6 6.9 10.6l.8 2 .5 1.1a73.7 73.7 0 0 1 4.1 16.9 312 312 0 0 1 5.5 22 5 5 0 0 1-.2 3l.9 1 1.6 1.5c2.7 2.7 5.5 5.6 7.5 8.8 2 3.3 3.6 6.9 5.3 10.4l.3.8.8 1.5a37 37 0 0 1 4 14.6 30.3 30.3 0 0 1-1.9 15.6c-1 4.6-3.5 8.8-7.3 11.5-.9.8-1.7 1.5-2.7 2a8.4 8.4 0 0 1-6.8.9h-.3l-.8-.3c.4.3.6.7 0 1a5 5 0 0 1-1.6.5c.2.3.2.6-.2.8-1 .5-1.8.7-2.6.5l.2 1.4c1.3 10.5 2.5 12.6 3.5 24 .7 11.5 1.8 23 3.3 34.5l.5 4.2a444.4 444.4 0 0 0 10 56.8c1.5 4.4 2.5 8.8 3 13.4a133 133 0 0 1 1.8 14.1c1.1 3 1.7 6.1 1.7 9.3.1 4.2 0 8.4-.5 12.6-.2 4.4-.8 8.7-1.8 13a73.5 73.5 0 0 1-4.6 17 164.8 164.8 0 0 1-20.2 44c-5 7.8-10.3 15.4-16.4 22.4A153.4 153.4 0 0 1 304 504a99.8 99.8 0 0 1-47 2.8 96 96 0 0 1-19.5-4.7c-5.2-1.8-10-4-15-6.3a80 80 0 0 1-21.4-15.7c-.5-.4-.2-1 .4-1.2h.2l-.7-.7-.2-.1-.3-.3c-.4-.4 0-1.1.3-1.3h.5v-.2l-.1-.2h-.2c-.5-.5-.2-1.2.4-1.4h1.3l.2.1-.4-.3c-.6-.5-.4-1 .3-1.3.6 0 1.1.2 1.7.3h.4l.6.3-1-1c-.4-.2 0-1 .3-1.2.4-.3 1.2 0 1.6.3.9.1 2 .5 2.5.9l3.7 3.3c.8.3 1.5.6 2.1 1 1.4 1.5 3 2.8 4.5 4l1.1.8.6.4 6.6 3.9 24 8.1 1.2.3 7.7 1c5.2.5 10.3.5 15.4 0a106 106 0 0 0 30.1-6 141.3 141.3 0 0 0 29.3-15.4 181.4 181.4 0 0 0 19.8-17.5l.9-.8 5.3-6.3 1.6-1.9c6.6-8.1 12.5-17 17.7-26 5.2-9 9.5-18.5 13-28.3 1-3.5 2-7 2.8-10.6a58.3 58.3 0 0 0 3.3-15.8v-1.4l.1-.7a85.7 85.7 0 0 0 .6-8.4v-8.7l-.1-.8-.3-2-1.3-11.8-.6-4.5-.4-2.6-.2-1.5a99 99 0 0 0-1.7-8l-.3-1.1-1.8-8.8-2-8.6a681.6 681.6 0 0 1-9.8-73.1c-.7-8.6-1-17.3-1.2-26 0-.4.2-.7.6-.9v-1.6c-.1-1.5-.1.3-.2-1.4v-5.3c-5.3.4-8.9 0-14-.2h-1c-4.7-.3-9.4-.8-14-1.6 0 .3-.2.4-.5.5h-1.4l.2.7c0 .3-.1.5-.5.6h-1.3a30.2 30.2 0 0 1-10-1l-3-.8-7.5-2.4c-2.6-.6-5.3-.8-8-.1-3 .7-5.4 2-8.5 1.2l-1.8-.7h-.8c-3.2-.5-6-2.5-9-3.6a5 5 0 0 0-3.2.2l-.3.2-1 .7-1.2 1.5-.6.7a15 15 0 0 1-3.6 3.4 9.1 9.1 0 0 1-6.2 2.6c-1.3 0-2.7-.3-4-.7-5 1.6-10.3 1.9-15.3.4a22.1 22.1 0 0 1-8.3-3c-3.5 1.4-6.9 3.4-10.2 5l-.8.5A22.7 22.7 0 0 1 234 197a139.8 139.8 0 0 1-14.8-1.8l-.7-.1-2.4-.4-2-.4-1 .4c-8 3-16.7 5.4-24.8 3.3a22 22 0 0 1-10-3.9l-1.3-.8h-.1l-.1-.1a11 11 0 0 1-6.5-11.2c-.3-1.5-.3-3 0-4.6l-4.3 5a334.7 334.7 0 0 0-15.7 20.1l-1 1.6c-2.8 3.8-5.3 7.8-7.6 11.8l-7.3 12c-3.2 3.5-6.3 7.2-9.4 11l-1.2 1.5-4.4 5.7a116.5 116.5 0 0 0-13.4 24.3 97.3 97.3 0 0 0-5.2 20.7v1a60 60 0 0 0-.3 3.5l.7.5.7.3.6.1c1 .3 2.5 1 2.1 1.6l-1.9 3.7c.2.2.3.5.2.7l-4 7.4v.2l3.1 1.7c2 1.2 3.5 2.6 4.9 4.2 1.4.9 2.8 1.8 4 2.9a30.5 30.5 0 0 1 6.8 11.3c.3 1 .5 2.1.5 3.3-1.2 8.5-11 2.7-11.2 2a26 26 0 0 0-6.3-12.3l-.1-.1c-2-.9-4-1.8-6-2.4l-1 .1c.3.5.1 1-.6 1.1-3.1.6-6.3.8-9.5.5l-4.9-.7c-2 .8-4 1.8-5.7 3l-.6.4h-.1A38.8 38.8 0 0 0 60.7 341l-.3.7A55.7 55.7 0 0 0 66 380 316 316 0 0 0 76 395.2l3.4 4.5a172 172 0 0 1 6.9 6.8l3.1 1.7 1.3.4c2 1 4.1 1.5 6.4 1.6 3 .2 5.8-.2 8.6-1l.6-.3.4-.1c1.5-1 3-2.2 4.3-3.6.3-.3.8-.3 1.5-.2l1-1.1c.2-.3.6-.3.9 0 1-.2 3.5 1.3 2.8 2l-.3.6 1.3.7c2 .6 5.2 2.7 5 3.3h-.1c-.5 1-1.1 1.8-2 2.4l-.2.2-.6.4c.9.5 1.6 1.1 1.2 1.5l-.5 1 5 6.2c1.7 3.7 3.8 7 6.3 10.2 2 3.5 4.5 6.5 7.5 9.3l.7.7 6.7 4.5 1 .6c.5.3 1.4.7 1 1.5l-.2.2c1.5 1 3 1.9 4.6 2.7h.1c.6.5 1.4 1.2.6 1.7-.7.5-2.6-.8-3.5-1.4l-.6-.1.9.5.4.2c.4.3 2.1 1.4 1 1.9-.7 0-1.2-.1-1.7-.5l-1.8-.9c.2.3.2.6-.3.8a3 3 0 0 1-.5 0c1.2.8 2.4 1.5 3.7 2.1l.2.1c.5.4 1.3 1 .7 1.6-.7.6-2.6-.7-3-1l-1.5-.9a1 1 0 0 1-.4.1l1.3.8.6.4c.8.4 1.9 1 1.5 1.8-.4.7-1.6.1-2.3-.3l-.8-.5-.1-.1v.1c-.5.7-1.4.3-2 0l-.6-.4-2.6-1.6-1.3-.8a82.6 82.6 0 0 1-19.3-15.5c-4.1-4.7-7.3-10.1-10.3-15.6l.2-.6-1-2a29.6 29.6 0 0 1-14.7 0 37.3 37.3 0 0 1-15-6.1l-.7-.6c-1.9-1-3.6-2.2-5.2-3.6a87 87 0 0 1-14.8-16.1l-5.5-7.7a66 66 0 0 1-9.7-26.6 53.5 53.5 0 0 1 0-18.1l-1-.9c0 .3-.2.5-.3.4l-2.3-2.3a53.3 53.3 0 0 1-14-32.6c-.7-5.2 0-10.2.7-15.3 0-.3.2-.5.5-.7l.1-1.2a35.2 35.2 0 0 1-11-25.7c.2-3.2.8-6.4 2-9.3l.2-.3c-5.5-.9-9.9-4.8-13.2-9.6l-.8-.7c-6-5-10-12.2-12.8-19.7a46 46 0 0 1-3.9-13.9v-1a89 89 0 0 1-1.2-23 114.8 114.8 0 0 1-4-21.5v-.5l-.2-1v-.6a139 139 0 0 1 11-62.3l2.2-5.3.7-1.9c8-12.8 20-23.2 30-34.1 3.5-3.8-2.1-9.5-5.6-5.7C16 61.6 8.8 68.6 2.4 76a28.1 28.1 0 0 1-9.3-.8c-4.7-.7-9-2.6-12.8-5.4-5.2-2.4-9.7-7-10.1-13v-1.7c-.5-3 0-6 1.2-8.8a15.2 15.2 0 0 1 5.4-8l.1-.2.7-.6 1-.9a54.8 54.8 0 0 1-3.6-6.9 28.4 28.4 0 0 1-2.2-11.5l-.1-1.5c-.3-4 .2-8.1 1.7-11.8l.3-.9 1-2.5c1.5-3.1 3.6-5.8 6.2-8a25.6 25.6 0 0 1 8-5.3c2.2-1.2 5-2.2 7.2-2.3h.8c.2-5.7 1-12 3.2-17.2 1.3-3.7 3.3-7 6.3-9.5C9-42.6 11.2-44 13.9-45l.5-.2h.1a17 17 0 0 1 7.7-1.6A17.3 17.3 0 0 1 32.8-44l1.5-2.6c2-3.1 4.2-5.8 7-8.3l1-.8 4-3.3c3.2-2.1 6.6-3.8 10.2-4.8 4.1-1.5 8.5-2.2 12.8-2h1.5a38.6 38.6 0 0 1 23.8 10c.8-1 1.7-2 2.8-3l1-.8.7-.7c1.2-1 2.5-2 3.9-2.8 1.5-.9 3.2-1.5 5-1.9 1.7-.6 3.5-1 5.4-1ZM92.8 346.3c.2 0 9.5 3.4 14 5.7h.3c5.3 2.7 8 4.6 12.7 8 .3.3.6.6.6 1 0 4.9-1.2 11-5.3 8.2l-1.8-1-1-.6c-9-5.6-18.5-9.9-28.6-13-.7-.2 4.4-8 5.8-7.5-.8-.3 3.2-.8 3.3-.8Zm95-218.1a4591.5 4591.5 0 0 1-29.5 3 81.9 81.9 0 0 1-23.3-1.4c-1.4 1-2.8 2-4.2 2.8l-15.9 12.1c-10.6 8.4-21 17.3-30.4 27a176.8 176.8 0 0 0-38.2 59.4c-.7.4-1.3 1.2-1.5 2.4-1.5 9-5.8 17.4-7.4 26.4-1.5 9 .5 16.5 6.1 23.6 1.2 1.5 3.7 1.4 5.2.4.3.7 1.8.6 2.4-2.4 2.5-2.7 4.6-5.5 6-9 1-2.6-.7-4.4-2.9-4.7a136.8 136.8 0 0 1 16.2-36.6 151.8 151.8 0 0 1 16.5-20.5l1.2-1.4c.2-.2.5-.2 1 0l1-1.3c.4-.4.8-.2 1 0 .7 0 1.8.6 2.2.8.6.4.8.9.3 1.5l-.3.3c.7.2 1.4.6 1.9 1 1.8.4 4.4 2.1 4 2.7l-2.8 3c.8.5 1.3 1 1.1 1.3A122.8 122.8 0 0 0 64.3 290v.7c-.3 3.5-.3 13-.7 15.3A49.6 49.6 0 0 0 72 309l.8-.3a28.1 28.1 0 0 1 11.6-2h.6l2.1.1v-1.2c-.3 0-.4-.3-.4-.5a66.2 66.2 0 0 1 2.3-26.2 107 107 0 0 1 5.1-15.6c6-14.4 14.6-27.4 23.2-40.4 6.3-9.4 12.2-19 18.8-28.4 5.5-7.9 11.3-15.7 17.5-23a235 235 0 0 1 23.3-24.2c6.7-6 14-11 21.6-15.8.3-.2.8 0 1.2.4l1.2-.8.6-.3c.2-.1.4 0 .6.2l1.5-.8 1.2-.9c-5.7-.2-11.3-.7-16.9-1.2Zm70.5-66.7c-4.5-.9-9-1-13.7-.3-1.9.2-3.8.6-5.7 1 4.3 3.7 7.8 8.5 10 14 2.4 6-7.2 8.6-9.6 2.7-2.3-5.7-6.7-10-12-12.6l-3.3 2a36.4 36.4 0 0 0-10.6 14.3 41.4 41.4 0 0 0-1.5 8c-1 10.3 2 20.4 7 29.3h.3c4.5-2.5 9.3-4.6 14.2-6.3a132.6 132.6 0 0 1 40.1-18l1.2-.3 6.9-1.6 1.4-.2-.2-1.5a43.6 43.6 0 0 0-15.3-27v-.1c-1.7-1-3.5-1.8-5.3-2.4l-.7-.3-3.2-.7Zm-121.9-8.9a161.3 161.3 0 0 0-58.9 5.5l2.3 4.6c3.8 7.7 7.7 15.3 12.3 22.5a108.3 108.3 0 0 0 15.9 19.6c2 1.8 4.3 3.3 6.8 4.6 2 1.4 4 2.7 6.1 3.8l.8.4 7.5 2.9 1.2.3.6.2 1.2.2.8-.5.5-.2c.2-.1.4.1.4.3v.3l1-.6a31.3 31.3 0 0 0 9 2.2h.1v.1h1.1c7.5.8 15.1-.2 22.6-1.5 10.5-1 21-2.3 31.6-3.4.2 0 .3.1.3.3l.7-.1c1-.1 2 1.5 1.3 2l1.5 1.2h.3a43.5 43.5 0 0 1-3.4-8.9l-1-5.2a47.3 47.3 0 0 1-.6-8.5v-2.2l-6-2.1-17.6-2.2a249.4 249.4 0 0 0-22.4 2.1c-.3 0-1-.4-1.4-1l-1.7.2c-.9.1-1.8-1.6-.6-2l1.2-.5.7-.2h-.8c-1 0-2 .2-2.8.3-1.2.1-1-1.4-.1-1.8h.4c-.7-.5-1.3-1.7-.5-2l.2-.1 1.1-.5v-.3l-1.6.2c-.1 0 .6-1 1-1.3l.8-.2c0-.4.7-1.1 1-1.2a102.8 102.8 0 0 1 14.2-3.7c0-.2.2-.3.3-.3a68.4 68.4 0 0 1 32.6 3.7l1 .4 2.8 1.1a40.3 40.3 0 0 1 2.1-6l-1-.5c-.1.4-.6.7-.8.5-7-4.7-14.3-8.6-22-11.7a112.8 112.8 0 0 0-23.8-7.6c-6-1.6-12-2.7-18.3-3.2Zm229 16-2.6 4.2c-4.5 7-10 13.4-16.1 19.1a50 50 0 0 1 12.8 1.6c.2-.2.4-.3.6-.2l.7.5a52.6 52.6 0 0 1 15.5 7v-4.6a82 82 0 0 0-6.3-20.5v-.5c-1.3-2.3-2.9-4.6-4.6-6.7Zm1.3-56.8-6.2 1.5c-3.9.6-7.6 1.6-11.2 3a188 188 0 0 0-14.7 6c-9.3 4.3-18.1 9.7-26.1 16.1l-1.5 1.2a79.2 79.2 0 0 0-5.2 4.9l-5.2 5.6c-2.1 2.3-4.5 4.3-6.5 6.7l-1 1.5 1.1.4c1 .4.8 2.1-.1 1.9l-1-.3c.2.1.3.3.3.4 0 .5-.3 1.2-1 1l-.7-.3-.2 1h.2c.7.2 2 1.3 2 2 .2.5-.2 1-.8 1l-1.3-.6c.3.3.5.6.5.8 0 .5-.4 1.1-1 1a7 7 0 0 1-2.4-1.3c-.2.3-.5.5-.7.4l-.4-.1.3.3.2.2c2.7 3 5.1 6.2 7 9.8l.4-.3 2.8-2.2.3-.3.2-.2-2 .7c.1-.3.6-1 .8-1.1 3-2.6 6-4.8 9.5-6.6a141.6 141.6 0 0 1 24.5-10.2l2.7-.9c.2 0 .3 0 .3.2l.4-.1c.9-.3 2.3 1.2 1.7 1.9l1 .9.2.2h.3c.7-.3 1.9.8 2.6 1.6l.6.6c.4.5 1.3 1.4.2 1.8l-1.2.4c0 .3-.1.5-.5.7l-1.3.4.7.7.4.4c.5.5 1.5 1.5.6 2h-.1l-1.2.4c.1.4 0 .7-.5 1-7.1 2.4-14.2 5.2-21 8.5-5.1 2.8-10.6 5-16.3 6.3-.4.2-1.5-.5-1.9-1.2l-.8.2-.5.1a44 44 0 0 1 2.3 9.8l3.4-.2c7.7-.4 15.6-.2 23.3.7a93 93 0 0 0 11.7-8.2 100.3 100.3 0 0 0 24-31 78 78 0 0 0 8.6-34.8V17.4l-.6-5.7Zm-73.2 67-.8.2.4 1 1-.8c-.2 0-.4-.2-.6-.4Zm71.8-81.2c1.8-.6 3.2-.8 4.1-.3-1.4 0-2.7.2-4 .3Z\" fill=\"#000\"/><\/g><\/g><g transform=\"translate(315 248)\"><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"m157.9 261 2-.5c7.7-2 15.7-5.4 23-.8 2.6 1.6 3 5 .9 7.3-6 6.4-14.6 5.2-22.6 5.2h-.4c-8 .2-16-.2-24-1.4-1-.2-1.3-1.9-.3-2.3 7-3 14-5.4 21.4-7.4Zm13-116.6c7.5 4.6 19 15.3 10.8 26.6-9.5 10-23.3-1.4-30-6.6-6.4-4-13.4 6.3-7.6 11 49 36.3 69-29.8 30.5-36.4-4.2-.8-5.8 4-3.8 5.4ZM223.2 84c12.2-.4 12.2 19 0 19h-11c2.2 7.6 1 16.8-2.8 23.3a7.8 7.8 0 0 1-12 1.5c-6.2-6-7.4-14.8-5.2-22.8l-.5-1-.3-1.1h-52.9c-11.5 0-23 .2-34.4 0l.4.7a30 30 0 0 1 1.1 13.6c-.3 2-.9 4.5-2 6.4-.6 2.3-1.2 4.5-3 6.1a6 6 0 0 1-1.6 1.1c-1 1-2.3 1.8-4 1.8-1 0-2-.2-3-.6-1.5.1-3-.6-4.4-1.2a9 9 0 0 1-2.8-2c-.4 0-.8-.2-1.1-.4-2.3-1.4-3.2-4.2-3.3-6.8v-.5l-.2-1c-.8-4.5.1-9.7 1-14l.8-3.7c-2.3 0-4.5-.2-6.8-.3-5.8-.2-12.7.6-18-1.8-.4-.2-.3-.7 0-1 4.8-3.4 12.4-4 18.3-5.1l.5-.1a372.7 372.7 0 0 1 62.5-7.6C166.8 85 195 85 223.3 84Z\" fill=\"#000\"/><\/g><g transform=\"translate(279 400)\"><\/g><g transform=\"translate(179 343)\"><\/g><g transform=\"translate(203 303)\"><\/g><\/g><\/svg>","happy":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 704 704\" fill=\"none\" shape-rendering=\"auto\"><g><g fill-rule=\"evenodd\" clip-rule=\"evenodd\"><path d=\"M705.3 1074a2351.1 2351.1 0 0 1-15.6-101c-1-7.7-2.5-16.4 2.7-22 7.3-8 14-14.8 14.8-26.2.8-10.7-2.8-22.4-5-32.8a809.4 809.4 0 0 0-17.3-64.7c-6.6-21.7-13.9-43.2-21.3-64.6-6.9-20-13.5-40.3-22.5-59.5-17-36.5-46-63.5-81.6-81.6-9-4.5-27-20.5-36.3-24-8.5-3.4-8.5 6.3-16.9 2.6-6.7-2.9-13-6.7-16.7-13.2-4-7-14.3-16.9-15.9-25-3.3-17.4.3-32.2-12-45.3a90 90 0 0 0-41.1-23.8c-33.7-9.3-78.5-2.8-98.8 28.5-9.7 14.9-13 33-26.2 45.1-11.4 10.7-8.8 18-23.6 23.4-.9.3-23.6-4.5-24.4-4.2-16.2-3.5-31.7 6.2-46.5 11.8a325.4 325.4 0 0 0-63 32.3 399.2 399.2 0 0 0-102.3 98.5 482.5 482.5 0 0 0-76.4 161c-1.7 6.4-3.5 13-1.5 19.4 1.7 5.3 5.4 9.2 9.8 12.4 6 4.3 18 7 17.7 15.7-.1 6.6-2.4 13.5-3.5 20-1.3 7.7-2.3 15.5-3.4 23.2-4.8 35.4-8.6 71-10.3 106.6a920 920 0 0 0-.5 106c.1 2.3.8 4.5 2 6.2-1 .4-1.2 2.4.1 2.7l2.7.5a12 12 0 0 0 7 2.4l5.5.2c19.3 4 38.6 7.9 58.1 10.8 23.8 3.5 47.6 6.3 71.5 8.7 49.2 4.8 98 3.2 147.1.6a1877 1877 0 0 1 147.4-2c49.2 1.4 98.4 3.5 147.6 4.4 55 1 110-.5 164.8-5 7.5-.5 12.2-6.5 10.7-14-8.9-44.7-19-89.1-27-134Z\" fill=\"#d08b5b\"/><path d=\"m201 597.5 1.2-.4c14.5-5.7 29.6-14.8 45.4-11.4.5-.2 10.8 1.9 17.9 3.2l-6.7 7L247 598c40.7 67.1 88.8 100.7 144.3 100.7 55.5 0 97.7-33.6 126.4-100.7l4-1c.4 0 1 .2 1.5.4 9.3 3.6 27.4 19.6 36.3 24.1 35.6 18 64.5 45 81.6 81.6 8.7 18.6 15.2 38 21.8 57.5l.7 2c7.4 21.4 14.7 43 21.3 64.6 6.3 20.4 12 41 16.6 61.8l.7 2.9c2.2 10.4 5.8 22 5 32.8a29 29 0 0 1-3 10.7l-80.4 29 38.4 261.3c-35.1 1.5-70.3 2-105.5 1.3-49.2-.9-98.4-3-147.6-4.3-47.7-1.2-95.3-.7-143 1.7l-12 .6a946.3 946.3 0 0 1-139.5-1l-3.1-.3v-38.3l16.3-212.9-83-15.6-81.3-39.5a21.7 21.7 0 0 1-5.6-8.8c-1.9-6-.5-12 1-18l.5-1.3a492.8 492.8 0 0 1 76.4-161A399.3 399.3 0 0 1 138 629.7c19.8-13 40.9-23.9 63-32.3Z\" style=\"fill:var(--fb)\"/><path d=\"M232.2 584.6c5.1-.3 10.3.6 15.4 1 .4.1.6.8 0 .9-9 1.9-18 4.5-26.9 7.1l-3.8 1.2c-10 3-19.8 6-29.6 10-19.4 7.9-37.8 18.5-54.8 30.8C67.2 682.8 20 754.3-9.9 828.3a526 526 0 0 0-24.3 77c-.4 1.6-2 5.4-1 7 .7 1.3 3.6 2.1 5 2.9l4.5 2.3 25.2 12.9 2.3 1.1c38 18.6 78.4 34.4 121 35.5l.4-3.7a342 342 0 0 1 9.9-60c.3-1 1.6-.6 1.7.3 3 23.1 2 46.4 1 69.7-1.8 41-4.3 82.2-6.5 123.3-1.2 20.6-2.6 41-3.9 61.7-1.3 20.5-1.7 41.6-4.7 62-.6 4.6-6 7-10 6.6-4.4-.5-7.9-4.5-8-9 0-11.9 1.5-24 2.4-35.8l2.5-33.8c3.1-41.1 6.8-82.2 10.2-123.3a4771 4771 0 0 1 3.8-43.7C76.4 979.8 34.2 963-6.1 943.5c-.6 13.2-2 26.5-3.4 39.6-3.8 36.8-7.1 73.6-9.6 110.5a2254.2 2254.2 0 0 0-4.2 92.7l-.2 7c0 4.4-.5 8.5-4.3 11.7-3.7 3.3-8.9 3.5-12.6 0-5-4.6-4.2-10.9-4-17.1a1675.6 1675.6 0 0 1 1.8-47.2 1321 1321 0 0 1 10.5-109.5l2-14c3.5-26 7.5-52.7 15.5-77.9-3.1-1.5-6.2-3-9.3-4.7-5.5-2.7-11.2-5.4-16.6-8.4-4.2-2.5-7.9-5.8-9-10.8-1.4-5.5.6-11.5 2-16.9v-.4a502 502 0 0 1 26.6-80 523.2 523.2 0 0 1 67.8-117 353.8 353.8 0 0 1 88.7-83.3 239 239 0 0 1 53.8-25.7 142.6 142.6 0 0 1 42.8-7.5Zm90.1-66c6-6.5 18.1.2 15.2 8.8a108.2 108.2 0 0 1-34.7 52A79.4 79.4 0 0 1 247 598l1.7 2.4a321.1 321.1 0 0 0 46.1 52.6c36 31.2 84.8 48 132 36 37.1-9.4 69.8-38.8 79.4-76.2-1.3.6-3 .9-4.8.5-7.7-1.7-15.3-9.8-20.3-15.6-5.3-6.3-9.5-13-12.6-20.7-5.6-14-7.4-32.1.3-45.7 1-1.7 3-.7 3.3 1l.3 2.5c1.5 12.7 3.3 25 9.3 36.6a76 76 0 0 0 18.2 23.1c2.6 2 5.8 3.6 8.1 6l.5.4c.6-5 4.1-7.3 7.6-7.2 3.3.2 7.3 1.6 8.8 2.3l.1.1a341 341 0 0 1 65.1 42 259 259 0 0 1 88.4 129c7.5 25.3 11.8 51.4 16.3 77.4l2.8 16c4.2 23.9 8.9 48.4 18.4 70.7 2.5 5.7.6 11.1-5.5 13.4A1493 1493 0 0 1 688 953c3.7 16 6 32.5 8.7 48.5 6 34.1 13.2 68 19.4 102 3.2 17.5 6.1 35 9.3 52.3l4.7 25.2 2.4 13.6.1.7c.5 2.4 1 4.9.4 7.3-.8 2.7-2.9 4.6-4.8 6.6-1.6 1.6-3.8 1.6-5.7.7l-.7-.3c-3.4-1.6-6-3.2-7.3-7-.7-2.5-1-5.2-1.5-7.7a3535.6 3535.6 0 0 1-7.8-43.6l-1.6-9.1c-5.2-31.4-10.2-62.9-12.8-94.5-1-14-2.3-28.1-3.5-42.2l-.9-10.5c-1.1-13.3-2.5-27-2.7-40.5l-4.5 1.6L657 964c-5.5 2-12.5 6-18.4 5.2-2.9-.3-5-1.2-6.8-2.9 2 28.8 4.8 57.4 8.5 86a1965.7 1965.7 0 0 0 22 135c.6 3.2 1.4 6.4 1.9 9.6.5 3.7-.5 5.9-2.5 9-1.7 2.4-5 3.7-7.8 2-3.6-2.3-5.5-4.3-6.5-8.4-1-3.7-1.6-7.6-2.3-11.4a1654.2 1654.2 0 0 1-11.4-65.2c-7.8-52-12.7-104.4-15.2-156.8a1388 1388 0 0 1-1.4-77.8c0-13.3.5-26.6 1.4-39.9 1-13.4 3-26.5 4.8-39.8 0-.5.7-.5.7 0 .8 14.9 2.1 29.8 2.8 44.7.6 14.3.9 28.5 1.4 42.8.6 18.7 1.5 37.5 2.7 56.2a9.6 9.6 0 0 1 8.5-3.1c4.7-1 9.7-3.4 14.1-5l16.8-5.5 26.4-8.7a679 679 0 0 1-18-80.8l-2-12.3c-4-24.2-8.5-48.5-15.8-72a229.8 229.8 0 0 0-34.8-68.2 370.2 370.2 0 0 0-52.7-55.3C557 627 539.7 614 523 600c.1.9.2 2 0 3-3.5 25.9-17 50-35.8 67.9-37.7 36-93.6 43.4-142 26.5-46.7-16.3-88-55-102.6-102.8-.3-.8.8-1 1.3-.5l2.4 3.3c0-.4.2-.9.7-1a129 129 0 0 0 46.6-29.2 100.2 100.2 0 0 0 21.3-33.3l.4-1c1.7-5 3.2-10.2 7-14.2Z\" fill=\"#000\"/><\/g><g transform=\"matrix(.99789 0 0 1 156 62)\"><g fill-rule=\"evenodd\" clip-rule=\"evenodd\"><path d=\"M120.4 26.5c63-3.4 118.9-21.1 163.2 18.5 0 0 71.8-53.6 83.8-33.2 8 13.7-3.1 32-.2 49 19.5 33 18.4 89.2 19.5 102.4 2.8 33.1 20.2 157.9 20.2 187.5 0 15.1-12.4 54.7-20.2 76.8-17.3 49-50.3 74-104.4 74-54 0-142.4-45.2-170.7-85.3-2.5-3.5-18.5 6.7-35.3-11C58 385.7 48 349 48 327c0-27.8-18-47.1-15.9-82.8 4.7-79.5 21-214 88.3-217.8Z\" fill=\"#d08b5b\"/><path d=\"M367.4 11.6c8 13.7-3 32 0 49 7.4 12.7 11.9 29 14.6 44.8l-14.8 7.8-5.4.8c-88.2 13-144.6 24.7-169 35.1-24.6 10.5-54.5 47.5-89.7 110.8l-1 2-7 47.2-32 9.8-15 7.1c-.4-27.3-18-46.6-16-81.9 4.7-79.5 21-214 88.4-217.8 63-3.4 118.8-21.1 163.2 18.5C331.5 9.1 359.4-2 367.4 11.6Z\" style=\"fill:var(--fb)\"/><path d=\"M113.4-66h2.5l2.7.4a22 22 0 0 1 12 6.8l.2.3a31 31 0 0 1 4.1 3.7l.7-.6 2-1.6c3-2.6 6.6-4.5 10.4-5.6l.5-.1h.3c2.7-1 5.6-1.4 8.4-1.4 3.5-.1 6.9.4 10 1.7 3.9 1.6 7.2 4 10 7 1.8 1.6 3.4 3.2 5 5a37.5 37.5 0 0 1 8.6 14.9 170.7 170.7 0 0 1 27-1.3 132.3 132.3 0 0 1 45.9 9.9c3.6 1.4 7.1 3.3 10.4 5.5l2.8 1.7 4.1 2.5c3.2 2 6.3 4.4 9.2 7A99.8 99.8 0 0 1 301.1 0c6.3 3.4 12 7.8 17.2 13a128.4 128.4 0 0 1 28.2-11.9 98.6 98.6 0 0 1 18.8-3.5l4.1-.3 1.8-.2h1.5c.4-.1 1 .9 1 1.3l.1.3.9 1h.8c.7 0 1.6 1.3 2.1 1.9l.4.4a4 4 0 0 1 1 2c.6 4.1 1 8.3 1.5 12.5.1 3.1 0 6.2-.5 9.3l-1.2 9-2 6.3-.7 2.4c-1.6 5.3-3.5 10.4-5.7 15.4 1.6 1.8 3.1 3.6 4.5 5.6l1 1 .4-.3c.5-.2.8 0 1.1.4 3.2 3 5.4 6.6 6.9 10.6l.8 2 .5 1.1a73.7 73.7 0 0 1 4.1 16.9 312 312 0 0 1 5.5 22 5 5 0 0 1-.2 3l.9 1 1.6 1.5c2.7 2.7 5.5 5.6 7.5 8.8 2 3.3 3.6 6.9 5.3 10.4l.3.8.8 1.5a37 37 0 0 1 4 14.6 30.3 30.3 0 0 1-1.9 15.6c-1 4.6-3.5 8.8-7.3 11.5-.9.8-1.7 1.5-2.7 2a8.4 8.4 0 0 1-6.8.9h-.3l-.8-.3c.4.3.6.7 0 1a5 5 0 0 1-1.6.5c.2.3.2.6-.2.8-1 .5-1.8.7-2.6.5l.2 1.4c1.3 10.5 2.5 12.6 3.5 24 .7 11.5 1.8 23 3.3 34.5l.5 4.2a444.4 444.4 0 0 0 10 56.8c1.5 4.4 2.5 8.8 3 13.4a133 133 0 0 1 1.8 14.1c1.1 3 1.7 6.1 1.7 9.3.1 4.2 0 8.4-.5 12.6-.2 4.4-.8 8.7-1.8 13a73.5 73.5 0 0 1-4.6 17 164.8 164.8 0 0 1-20.2 44c-5 7.8-10.3 15.4-16.4 22.4A153.4 153.4 0 0 1 304 504a99.8 99.8 0 0 1-47 2.8 96 96 0 0 1-19.5-4.7c-5.2-1.8-10-4-15-6.3a80 80 0 0 1-21.4-15.7c-.5-.4-.2-1 .4-1.2h.2l-.7-.7-.2-.1-.3-.3c-.4-.4 0-1.1.3-1.3h.5v-.2l-.1-.2h-.2c-.5-.5-.2-1.2.4-1.4h1.3l.2.1-.4-.3c-.6-.5-.4-1 .3-1.3.6 0 1.1.2 1.7.3h.4l.6.3-1-1c-.4-.2 0-1 .3-1.2.4-.3 1.2 0 1.6.3.9.1 2 .5 2.5.9l3.7 3.3c.8.3 1.5.6 2.1 1 1.4 1.5 3 2.8 4.5 4l1.1.8.6.4 6.6 3.9 24 8.1 1.2.3 7.7 1c5.2.5 10.3.5 15.4 0a106 106 0 0 0 30.1-6 141.3 141.3 0 0 0 29.3-15.4 181.4 181.4 0 0 0 19.8-17.5l.9-.8 5.3-6.3 1.6-1.9c6.6-8.1 12.5-17 17.7-26 5.2-9 9.5-18.5 13-28.3 1-3.5 2-7 2.8-10.6a58.3 58.3 0 0 0 3.3-15.8v-1.4l.1-.7a85.7 85.7 0 0 0 .6-8.4v-8.7l-.1-.8-.3-2-1.3-11.8-.6-4.5-.4-2.6-.2-1.5a99 99 0 0 0-1.7-8l-.3-1.1-1.8-8.8-2-8.6a681.6 681.6 0 0 1-9.8-73.1c-.7-8.6-1-17.3-1.2-26 0-.4.2-.7.6-.9v-1.6c-.1-1.5-.1.3-.2-1.4v-5.3c-5.3.4-8.9 0-14-.2h-1c-4.7-.3-9.4-.8-14-1.6 0 .3-.2.4-.5.5h-1.4l.2.7c0 .3-.1.5-.5.6h-1.3a30.2 30.2 0 0 1-10-1l-3-.8-7.5-2.4c-2.6-.6-5.3-.8-8-.1-3 .7-5.4 2-8.5 1.2l-1.8-.7h-.8c-3.2-.5-6-2.5-9-3.6a5 5 0 0 0-3.2.2l-.3.2-1 .7-1.2 1.5-.6.7a15 15 0 0 1-3.6 3.4 9.1 9.1 0 0 1-6.2 2.6c-1.3 0-2.7-.3-4-.7-5 1.6-10.3 1.9-15.3.4a22.1 22.1 0 0 1-8.3-3c-3.5 1.4-6.9 3.4-10.2 5l-.8.5A22.7 22.7 0 0 1 234 197a139.8 139.8 0 0 1-14.8-1.8l-.7-.1-2.4-.4-2-.4-1 .4c-8 3-16.7 5.4-24.8 3.3a22 22 0 0 1-10-3.9l-1.3-.8h-.1l-.1-.1a11 11 0 0 1-6.5-11.2c-.3-1.5-.3-3 0-4.6l-4.3 5a334.7 334.7 0 0 0-15.7 20.1l-1 1.6c-2.8 3.8-5.3 7.8-7.6 11.8l-7.3 12c-3.2 3.5-6.3 7.2-9.4 11l-1.2 1.5-4.4 5.7a116.5 116.5 0 0 0-13.4 24.3 97.3 97.3 0 0 0-5.2 20.7v1a60 60 0 0 0-.3 3.5l.7.5.7.3.6.1c1 .3 2.5 1 2.1 1.6l-1.9 3.7c.2.2.3.5.2.7l-4 7.4v.2l3.1 1.7c2 1.2 3.5 2.6 4.9 4.2 1.4.9 2.8 1.8 4 2.9a30.5 30.5 0 0 1 6.8 11.3c.3 1 .5 2.1.5 3.3-1.2 8.5-11 2.7-11.2 2a26 26 0 0 0-6.3-12.3l-.1-.1c-2-.9-4-1.8-6-2.4l-1 .1c.3.5.1 1-.6 1.1-3.1.6-6.3.8-9.5.5l-4.9-.7c-2 .8-4 1.8-5.7 3l-.6.4h-.1A38.8 38.8 0 0 0 60.7 341l-.3.7A55.7 55.7 0 0 0 66 380 316 316 0 0 0 76 395.2l3.4 4.5a172 172 0 0 1 6.9 6.8l3.1 1.7 1.3.4c2 1 4.1 1.5 6.4 1.6 3 .2 5.8-.2 8.6-1l.6-.3.4-.1c1.5-1 3-2.2 4.3-3.6.3-.3.8-.3 1.5-.2l1-1.1c.2-.3.6-.3.9 0 1-.2 3.5 1.3 2.8 2l-.3.6 1.3.7c2 .6 5.2 2.7 5 3.3h-.1c-.5 1-1.1 1.8-2 2.4l-.2.2-.6.4c.9.5 1.6 1.1 1.2 1.5l-.5 1 5 6.2c1.7 3.7 3.8 7 6.3 10.2 2 3.5 4.5 6.5 7.5 9.3l.7.7 6.7 4.5 1 .6c.5.3 1.4.7 1 1.5l-.2.2c1.5 1 3 1.9 4.6 2.7h.1c.6.5 1.4 1.2.6 1.7-.7.5-2.6-.8-3.5-1.4l-.6-.1.9.5.4.2c.4.3 2.1 1.4 1 1.9-.7 0-1.2-.1-1.7-.5l-1.8-.9c.2.3.2.6-.3.8a3 3 0 0 1-.5 0c1.2.8 2.4 1.5 3.7 2.1l.2.1c.5.4 1.3 1 .7 1.6-.7.6-2.6-.7-3-1l-1.5-.9a1 1 0 0 1-.4.1l1.3.8.6.4c.8.4 1.9 1 1.5 1.8-.4.7-1.6.1-2.3-.3l-.8-.5-.1-.1v.1c-.5.7-1.4.3-2 0l-.6-.4-2.6-1.6-1.3-.8a82.6 82.6 0 0 1-19.3-15.5c-4.1-4.7-7.3-10.1-10.3-15.6l.2-.6-1-2a29.6 29.6 0 0 1-14.7 0 37.3 37.3 0 0 1-15-6.1l-.7-.6c-1.9-1-3.6-2.2-5.2-3.6a87 87 0 0 1-14.8-16.1l-5.5-7.7a66 66 0 0 1-9.7-26.6 53.5 53.5 0 0 1 0-18.1l-1-.9c0 .3-.2.5-.3.4l-2.3-2.3a53.3 53.3 0 0 1-14-32.6c-.7-5.2 0-10.2.7-15.3 0-.3.2-.5.5-.7l.1-1.2a35.2 35.2 0 0 1-11-25.7c.2-3.2.8-6.4 2-9.3l.2-.3c-5.5-.9-9.9-4.8-13.2-9.6l-.8-.7c-6-5-10-12.2-12.8-19.7a46 46 0 0 1-3.9-13.9v-1a89 89 0 0 1-1.2-23 114.8 114.8 0 0 1-4-21.5v-.5l-.2-1v-.6a139 139 0 0 1 11-62.3l2.2-5.3.7-1.9c8-12.8 20-23.2 30-34.1 3.5-3.8-2.1-9.5-5.6-5.7C16 61.6 8.8 68.6 2.4 76a28.1 28.1 0 0 1-9.3-.8c-4.7-.7-9-2.6-12.8-5.4-5.2-2.4-9.7-7-10.1-13v-1.7c-.5-3 0-6 1.2-8.8a15.2 15.2 0 0 1 5.4-8l.1-.2.7-.6 1-.9a54.8 54.8 0 0 1-3.6-6.9 28.4 28.4 0 0 1-2.2-11.5l-.1-1.5c-.3-4 .2-8.1 1.7-11.8l.3-.9 1-2.5c1.5-3.1 3.6-5.8 6.2-8a25.6 25.6 0 0 1 8-5.3c2.2-1.2 5-2.2 7.2-2.3h.8c.2-5.7 1-12 3.2-17.2 1.3-3.7 3.3-7 6.3-9.5C9-42.6 11.2-44 13.9-45l.5-.2h.1a17 17 0 0 1 7.7-1.6A17.3 17.3 0 0 1 32.8-44l1.5-2.6c2-3.1 4.2-5.8 7-8.3l1-.8 4-3.3c3.2-2.1 6.6-3.8 10.2-4.8 4.1-1.5 8.5-2.2 12.8-2h1.5a38.6 38.6 0 0 1 23.8 10c.8-1 1.7-2 2.8-3l1-.8.7-.7c1.2-1 2.5-2 3.9-2.8 1.5-.9 3.2-1.5 5-1.9 1.7-.6 3.5-1 5.4-1ZM92.8 346.3c.2 0 9.5 3.4 14 5.7h.3c5.3 2.7 8 4.6 12.7 8 .3.3.6.6.6 1 0 4.9-1.2 11-5.3 8.2l-1.8-1-1-.6c-9-5.6-18.5-9.9-28.6-13-.7-.2 4.4-8 5.8-7.5-.8-.3 3.2-.8 3.3-.8Zm95-218.1a4591.5 4591.5 0 0 1-29.5 3 81.9 81.9 0 0 1-23.3-1.4c-1.4 1-2.8 2-4.2 2.8l-15.9 12.1c-10.6 8.4-21 17.3-30.4 27a176.8 176.8 0 0 0-38.2 59.4c-.7.4-1.3 1.2-1.5 2.4-1.5 9-5.8 17.4-7.4 26.4-1.5 9 .5 16.5 6.1 23.6 1.2 1.5 3.7 1.4 5.2.4.3.7 1.8.6 2.4-2.4 2.5-2.7 4.6-5.5 6-9 1-2.6-.7-4.4-2.9-4.7a136.8 136.8 0 0 1 16.2-36.6 151.8 151.8 0 0 1 16.5-20.5l1.2-1.4c.2-.2.5-.2 1 0l1-1.3c.4-.4.8-.2 1 0 .7 0 1.8.6 2.2.8.6.4.8.9.3 1.5l-.3.3c.7.2 1.4.6 1.9 1 1.8.4 4.4 2.1 4 2.7l-2.8 3c.8.5 1.3 1 1.1 1.3A122.8 122.8 0 0 0 64.3 290v.7c-.3 3.5-.3 13-.7 15.3A49.6 49.6 0 0 0 72 309l.8-.3a28.1 28.1 0 0 1 11.6-2h.6l2.1.1v-1.2c-.3 0-.4-.3-.4-.5a66.2 66.2 0 0 1 2.3-26.2 107 107 0 0 1 5.1-15.6c6-14.4 14.6-27.4 23.2-40.4 6.3-9.4 12.2-19 18.8-28.4 5.5-7.9 11.3-15.7 17.5-23a235 235 0 0 1 23.3-24.2c6.7-6 14-11 21.6-15.8.3-.2.8 0 1.2.4l1.2-.8.6-.3c.2-.1.4 0 .6.2l1.5-.8 1.2-.9c-5.7-.2-11.3-.7-16.9-1.2Zm70.5-66.7c-4.5-.9-9-1-13.7-.3-1.9.2-3.8.6-5.7 1 4.3 3.7 7.8 8.5 10 14 2.4 6-7.2 8.6-9.6 2.7-2.3-5.7-6.7-10-12-12.6l-3.3 2a36.4 36.4 0 0 0-10.6 14.3 41.4 41.4 0 0 0-1.5 8c-1 10.3 2 20.4 7 29.3h.3c4.5-2.5 9.3-4.6 14.2-6.3a132.6 132.6 0 0 1 40.1-18l1.2-.3 6.9-1.6 1.4-.2-.2-1.5a43.6 43.6 0 0 0-15.3-27v-.1c-1.7-1-3.5-1.8-5.3-2.4l-.7-.3-3.2-.7Zm-121.9-8.9a161.3 161.3 0 0 0-58.9 5.5l2.3 4.6c3.8 7.7 7.7 15.3 12.3 22.5a108.3 108.3 0 0 0 15.9 19.6c2 1.8 4.3 3.3 6.8 4.6 2 1.4 4 2.7 6.1 3.8l.8.4 7.5 2.9 1.2.3.6.2 1.2.2.8-.5.5-.2c.2-.1.4.1.4.3v.3l1-.6a31.3 31.3 0 0 0 9 2.2h.1v.1h1.1c7.5.8 15.1-.2 22.6-1.5 10.5-1 21-2.3 31.6-3.4.2 0 .3.1.3.3l.7-.1c1-.1 2 1.5 1.3 2l1.5 1.2h.3a43.5 43.5 0 0 1-3.4-8.9l-1-5.2a47.3 47.3 0 0 1-.6-8.5v-2.2l-6-2.1-17.6-2.2a249.4 249.4 0 0 0-22.4 2.1c-.3 0-1-.4-1.4-1l-1.7.2c-.9.1-1.8-1.6-.6-2l1.2-.5.7-.2h-.8c-1 0-2 .2-2.8.3-1.2.1-1-1.4-.1-1.8h.4c-.7-.5-1.3-1.7-.5-2l.2-.1 1.1-.5v-.3l-1.6.2c-.1 0 .6-1 1-1.3l.8-.2c0-.4.7-1.1 1-1.2a102.8 102.8 0 0 1 14.2-3.7c0-.2.2-.3.3-.3a68.4 68.4 0 0 1 32.6 3.7l1 .4 2.8 1.1a40.3 40.3 0 0 1 2.1-6l-1-.5c-.1.4-.6.7-.8.5-7-4.7-14.3-8.6-22-11.7a112.8 112.8 0 0 0-23.8-7.6c-6-1.6-12-2.7-18.3-3.2Zm229 16-2.6 4.2c-4.5 7-10 13.4-16.1 19.1a50 50 0 0 1 12.8 1.6c.2-.2.4-.3.6-.2l.7.5a52.6 52.6 0 0 1 15.5 7v-4.6a82 82 0 0 0-6.3-20.5v-.5c-1.3-2.3-2.9-4.6-4.6-6.7Zm1.3-56.8-6.2 1.5c-3.9.6-7.6 1.6-11.2 3a188 188 0 0 0-14.7 6c-9.3 4.3-18.1 9.7-26.1 16.1l-1.5 1.2a79.2 79.2 0 0 0-5.2 4.9l-5.2 5.6c-2.1 2.3-4.5 4.3-6.5 6.7l-1 1.5 1.1.4c1 .4.8 2.1-.1 1.9l-1-.3c.2.1.3.3.3.4 0 .5-.3 1.2-1 1l-.7-.3-.2 1h.2c.7.2 2 1.3 2 2 .2.5-.2 1-.8 1l-1.3-.6c.3.3.5.6.5.8 0 .5-.4 1.1-1 1a7 7 0 0 1-2.4-1.3c-.2.3-.5.5-.7.4l-.4-.1.3.3.2.2c2.7 3 5.1 6.2 7 9.8l.4-.3 2.8-2.2.3-.3.2-.2-2 .7c.1-.3.6-1 .8-1.1 3-2.6 6-4.8 9.5-6.6a141.6 141.6 0 0 1 24.5-10.2l2.7-.9c.2 0 .3 0 .3.2l.4-.1c.9-.3 2.3 1.2 1.7 1.9l1 .9.2.2h.3c.7-.3 1.9.8 2.6 1.6l.6.6c.4.5 1.3 1.4.2 1.8l-1.2.4c0 .3-.1.5-.5.7l-1.3.4.7.7.4.4c.5.5 1.5 1.5.6 2h-.1l-1.2.4c.1.4 0 .7-.5 1-7.1 2.4-14.2 5.2-21 8.5-5.1 2.8-10.6 5-16.3 6.3-.4.2-1.5-.5-1.9-1.2l-.8.2-.5.1a44 44 0 0 1 2.3 9.8l3.4-.2c7.7-.4 15.6-.2 23.3.7a93 93 0 0 0 11.7-8.2 100.3 100.3 0 0 0 24-31 78 78 0 0 0 8.6-34.8V17.4l-.6-5.7Zm-73.2 67-.8.2.4 1 1-.8c-.2 0-.4-.2-.6-.4Zm71.8-81.2c1.8-.6 3.2-.8 4.1-.3-1.4 0-2.7.2-4 .3Z\" fill=\"#000\"/><\/g><\/g><g transform=\"translate(315 248)\"><g fill-rule=\"evenodd\" clip-rule=\"evenodd\"><path d=\"M79.2 197.8c11-6.6 51.7-1.8 83.8 0 25.5 1.4 43.7-1.4 49.5 2.5 13.1 8.9 6.8 51.7-16 57.6-22.6 5.8-106.6 14-121 0-14.6-14-15.9-48.3 3.7-60.1Z\" fill=\"#fff\"/><path d=\"M93.3 186.5c17.2-2.1 33.8 3.1 50.6 5.8a236.6 236.6 0 0 0 32 3c.2-1.6 1-3 3-4 4-1.7 7.1-2.5 11.4-2.4 4 .2 8 .6 11.9 1.3a37 37 0 0 1 19.4 9.4c12 11.8 10.1 30.9.9 43.8-19.2 26.7-54.1 28-84 27.6h-2.8c-27.3-.5-66.3 3.6-78.7-27.4a43.6 43.6 0 0 1 1.7-35.6c6.6-13 20.6-19.8 34.6-21.5Zm85.2 44.4h-.2c-12.6.5-25.2.8-37.8 1a500.6 500.6 0 0 0 2.3 17.3c.2 1.1.8 2.8.6 3.8v.4a3.8 3.8 0 0 1 2 2.2c9.8 0 20.3-.1 30.2-1.9v-.2c.2-1.3.8-2.1 1.5-2.7.7-4 .6-8.4.9-12.4l.5-7.5Zm-47.6 1.2c-9 .2-18 .3-27.1.2h-4.2c1 4.6 1.9 9.2 2.6 14 .9 4.8-3.4 8-7.2 7.8l1.3.2c11.6 1.6 23.7 1.2 35.5 1.2-.6-3.7-.4-8-.5-11v-.5l-.4-11.9Zm-61.5-.8c.3 2.4 1 4.8 1.8 7 4 9.3 12.8 13.6 22.2 15.5-1.7-.6-3-2-3.3-4.2A128 128 0 0 1 89 232c-6.6 0-13.1-.2-19.6-.8Zm143.2-2c-4.7 1-10 .6-14.6.8l-12.9.5.6 8.8c.3 3.7.3 7.7 1 11.5 8.7-3 16.4-7.7 22.2-15.2 1.4-1.9 2.7-4 3.7-6.4ZM91.4 201.8c-7.8 1.8-15 5.7-19 12.8a27 27 0 0 0-3.2 14c6.5-.7 13.2-1 19.8-1.2l.1-3.6.1-3c.2-5.9.3-13.2 2.2-19Zm40 .7-3.3-.4c-9.5-1-19-2.2-28.4-1.6l-4.2.5c1.7 6 1.5 13.1 2.2 19.1l1 6.9h1.7c10.1-.6 20.3-1 30.5-1.4V218c.2-4.8-.1-10.3.6-15.4Zm47.6-.8a190.6 190.6 0 0 1-41.5 1.4l.5 6.2 1.3 12.4.5 3.6 37.5-1.9h1.7l.5-7c.4-4.6.7-9.2 1.3-13.8l-.4-.1-1.4-.8Zm4.4 1.7 1.2 19.6 8.2-.4 4.2-.2c5.3-.3 12.2-2 17.5-.4.4-4.8-1-9.5-5.3-12.7-7.7-5.7-17.3-3.7-25.8-5.9Zm-28.2-58.3c12.3-7 43-14.2 45 7.9 1 10.1-6.6 18.6-15.5 22.3l-.3.1c-8.3 3.4-23 7.3-30.1 0-6-6.2 2-17.2 9.3-12.2 3.9 2.6 11.9.7 16.1-.6h.3c4.6-1.4 10.7-5.7 8.8-11.3-1.7-5-8.8-6-13.3-6-6.7-.3-13.2 1.2-19.8 1.7-1 0-1.3-1.4-.5-2Zm50.8-35.5c16.7-.8 27 17.4 23.2 32.3-.6 2.6-3.5 5-6.3 4.8h-.7l-1-.2c-2.7-.8-5-3.5-4.8-6.4v-.8c.4-7-.4-15.1-8.7-16.8-7.1-1.5-11 5.3-11.2 11.6 0 1.1-1.2 2-2.2 1.3-5.2-3-6-9.3-4-14.6a17.2 17.2 0 0 1 15.7-11.2Zm-123.6 3.9c12.2-4 25.2 2.4 31.1 13.1 2 .6 4.1 2.2 3.8 4.6-.4 3.5-1 5.7-3.4 8.4-3.8 4.1-11 2-12.5-3.1v-.2c-1.9-6.6-9.1-11-15.7-8.7-7.8 2.7-7.5 10.9-13 15.6-.6.6-1.4.7-2.1.3-5.8-2.8-4.8-11.1-2.7-16 2.7-6.2 8-11.8 14.5-14ZM66 76.7c9.8-10 35.5-19.7 42.2-1.2 1.3 3.5-1.5 8.2-5.1 9-6 1.2-11.4-1.4-17.3-1a26 26 0 0 0-13.8 5c-10.7 8.3-13 22.3-20.5 32.9-.4.5-1 .3-1.1-.3a58.4 58.4 0 0 1 15.6-44.4ZM194 66.8a33 33 0 0 1 20.5 0 39.7 39.7 0 0 1 23 18.6c.8 1.5 1.7 4.4 2.6 6.2 5.1 3 7.3 9.7 2.7 14.5l-.2.3-.6.6a9.9 9.9 0 0 1-9.6 2.5c-7.5-2.2-8.4-8.1-11-14.4a25.8 25.8 0 0 0-8.3-10.6 39.8 39.8 0 0 0-32.6-5.4c-.5.1-1.1-.6-.8-1 2-2.6 3-4.6 5.7-6.6 2.6-2 5.5-3.6 8.6-4.7Z\" fill=\"#000\"/><\/g><\/g><g transform=\"translate(279 400)\"><\/g><g transform=\"translate(179 343)\"><\/g><g transform=\"translate(203 303)\"><\/g><\/g><\/svg>"};
+const peepInner = m => PEEPS[m].replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
+const face = (mood, size) => raw(`<span class="face" aria-hidden="true"><span class="peep" style="width:${size}px;height:${size}px">${PEEPS[mood] || PEEPS.calm}</span></span>`);
+const peepAt = (m, x, y, size) => `<g transform="translate(${x} ${y}) scale(${size / 704})">${peepInner(m)}</g>`;
+const SPOT_PAN = '<path class="s-line" d="M22 8c-3 4 3 6 0 10M32 6c-3 4 3 6 0 10M42 8c-3 4 3 6 0 10"/><ellipse class="s-c" cx="30" cy="36" rx="22" ry="7"/><path class="s-b" d="M8 34h44v6a22 8 0 0 1-44 0z"/><rect class="s-a" x="50" y="33" width="12" height="5" rx="2.5"/>';
+const spot = () => raw(`<span class="spot" aria-hidden="true"><svg viewBox="0 0 64 64">${SPOT_PAN}</svg></span>`);
+
+/* ---------- state ---------- */
+const S = {
+  recipes: [], loaded: false, store: "loading",
+  view: "list", currentId: null, servings: null,
+  ask: { busy:false, msg:"", err:false, ctl:null, text: ls.get("draft","") },
+  confirmDelete: false, cook: null, timers: [],
+  swap: null, adapt: { busy:false, msg:"", err:false, text:"" },
+  fb: null,   // result panel in the dock: {kind:"ok"|"bad", title, msg, why}
+};
+const ui = { paletteOpen:false, allOpen:false, aboutOpen:false, stepsOpen:false };
+let db = null, sample = null;
+
+/* ---------- storage ---------- */
+function normalize(id, d){
+  return { id, title: d.title||"Untitled", summary: d.summary||"", servings: +d.servings||4,
+    total_minutes: d.total_minutes ?? null, ingredients: Array.isArray(d.ingredients)?d.ingredients:[],
+    steps: Array.isArray(d.steps)?d.steps:[], created_at: d.created_at||"", is_sample: !!d.is_sample, request: d.request||"",
+    original: d.original && typeof d.original === "object" ? d.original : null, changes: Array.isArray(d.changes) ? d.changes.map(String) : [] };
+}
+async function initStore(){
+  const timeout = setTimeout(() => { if (!S.loaded) useLocal(); }, 10000);
+  try { db = window.claude ? await window.claude.use("db") : null; } catch { db = null; }
+  if (!db){ clearTimeout(timeout); useLocal(); return; }
+  db.collection("recipes").orderBy("created_at","desc").onSnapshot(snap => {
+    clearTimeout(timeout); S.store = "db"; S.loaded = true;
+    S.recipes = snap.docs.map(d => normalize(d.id, d.data()||{})); render();
+  }, () => { clearTimeout(timeout); useLocal(); });
+}
+function useLocal(){
+  if (S.store === "db") return;
+  S.store = "local"; S.loaded = true;
+  S.recipes = ls.get("recipes", []).map(r => normalize(r.id, r)); render();
+}
+async function saveRecipe(r){
+  if (S.store === "db"){ const {id, ...data} = r; await db.collection("recipes").doc(id).set(data); }
+  else { const all = ls.get("recipes", []).filter(x => x.id !== r.id); all.unshift(r); ls.set("recipes", all); S.recipes = all.map(x=>normalize(x.id,x)); }
+}
+async function deleteRecipe(id){
+  if (S.store === "db") await db.collection("recipes").doc(id).delete();
+  else { const all = ls.get("recipes", []).filter(x => x.id !== id); ls.set("recipes", all); S.recipes = all.map(x=>normalize(x.id,x)); }
+}
+
+/* ---------- amounts ---------- */
+const FR = [[0,""],[.125,"⅛"],[.25,"¼"],[1/3,"⅓"],[.375,"⅜"],[.5,"½"],[.625,"⅝"],[2/3,"⅔"],[.75,"¾"],[.875,"⅞"],[1,""]];
+function fmtQty(q, unit){
+  if (q == null || isNaN(q)) return "";
+  if (/^(g|gram|grams|ml|milliliters?)$/i.test(unit||"") || q >= 20) return String(Math.round(q));
+  let whole = Math.floor(q), frac = q - whole, best = FR[0];
+  for (const f of FR) if (Math.abs(frac - f[0]) < Math.abs(frac - best[0])) best = f;
+  if (best[0] === 1){ whole += 1; best = FR[0]; }
+  if (whole === 0 && !best[1]) return q > 0 ? "pinch" : "0";
+  return (whole ? String(whole) : "") + (whole && best[1] ? " " : "") + best[1];
+}
+function ingLine(ing, factor){
+  const q = ing.qty == null ? null : ing.qty * factor;
+  return { amt: [fmtQty(q, ing.unit), ing.unit || ""].filter(Boolean).join(" "), item: ing.item + (ing.note ? ", " + ing.note : "") };
+}
+const factorFor = r => (S.servings || r.servings) / (r.servings || 1);
+
+/* ---------- asking Claude ---------- */
+function prompt(req){
+  return `You write recipes for a home cook who follows them on a phone, one step at a time, while cooking.
+The cook asked for: """${req}"""
+
+Reply with ONLY a JSON object, no other text, in exactly this shape:
+{"title": string, "summary": one short sentence, "servings": integer, "total_minutes": integer,
+ "ingredients": [{"qty": number or null, "unit": string ("" if none), "item": string, "note": string ("" if none)}],
+ "steps": [{"text": string, "uses": [indexes into ingredients used in this step], "timer_minutes": number or null}]}
+
+Rules:
+- US kitchen units (cup, tbsp, tsp, oz, lb, °F). qty is a decimal number like 0.5, never a fraction string.
+- 6 to 14 steps. Each step is ONE action in plain words, at most 35 words, and says what "done" looks or smells like.
+- Put the amount of each ingredient in the ingredient list, not in the step text.
+- timer_minutes only when the step involves waiting a set time (simmer, bake, rest); otherwise null.
+- If the request is not about food or drink, reply {"error": "a short friendly reason"}.`;
+}
+async function askClaude(){
+  const req = S.ask.text.trim();
+  if (!req){ S.ask.msg = "Type what you want to cook first."; S.ask.err = true; render(); return; }
+  if (S.ask.busy) return;
+  if (!sample){ S.ask.msg = "Asking Claude isn't available on this web version."; S.ask.err = true; render(); return; }
+  S.ask.busy = true; S.ask.err = false; S.ask.msg = "Claude is thinking about your recipe…"; render();
+  const ctl = new AbortController(); S.ask.ctl = ctl;
+  try{
+    const out = await sample.json(prompt(req), { signal: ctl.signal, cache:false,
+      onText: ({text}) => { S.ask.msg = "Writing the recipe… " + Math.min(99, Math.round(text.length/30)) + "%"; paintStatus(); } });
+    if (!out || out.error || !Array.isArray(out.steps) || !out.steps.length) throw { code:"bad", message: (out && out.error) || "That answer didn't come back as a recipe. Try asking a different way." };
+    const id = "r" + Date.now().toString(36);
+    const r = { id, title: String(out.title||req).slice(0,120), summary: String(out.summary||""), servings: Math.max(1, Math.round(+out.servings||4)),
+      total_minutes: out.total_minutes ? Math.round(+out.total_minutes) : null,
+      ingredients: (out.ingredients||[]).map(i => ({ qty: (i.qty==null||isNaN(+i.qty))?null:+i.qty, unit:String(i.unit||""), item:String(i.item||""), note:String(i.note||"") })),
+      steps: out.steps.map(s => ({ text:String(s.text||""), uses:Array.isArray(s.uses)?s.uses.filter(n=>Number.isInteger(n)):[], timer_minutes: s.timer_minutes ? +s.timer_minutes : null })),
+      created_at: new Date().toISOString(), is_sample:false, request:req };
+    await saveRecipe(r);
+    S.ask.text = ""; ls.set("draft",""); S.ask.msg = ""; S.ask.busy = false;
+    say("Recipe saved: " + r.title);
+    openRecipe(id, r);
+  }catch(e){
+    S.ask.busy = false; S.ask.err = false;
+    if (e?.code !== "cancelled"){ S.ask.msg = ""; S.fb = { kind:"bad", title:"Couldn't get that recipe", msg: errText(e) }; render(); return; }
+    S.ask.msg = e?.code === "cancelled" ? "Stopped." : e?.code === "not_granted" ? "Claude needs your OK to answer. Tap Ask Claude again and choose Allow."
+      : e?.code === "rate_limited" ? "Too many asks at once. Wait a minute and try again." : (e?.code === "bad" && e.message) ? e.message : "Something went wrong getting the recipe. Try again.";
+    render();
+  }
+}
+function paintStatus(){ const el = document.getElementById("askstatus"); if (el) el.textContent = S.ask.msg; }
+
+/* ---------- swaps and adapting a recipe ---------- */
+const core = r => ({ title:r.title, summary:r.summary, servings:r.servings, total_minutes:r.total_minutes, ingredients:r.ingredients, steps:r.steps });
+function errText(e){
+  return e?.code === "not_granted" ? "Claude needs your OK to answer. Try again and choose Allow."
+    : e?.code === "rate_limited" ? "Too many asks at once. Wait a minute and try again."
+    : (e?.code === "bad" && e.message) ? e.message : "Something went wrong. Try again.";
+}
+async function suggestSwaps(r, idx){
+  const ing = r.ingredients[idx]; if (!ing) return;
+  if (!sample){ S.swap = { idx, msg:"Asking Claude isn't available on this web version.", err:true }; render(); return; }
+  S.swap = { idx, busy:true, msg:"Finding swaps…", err:false, options:null, custom:S.swap?.custom||"" }; render();
+  const L = ingLine(ing, 1);
+  try{
+    const out = await sample.json(`A home cook is making this recipe and does not have one ingredient.
+Recipe: ${JSON.stringify(core(r))}
+Missing: ${L.amt} ${L.item}
+
+Suggest up to 3 replacements, most common pantry items first. If the dish still works without it, include leaving it out as an option.
+Reply with ONLY JSON: {"options":[{"swap": "amount and ingredient, e.g. 2 tbsp olive oil, or Leave it out", "why": "one short sentence on how it changes the dish"}]}`, { modelTier:"quick" });
+    const opts = Array.isArray(out?.options) ? out.options.slice(0,4).map(o => ({ swap:String(o.swap||""), why:String(o.why||"") })).filter(o => o.swap) : [];
+    if (!opts.length) throw { code:"bad", message:"Claude didn't find a swap. Tell it what you have instead." };
+    S.swap = { idx, busy:false, msg:"", err:false, options:opts, custom:S.swap?.custom||"" };
+  }catch(e){ S.swap = { idx, busy:false, msg:errText(e), err:true, options:null, custom:S.swap?.custom||"" }; }
+  render();
+}
+async function adaptRecipe(r, instruction, where){
+  const setMsg = (busy, msg, err) => { if (where === "swap") Object.assign(S.swap, {busy, msg, err}); else Object.assign(S.adapt, {busy, msg, err}); render(); };
+  if (!sample){ setMsg(false, "Asking Claude isn't available on this web version.", true); return; }
+  setMsg(true, "Claude is rewriting the recipe…", false);
+  try{
+    const out = await sample.json(`Here is a recipe as JSON:
+${JSON.stringify(core(r))}
+
+Change it for the home cook: ${instruction}
+
+Rewrite the ingredients and every step that is affected (amounts, method, heat, times, and the "uses" indexes so they match the new ingredient list). Keep everything else the same. Keep US units and short, plain steps.
+Reply with ONLY JSON in the same shape as the recipe, plus "change_note": one short sentence saying what changed.
+If the change can't make a good dish, reply {"error": "a short friendly reason and what would work instead"}.`, {});
+    if (!out || out.error || !Array.isArray(out.steps) || !out.steps.length || !Array.isArray(out.ingredients)) throw { code:"bad", message: (out && out.error) || "Claude couldn't change the recipe that way. Try saying it differently." };
+    const updated = { ...r,
+      title: String(out.title || r.title).slice(0,120), summary: String(out.summary ?? r.summary), servings: Math.max(1, Math.round(+out.servings || r.servings)),
+      total_minutes: out.total_minutes ? Math.round(+out.total_minutes) : r.total_minutes,
+      ingredients: out.ingredients.map(i => ({ qty: (i.qty==null||isNaN(+i.qty))?null:+i.qty, unit:String(i.unit||""), item:String(i.item||""), note:String(i.note||"") })),
+      steps: out.steps.map(s => ({ text:String(s.text||""), uses:Array.isArray(s.uses)?s.uses.filter(n=>Number.isInteger(n)):[], timer_minutes: s.timer_minutes ? +s.timer_minutes : null })),
+      original: r.original || core(r),
+      changes: [...r.changes, String(out.change_note || instruction)].slice(-10) };
+    await saveRecipe(updated);
+    S._fallback = updated; ls.set("pos-"+r.id, null);
+    S.swap = null; S.adapt = { busy:false, msg:"", err:false, text:"" };
+    S.fb = { kind:"ok", title:"Recipe updated", msg: String(out.change_note || "Your change is in."), why:"The amounts and steps now match. Cook mode starts fresh from Get ready." };
+    say("Recipe updated. " + (out.change_note || "")); render(); window.scrollTo(0,0);
+  }catch(e){ setMsg(false, "", false); S.fb = { kind:"bad", title: where === "swap" ? "That swap didn't work" : "Couldn't change the recipe", msg: errText(e) }; render(); }
+}
+async function restoreOriginal(r){
+  if (!r.original) return;
+  const back = { ...r, ...r.original, original: null, changes: [] };
+  await saveRecipe(back); S._fallback = back; ls.set("pos-"+r.id, null); S.fb = { kind:"ok", title:"Original recipe is back", msg:"All your changes were undone." }; say("Back to the original recipe"); render();
+}
+
+/* ---------- navigation ---------- */
+function openRecipe(id, fallback){ S.swap = null; S.adapt = { busy:false, msg:"", err:false, text:"" }; S.view = "recipe"; S.currentId = id; S._fallback = fallback||null; S.servings = null; S.confirmDelete = false; render(); window.scrollTo(0,0); }
+function goHome(){ S.view = "list"; S.confirmDelete = false; render(); window.scrollTo(0,0); }
+function current(){ return S.recipes.find(r => r.id === S.currentId) || (S._fallback && S._fallback.id === S.currentId ? normalize(S._fallback.id, S._fallback) : null); }
+
+/* ---------- keep screen awake ---------- */
+let lock = null, wakeOk = null;
+async function keepAwake(){
+  try{ if ("wakeLock" in navigator){ lock = await navigator.wakeLock.request("screen"); wakeOk = true; lock.addEventListener("release", () => { lock = null; }); } else wakeOk = false; }
+  catch{ wakeOk = false; }
+  paintWake();
+}
+function releaseAwake(){ try{ lock && lock.release(); }catch{} lock = null; }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && S.cook && !lock) keepAwake(); });
+function paintWake(){ const el = document.getElementById("wake"); if (el) el.textContent = wakeOk ? "Screen stays on while you cook." : wakeOk === false ? "Your phone may dim. Tap the screen now and then." : ""; }
+
+/* ---------- timers ---------- */
+let audio = null;
+function beep(){
+  try{
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = audio.currentTime;
+    for (let i=0;i<3;i++){ const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = 880; o.connect(g); g.connect(audio.destination);
+      g.gain.setValueAtTime(0.0001, t0+i*0.4); g.gain.exponentialRampToValueAtTime(0.4, t0+i*0.4+0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0+i*0.4+0.3); o.start(t0+i*0.4); o.stop(t0+i*0.4+0.32); }
+  }catch{}
+  try{ navigator.vibrate && navigator.vibrate([300,150,300,150,300]); }catch{}
+}
+function startTimer(label, minutes){
+  try{ audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume && audio.resume(); }catch{}
+  S.timers.push({ id: Math.random().toString(36).slice(2), label, end: Date.now() + minutes*60000, done:false });
+  say(label + " timer started for " + minutes + " minutes"); render();
+}
+function fmtLeft(ms){ const s = Math.max(0, Math.ceil(ms/1000)); const m = Math.floor(s/60); return (m>=60? Math.floor(m/60)+":"+String(m%60).padStart(2,"0") : m) + ":" + String(s%60).padStart(2,"0"); }
+setInterval(() => {
+  if (!S.timers.length) return;
+  let changed = false;
+  for (const t of S.timers){ if (!t.done && Date.now() >= t.end){ t.done = true; changed = true; beep(); say(t.label + " timer is done"); } }
+  if (changed) render();
+  else for (const t of S.timers){ const el = document.getElementById("t-"+t.id); if (el) el.textContent = t.done ? "Done" : fmtLeft(t.end - Date.now()); }
+}, 250);
+function timerStrip(){
+  if (!S.timers.length) return null;
+  return h("div", {class:"timers"}, S.timers.map(t =>
+    h("button", {class:"tpill" + (t.done?" done":""), "aria-label": (t.done?"Timer done: ":"Timer: ") + t.label + ". Tap to clear.",
+      onclick: () => { if (t.done || S._clearArm === t.id){ S.timers = S.timers.filter(x => x !== t); S._clearArm = null; } else { S._clearArm = t.id; setTimeout(()=>{ if (S._clearArm===t.id){ S._clearArm=null; render(); } }, 3000); } render(); }},
+      h("span", {}, t.label), h("span", {id:"t-"+t.id}, t.done ? "Done" : fmtLeft(t.end - Date.now())),
+      S._clearArm === t.id ? h("span", {}, "Tap again to cancel") : null)));
+}
+
+
+/* ---------- shared screen pieces ---------- */
+function palBtn(){
+  return h("button", {class:"xbtn", id:"palbtn", "aria-label":"Colors", "aria-expanded": String(ui.paletteOpen), "aria-controls":"palette",
+    onclick: () => { ui.paletteOpen = !ui.paletteOpen; render(); if (ui.paletteOpen) document.querySelector(`[data-f="${theme.flavor}"]`)?.focus(); }}, ic("palette"));
+}
+function paletteStrip(){
+  const f = flavor();
+  return h("div", {class:"palette", id:"palette", role:"group", "aria-label":"Colors and light mode", hidden: !ui.paletteOpen},
+    FLAVORS.map(x => h("button", {class:"dot", "data-f": x.id, "aria-label": x.name, "aria-pressed": String(x.id === f.id),
+      onclick: () => { theme.flavor = x.id; saveTheme(); applyLook(); render(); document.querySelector(`[data-f="${x.id}"]`)?.focus(); say(x.name); }},
+      h("span", {style:`background:linear-gradient(160deg,${x.a},${x.b})`}))),
+    h("span", {class:"fname"}, f.name),
+    h("button", {class:"xbtn", id:"lights", "aria-label":"Dark mode", "aria-pressed": String(theme.mode === "dark"),
+      onclick: () => { theme.mode = theme.mode === "dark" ? "light" : "dark"; theme.saved = true; saveTheme(); applyLook(); render(); document.getElementById("lights")?.focus(); say(theme.mode === "dark" ? "Dark mode on" : "Dark mode off"); }},
+      ic(theme.mode === "dark" ? "sun" : "moon")));
+}
+function backPill(onclick){ return h("button", {class:"pill", onclick}, ic("back"), "Back"); }
+function screen(top, body, dock){
+  const d = S.fb ? fbDock() : h("div", {class:"dock"}, dock);
+  return h("div", {class:"app"}, h("header", {class:"top"}, top), paletteStrip(), h("main", {}, body), d);
+}
+function fbDock(){
+  const fb = S.fb, ok = fb.kind === "ok";
+  return h("div", {class:"dock fb " + (ok ? "ok" : "bad"), role:"status"},
+    h("div", {class:"fbrow"}, face(ok ? "smile" : "think", 44),
+      h("p", {class:"fbt"}, h("b", {}, fb.title), fb.msg)),
+    fb.why ? h("p", {class:"whyl"}, fb.why) : null,
+    h("button", {class:"cont", onclick: () => { S.fb = null; render(); }}, ok ? "Continue" : "Try again"));
+}
+const go = (label, onclick, disabled) => h("button", {class:"go gloss", onclick, disabled: disabled || null}, h("span", {}, label));
+const softBtn = (label, onclick) => h("button", {class:"soft", onclick}, label);
+const stat = (n, label) => h("div", {class:"stat"}, h("b", {}, n), h("span", {}, label));
+
+/* ---------- cook mode ---------- */
+function startCooking(r){
+  const saved = ls.get("pos-"+r.id, null);
+  S.fb = null; ui.paletteOpen = false;
+  S.cook = { id:r.id, step: saved && saved.step < r.steps.length ? saved.step : -1, checked: new Set(saved?.checked || []) };
+  keepAwake(); render(); window.scrollTo(0,0);
+}
+function step(delta){
+  const r = current(); if (!r || !S.cook) return;
+  S.cook.step = Math.max(-1, Math.min(r.steps.length, S.cook.step + delta));
+  ls.set("pos-"+r.id, { step: Math.min(S.cook.step, r.steps.length-1), checked:[...S.cook.checked] });
+  render(); window.scrollTo(0,0);
+}
+function exitCook(finished){
+  const r = current(); if (r && finished) ls.set("pos-"+r.id, null);
+  S.cook = null; releaseAwake(); render(); window.scrollTo(0,0);
+}
+let touchX = null;
+function cookView(r){
+  const c = S.cook, f = factorFor(r), n = r.steps.length;
+  const bar = h("div", {class:"steps", "aria-hidden":"true"}, r.steps.map((_,i) => h("span", {class: i < c.step ? "f" : i === c.step ? "c" : ""})));
+  const count = c.step < 0 ? "Get ready" : c.step >= n ? "Done" : `${c.step+1} of ${n}`;
+  const top = [ h("button", {class:"xbtn", "aria-label":"Quit cooking", onclick: () => exitCook(false)}, ic("x")), bar, h("span", {class:"count"}, count), palBtn() ];
+  let body, dock;
+  if (c.step === -1){
+    const got = c.checked.size, total = r.ingredients.length;
+    body = [ h("div", {class:"eyebrow"}, "Before you start"), h("h1", {}, r.title),
+      h("div", {class:"warmnote"}, "Set out everything first. Tap each one when you have it."),
+      h("p", {class:"label"}, `${got} of ${total} ready`),
+      h("ul", {class:"checks"}, r.ingredients.map((ing,i) => { const L = ingLine(ing,f); const on = c.checked.has(i);
+        return h("li", {}, h("button", {class: "raised press" + (on?" on":""), "aria-pressed": on?"true":"false", onclick: () => { on ? c.checked.delete(i) : c.checked.add(i); ls.set("pos-"+r.id,{step:-1,checked:[...c.checked]}); render(); }},
+          h("span", {class:"mark " + (on ? "done" : "todo")}, on ? ic("check") : null), h("span", {class:"it"}, (L.amt ? L.amt + " " : "") + L.item))); })) ];
+    dock = [ softBtn("Missing one?", () => { exitCook(false); say("Tap the ingredient you're missing to find a swap"); }), go("Start step 1", () => step(1)) ];
+  } else if (c.step >= n){
+    body = [ h("div", {class:"donebadge gloss"}, face("happy", 84)), h("h1", {style:"text-align:center"}, "All done. Enjoy!"),
+      h("div", {class:"tiles3"}, stat(n, "Steps"), stat(S.servings || r.servings, "Servings"), stat(r.total_minutes || "–", "Minutes")),
+      h("div", {class:"card pad"}, h("div", {class:"label"}, "What you made"),
+        h("div", {style:"display:flex;gap:10px;align-items:center;font-weight:700"}, h("span", {class:"mark done"}, ic("check")), r.title),
+        r.changes.map(t => h("div", {style:"display:flex;gap:10px;align-items:center;font-weight:600"}, h("span", {class:"mark done"}, ic("check")), t))) ];
+    dock = [ softBtn("Back", () => step(-1)), go("Finish", () => exitCook(true)) ];
+  } else {
+    const s = r.steps[c.step];
+    const used = (s.uses||[]).map(i => r.ingredients[i]).filter(Boolean);
+    body = [ timerStrip(), h("div", {class:"eyebrow"}, `Step ${c.step+1}`),
+      h("p", {class:"cook-text"}, s.text),
+      used.length ? h("div", {class:"stat", style:"gap:6px;padding:12px 14px"}, h("span", {}, "For this step"),
+        used.map(ing => { const L = ingLine(ing,f); return h("div", {style:"font-size:17px;font-weight:700;color:var(--ink)"}, h("span", {class:"q"}, L.amt ? L.amt + " " : ""), L.item); })) : null,
+      s.timer_minutes ? h("button", {class:"timerbtn press", onclick: () => startTimer("Step " + (c.step+1), s.timer_minutes)}, `Start ${s.timer_minutes} minute timer`) : null ];
+    dock = [ softBtn("Back", () => step(-1)), go(c.step === n-1 ? "Finish" : "Next step", () => step(1)) ];
+  }
+  if (c.step < 0 || c.step >= n) body.unshift(timerStrip());
+  body.push(h("p", {id:"wake", class:"wake"}));
+  const el = screen(top, body, dock);
+  el.addEventListener("touchstart", e => { touchX = e.touches[0].clientX; }, {passive:true});
+  el.addEventListener("touchend", e => { if (touchX == null) return; const dx = e.changedTouches[0].clientX - touchX; touchX = null; if (Math.abs(dx) > 70 && !e.target.closest("input,textarea")) step(dx < 0 ? 1 : -1); });
+  return el;
+}
+
+/* ---------- home ---------- */
+function storyStrip(){
+  const svg = `<svg class="strip" viewBox="0 0 330 110" role="img" aria-label="Ask Claude for a recipe, swap what you are missing, then cook it step by step">
+    <defs><clipPath id="stripP1"><rect x="0" y="0" width="100" height="110" rx="14"/></clipPath><clipPath id="stripP3"><rect x="230" y="0" width="100" height="110" rx="14"/></clipPath></defs>
+    <rect class="s-panel" x="0" y="0" width="100" height="110" rx="14"/><rect class="s-panel" x="115" y="0" width="100" height="110" rx="14"/><rect class="s-panel" x="230" y="0" width="100" height="110" rx="14"/>
+    <g><rect class="s-b" x="42" y="12" width="50" height="30" rx="10"/><path class="s-b" d="M52 40l-8 12 16-10z"/><circle class="s-card" cx="56" cy="27" r="3.5"/><circle class="s-card" cx="67" cy="27" r="3.5"/><circle class="s-card" cx="78" cy="27" r="3.5"/>
+      <g clip-path="url(#stripP1)">${peepAt("calm", 0, 50, 58)}</g></g>
+    <g><circle class="s-a" cx="140" cy="58" r="16"/><circle class="s-c" cx="190" cy="58" r="16"/><rect class="s-card" x="133" y="55" width="14" height="6" rx="3"/><rect class="s-card" x="183" y="55" width="14" height="6" rx="3"/>
+      <path class="s-arr" d="M146 34q19-14 38 0M178 28l6 6-8 2"/><path class="s-arr" d="M184 82q-19 14-38 0M152 88l-6-6 8-2"/></g>
+    <g><path class="s-line" d="M290 22c-3 4 3 6 0 10M300 18c-3 4 3 6 0 10M310 22c-3 4 3 6 0 10"/><ellipse class="s-c" cx="298" cy="62" rx="20" ry="6"/><path class="s-b" d="M278 60h40v5a20 7 0 0 1-40 0z"/><rect class="s-a" x="316" y="59" width="12" height="5" rx="2.5"/>
+      <g clip-path="url(#stripP3)">${peepAt("smile", 226, 58, 52)}</g></g></svg>`;
+  return h("div", {class:"card storycard"}, h("span", {class:"eyebrow"}, "How it works"), raw(svg),
+    h("div", {class:"caps"}, h("span", {}, "Ask for a recipe"), h("span", {}, "Swap what's missing"), h("span", {}, "Cook step by step")));
+}
+function heroCard(){
+  if (!S.loaded || !S.recipes.length) return null;
+  const inProg = S.recipes.find(r => { const p = ls.get("pos-"+r.id, null); return p && p.step >= 0; });
+  const r = inProg || S.recipes[0];
+  const p = inProg ? ls.get("pos-"+r.id, null) : null;
+  return h("button", {class:"card hero raised press", onclick: () => { S.fb = null; openRecipe(r.id); }},
+    h("span", {class:"htext"},
+      h("span", {class:"chips"}, h("span", {class:"chip"}, inProg ? `Step ${p.step+1} of ${r.steps.length}` : "Latest recipe"),
+        h("span", {class:"chip unit"}, inProg ? "In progress" : (r.total_minutes ? r.total_minutes + " min" : r.steps.length + " steps"))),
+      h("h1", {}, r.title)),
+    h("span", {class:"arrow gloss", "aria-hidden":"true"}, ic("arrow")));
+}
+function recipeRow(r){
+  const p = ls.get("pos-"+r.id, null);
+  return h("button", {class:"rrow raised press", onclick: () => { S.fb = null; openRecipe(r.id); }},
+    h("span", {class:"mark " + (p && p.step >= 0 ? "next" : "todo"), "aria-hidden":"true"}),
+    h("span", {class:"rowtext"}, h("span", {}, r.title),
+      h("small", {}, r.is_sample ? h("span", {class:"tag"}, "Sample") : null, r.changes.length ? h("span", {class:"tag"}, "Changed") : null,
+        [r.total_minutes ? r.total_minutes + " min" : null, r.servings + " servings", r.steps.length + " steps"].filter(Boolean).join(" · "))),
+    ic("chev"));
+}
+function listView(){
+  const chips = ["Easy weeknight chicken","Something with eggs, spinach and cheese","Beef chili for 6","A simple chocolate cake"];
+  const n = S.recipes.length, mins = S.recipes.map(r => r.total_minutes).filter(Boolean);
+  const inProgress = S.recipes.filter(r => { const p = ls.get("pos-"+r.id,null); return p && p.step >= 0; }).length;
+  const ask = h("section", {class:"card pad"},
+    h("div", {class:"eyebrow"}, "Ask Claude"),
+    h("h2", {}, "What do you want to cook?"),
+    h("label", {class:"sr-only", for:"askbox"}, "What do you want to cook?"),
+    h("textarea", {id:"askbox", rows:"3", placeholder:"Example: a quick pasta with shrimp and garlic, for 2", oninput: e => { S.ask.text = e.target.value; ls.set("draft", S.ask.text); }}),
+    h("div", {class:"suggs"}, chips.map(c => h("button", {class:"sugg", onclick: () => { S.ask.text = c; const tb = document.getElementById("askbox"); if (tb) tb.value = c; ls.set("draft", c); }}, c))),
+    h("p", {id:"askstatus", class:"status", hidden: !S.ask.msg}, S.ask.msg));
+  let listBody;
+  if (!S.loaded) listBody = h("div", {class:"empty"}, "Loading your recipes…");
+  else if (!n) listBody = h("div", {class:"empty"}, "No recipes yet. Ask Claude above and your recipe is saved here.");
+  else listBody = [ h("div", {class:"tiles3"}, stat(n, n === 1 ? "Recipe" : "Recipes"), stat(mins.length ? Math.min(...mins) : "–", "Fastest (min)"), stat(inProgress, "In progress")),
+    h("div", {class:"rows"}, S.recipes.map(recipeRow)) ];
+  const allRow = h("div", {class:"card raised"},
+    h("button", {class:"rowbtn press", "aria-expanded": String(ui.allOpen), "aria-controls":"allList", onclick: () => { ui.allOpen = !ui.allOpen; render(); }},
+      h("span", {class:"rowicon", "aria-hidden":"true"}, ic("book")),
+      h("span", {class:"rowtext"}, h("span", {}, "All recipes"), h("small", {}, !S.loaded ? "Loading…" : n ? `${n} saved${inProgress ? `, ${inProgress} in progress` : ""}` : "None saved yet")),
+      ic("chev")),
+    h("div", {class:"rowbody", id:"allList", hidden: !ui.allOpen}, listBody));
+  const aboutRow = h("div", {class:"card raised"},
+    h("button", {class:"rowbtn press", "aria-expanded": String(ui.aboutOpen), "aria-controls":"aboutBody", onclick: () => { ui.aboutOpen = !ui.aboutOpen; render(); }},
+      h("span", {class:"rowicon", "aria-hidden":"true"}, ic("info")),
+      h("span", {class:"rowtext"}, h("span", {}, "About"), h("small", {}, `Version ${VERSION}, where recipes are saved`)), ic("chev")),
+    h("div", {class:"rowbody", id:"aboutBody", hidden: !ui.aboutOpen},
+      h("p", {style:"font-weight:600"}, S.store === "local" ? "Recipes are saved on this phone only." : "Recipes are saved to your account, so they are there each time you open this page."),
+      h("p", {class:"ver"}, `v${VERSION} · Recipes by Claude · Art: Open Peeps by Pablo Stanley (CC0)`)));
+  const top = [ h("div", {class:"brand"}, "Michael's Kitchen"), palBtn() ];
+  const dock = [ S.ask.busy ? softBtn("Stop", () => S.ask.ctl?.abort()) : null,
+    go(S.ask.busy ? "Asking Claude…" : "Ask Claude for a recipe", askClaude, S.ask.busy) ];
+  return screen(top, [storyStrip(), heroCard(), ask, allRow, aboutRow], dock);
+}
+
+/* ---------- recipe ---------- */
+function swapPanel(r, i){
+  const sw = S.swap || {}, ing = r.ingredients[i], L = ingLine(ing, 1);
+  return h("div", {class:"swap"},
+    h("b", {}, "Don't have " + ing.item + "?"),
+    !sw.options && !sw.busy ? h("button", {class:"soft", onclick: () => suggestSwaps(r, i)}, "Ask Claude for swaps") : null,
+    sw.busy ? h("p", {class:"status"}, sw.msg || "Working…") : null,
+    sw.options ? h("div", {class:"rows"}, sw.options.map(o => h("button", {class:"opt raised press", disabled: sw.busy || null,
+      onclick: () => adaptRecipe(r, `Replace "${L.amt} ${L.item}" with: ${o.swap}.`, "swap")}, o.swap, h("span", {}, o.why)))) : null,
+    h("div", {class:"label"}, "Or tell Claude what you have instead"),
+    h("div", {class:"inrow"},
+      h("label", {class:"sr-only", for:"swapbox"}, "What you have instead"),
+      h("input", {id:"swapbox", type:"text", placeholder:"Example: margarine", value: sw.custom || "", oninput: e => { S.swap.custom = e.target.value; }}),
+      h("button", {class:"soft", disabled: sw.busy || null, onclick: () => { const t = (S.swap.custom||"").trim(); if (t) adaptRecipe(r, `Replace "${L.amt} ${L.item}" with ${t}, adjusting the amount as needed.`, "swap"); }}, "Use this")),
+    !sw.busy && sw.msg ? h("p", {class:"status" + (sw.err?" err":"")}, sw.msg) : null);
+}
+function recipeView(r){
+  const back = backPill(() => { S.fb = null; goHome(); });
+  if (!r) return screen([back, h("span", {class:"ttl"}, "Recipe"), palBtn()], [h("p", {}, "That recipe was removed.")], [go("Back to all recipes", goHome)]);
+  const f = factorFor(r), sv = S.servings || r.servings;
+  const saved = ls.get("pos-"+r.id, null);
+  const timers = r.steps.filter(s => s.timer_minutes).length;
+  const body = [
+    h("div", {class:"introhead"}, h("div", {class:"htext"}, h("span", {class:"eyebrow"}, r.is_sample ? "Sample recipe" : "Recipe"), h("h1", {}, r.title)), spot()),
+    r.summary ? h("p", {style:"font-weight:600;color:var(--muted)"}, r.summary) : null,
+    r.changes.length ? h("div", {class:"warmnote", style:"display:flex;flex-direction:column;gap:4px"},
+      h("b", {}, "Changed from the original"), r.changes.map(c => h("span", {style:"font-weight:600"}, c)),
+      r.original ? h("button", {class:"link", style:"color:inherit;text-decoration:underline", onclick: () => restoreOriginal(r)}, "Go back to the original recipe") : null) : null,
+    h("div", {class:"tiles3"}, stat(r.total_minutes || "–", "Minutes"), stat(r.ingredients.length, "Ingredients"), stat(r.steps.length, "Steps")),
+    h("section", {class:"card pad"},
+      h("div", {class:"stepper"}, h("span", {style:"flex:1;font-weight:800"}, "Servings"),
+        h("button", {class:"round press", "aria-label":"Fewer servings", onclick: () => { S.servings = Math.max(1, sv-1); render(); say(S.servings + " servings"); }}, "−"),
+        h("span", {class:"n"}, sv),
+        h("button", {class:"round press", "aria-label":"More servings", onclick: () => { S.servings = Math.min(40, sv+1); render(); say(S.servings + " servings"); }}, "+")),
+      sv !== r.servings ? h("div", {class:"warmnote"}, `Amounts changed from ${r.servings} servings. Cooking times stay the same.`) : null),
+    h("section", {class:"card pad"}, h("div", {class:"label"}, "Ingredients"),
+      h("div", {class:"warmnote"}, "Missing something? Tap it to find a swap."),
+      h("ul", {class:"ings"}, r.ingredients.map((ing,i) => { const L = ingLine(ing,f); const open = S.swap && S.swap.idx === i;
+        return h("li", {}, h("button", {class:"ingbtn", "aria-expanded": String(!!open), onclick: () => { S.swap = open ? null : { idx:i, custom:"" }; render(); }},
+          h("span", {class:"q"}, L.amt), h("span", {}, L.item), h("span", {class:"sw"}, open ? "Close" : "Swap", ic("chev"))),
+          open ? swapPanel(r, i) : null); }))),
+    h("section", {class:"card pad"}, h("div", {class:"label"}, "Cook with what you have"),
+      h("p", {style:"font-weight:600"}, "Tell Claude what you're missing or what you have, and it will change the recipe to fit."),
+      h("label", {class:"sr-only", for:"adaptbox"}, "What you're missing or what you have"),
+      h("textarea", {id:"adaptbox", rows:"2", placeholder:"Example: no butter or parsley. I have olive oil, green onions and frozen peas.", oninput: e => { S.adapt.text = e.target.value; }}),
+      S.adapt.msg ? h("p", {class:"status" + (S.adapt.err?" err":"")}, S.adapt.msg) : null,
+      h("button", {class:"soft", style:"align-self:flex-start;min-height:48px", disabled: S.adapt.busy || null,
+        onclick: () => { const t = S.adapt.text.trim(); if (!t){ S.adapt.msg = "Type what you're missing or what you have first."; S.adapt.err = true; render(); return; } S.adapt.err = false; adaptRecipe(r, "Adapt the recipe to what the cook has. They said: " + t, "adapt"); }},
+        S.adapt.busy ? "Changing the recipe…" : "Change recipe to fit")),
+    h("div", {class:"card raised"},
+      h("button", {class:"rowbtn press", "aria-expanded": String(ui.stepsOpen), "aria-controls":"stepList", onclick: () => { ui.stepsOpen = !ui.stepsOpen; render(); }},
+        h("span", {class:"rowicon", "aria-hidden":"true"}, ic("list")),
+        h("span", {class:"rowtext"}, h("span", {}, "All steps"), h("small", {}, `${r.steps.length} steps${timers ? `, ${timers} with a timer` : ""}`)), ic("chev")),
+      h("div", {class:"rowbody", id:"stepList", hidden: !ui.stepsOpen},
+        h("ol", {class:"slist"}, r.steps.map((s,i) => h("li", {}, h("span", {class:"num"}, i+1),
+          h("span", {}, s.text, s.timer_minutes ? h("span", {class:"tag", style:"margin-left:6px"}, s.timer_minutes + " min timer") : null)))))),
+    S.confirmDelete
+      ? h("div", {class:"confirm"}, h("span", {}, "Delete this recipe for good?"),
+          h("button", {class:"soft", style:"color:var(--bad)", onclick: async () => { await deleteRecipe(r.id); S.confirmDelete=false; goHome(); say("Recipe deleted"); }}, "Delete"),
+          h("button", {class:"soft", onclick: () => { S.confirmDelete=false; render(); }}, "Keep it"))
+      : h("button", {class:"link bad", onclick: () => { S.confirmDelete=true; render(); }}, "Delete recipe") ];
+  return screen([back, h("span", {class:"ttl"}, ""), palBtn()], body,
+    [go(saved && saved.step >= 0 ? `Resume cooking at step ${saved.step+1}` : "Start cooking", () => startCooking(r))]);
+}
+
+function render(){
+  const focusId = document.activeElement?.id;
+  const r = S.view === "recipe" || S.cook ? current() : null;
+  app.replaceChildren(S.cook && r ? cookView(r) : S.view === "list" ? listView() : recipeView(r));
+  const tb = document.getElementById("askbox"); if (tb && tb.value !== S.ask.text) tb.value = S.ask.text;
+  const ab = document.getElementById("adaptbox"); if (ab && ab.value !== S.adapt.text) ab.value = S.adapt.text;
+  if (focusId){ const el = document.getElementById(focusId); if (el && el.focus) el.focus({preventScroll:true}); }
+  paintWake();
+}
+
+render();
+initStore();
+(window.claude ? window.claude.use("sample") : Promise.resolve(null)).then(s => { sample = s; }).catch(() => {});
+})();
+</script>
+
+</body></html>

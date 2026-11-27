@@ -1,5 +1,9 @@
 # My Learning Apps
 
+> **Status: in development and usability testing.** You are welcome to use these apps, within the terms of the [LICENSE](LICENSE), and your feedback is welcome. I can't guarantee how long any app will stay available or that it will be supported. Some are well along and polished. Others are ideas parked here to return to later. It's a bit of a junk drawer, and some real, productive apps will come out of it.
+>
+> Send feedback to hello.michaelnocito@gmail.com.
+
 These are all experimental. Designed to be small, digestible learning apps. 
 Free, self-contained learning apps. 
 Each one is a single HTML page that runs in your browser. No account, no install.
@@ -22,6 +26,11 @@ Each one is a single HTML page that runs in your browser. No account, no install
 Or skip the dashboard and open any app directly from the menu: `index.html`
 
 ## Apps
+
+**In usability testing**
+- Breath Lab: guided breathing and breath holds. Educational only, not medical advice. Stop if you feel unwell, and never practice breath holds in water or while driving
+- Tai Chi & Qigong Practice: an independent study aid, not affiliated with or endorsed by Susan Thompson
+- Michael's Kitchen: cook-along recipes. "Ask Claude" is not available on the web version
 
 **API and integrations**
 - API Crash Course: foundations, endpoints, JSON, status codes
@@ -50,10 +59,12 @@ Or skip the dashboard and open any app directly from the menu: `index.html`
 
 ## Notes
 
-- Progress is saved in your own browser on your own device. Nothing is sent anywhere.
+- Progress is saved in your own browser on your own device. Your entries are not sent anywhere. Some pages load fonts or code libraries from outside services.
 - All people, companies, and data in the examples are fictional.
 - The Anticipation Lab and Learning Science apps are educational only, not medical or therapy advice.
 
 ## License
 
 Copyright (c) 2026 Michael Nocito. All rights reserved. You can use the hosted apps for personal learning, but copying, modifying, or redistributing the code or content requires written permission. See [LICENSE](LICENSE).
+
+Outside artwork, fonts, and code libraries keep their own licenses. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

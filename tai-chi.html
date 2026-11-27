@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tai Chi &amp; Qigong Practice</title>
+<!--
+  File: 2026-11-27_Tai-Chi-Kit_v04.html
+  App: taichi_kit (Tai Chi & Qigong Practice) · Version 3.1.0
+  Changelog:
+    3.1.0 (2026-11-27) Backup and restore on My data. Independent study aid note.
+    3.0.0 (2026-11-27) Candy design N + engagement layer: palette button on every screen (9 flavors, shared
+          candy.theme.v1 key), story strip + hero + icon-row Home, Open Peeps faces, section spot art,
+          raised/press signifiers, single save key taichiKit.v1 with migration from v02 keys, practice logs
+          (walkthroughs, layer_changes, mix_changes) + moves reference table, Progress, Achievements, My data.
+    2.0.0 (2026-11-25) Restyled in Candy design N; screen-based navigation, Notes screen.
+    1.0.0 (2026-11-20) First build: Tai Chi 24, Concepts & Mixer, Eight Brocades, Learning Path, Daily Session.
+  Art: Open Peeps by Pablo Stanley (CC0), generated with DiceBear. Section pictures drawn for this app.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Nunito:wght@600;700;800&family=Cousine:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fa:#6fd3ee;--fb:#1aa3c7;--fc:#0f86a8;--fink:#ffffff;--fsoft:#dff3fa;--fdeep:#0a5f78;
+  --bg:#ffffff;--card:#ffffff;--ink:#203040;--muted:#5a6b7a;--faint:#7d8e9b;--line:#d7e3ea;--sep:#eef3f6;--chipbg:#eef5f8;
+  --pf:#4d5d6c;--pe:#e3e9ee;--pcur:#9aa7b2;--todo:#c9d3db;
+  --tile:var(--fsoft);--tdeep:var(--fdeep);
+  --warm:#fff3dc;--warm-ink:#8a5a00;--code:#f3f8fb;
+  --ok-a:#c9eda6;--ok-b:#9ad466;--ok-ink:#1f3d0c;--ok-deep:#2f6b0f;
+  --bad-a:#fbc3cf;--bad-b:#f593aa;--bad-ink:#5a0f22;--bad:#b0243f;--bad-soft:#fde6ec;
+  --shadow:0 2px 8px rgba(20,50,80,.08);
+  --round:"Varela Round","Nunito",system-ui,sans-serif;
+  --sans:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"Cousine",ui-monospace,Consolas,Menlo,monospace;
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --bg:#16182a;--card:#222540;--ink:#f1f3fb;--muted:#aab0c8;--faint:#8e95b0;--line:#353a5e;--sep:#2d3152;--chipbg:#2b2f50;
+  --pf:#c3ccd4;--pe:#353a5e;--pcur:#7d8796;--todo:#4a5078;
+  --tile:color-mix(in srgb,var(--fb) 22%,#222540);--tdeep:var(--fa);
+  --warm:#3a3020;--warm-ink:#ffd27a;--code:#1b1e36;
+  --bad:#ff9db4;--bad-soft:#3a1d29;
+  --shadow:0 2px 8px rgba(0,0,0,.3);
+  color-scheme:dark;
+}
+html[data-theme="dark"][data-flavor="black"]{--tdeep:#e4e4e8;--tile:#2c2c33}
+html[data-theme="dark"][data-flavor="black"] .s-a{fill:#c4c4cc}html[data-theme="dark"][data-flavor="black"] .s-b{fill:#8a8a95}html[data-theme="dark"][data-flavor="black"] .s-c{fill:#6a6a75}
+html[data-theme="dark"][data-flavor="slate"]{--tdeep:#c9d4df}
+html[data-flavor="matrix"]{--bg:#020a04;--card:#07140b;--ink:#b8ffcc;--muted:#5fd98a;--faint:#3e9c5f;--line:#14542a;--sep:#0c2e17;--chipbg:#0b2414;--pf:#4dff88;--pe:#0f3a1d;--pcur:#2a9d55;--todo:#1e6b3a;--tile:#0b2414;--tdeep:#4dff88;--warm:#0b2414;--warm-ink:#7dffa6;--code:#03100a;--shadow:0 2px 10px rgba(0,255,100,.12);color-scheme:dark}
+html[data-flavor="matrix"] h1,html[data-flavor="matrix"] .brand,html[data-flavor="matrix"] .eyebrow{font-family:var(--mono)}
+html[data-flavor="matrix"] .brand{font-size:17px;letter-spacing:-.3px}
+*{box-sizing:border-box}
+html,body{margin:0;color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+html{background:var(--bg)}
+body{background:linear-gradient(var(--tile),var(--bg) 260px) no-repeat;background-color:var(--bg);overflow-x:clip}
+a{color:var(--tdeep)}
+button{font:inherit;color:inherit}
+p{margin:0}
+:focus-visible{outline:3px solid var(--fb);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+.top{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 16px 6px}
+.brand{font-family:var(--round);font-size:22px;color:var(--tdeep);flex:1}
+.ttl{font-family:var(--round);font-size:18px;color:var(--tdeep);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.count{font-size:12px;font-weight:800;color:var(--muted);flex:none}
+main{flex:1;padding:6px 16px 18px;display:flex;flex-direction:column;gap:12px}
+.gloss{position:relative;overflow:hidden}
+.gloss::before{content:"";position:absolute;left:8px;right:8px;top:3px;height:42%;border-radius:16px;background:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,0));pointer-events:none}
+.gloss>*{position:relative}
+.pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:0;border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;font-size:13px;font-weight:800;box-shadow:0 2px 6px rgba(20,50,80,.1);cursor:pointer;flex:none}
+.xbtn{width:36px;height:36px;flex:none;border:0;border-radius:50%;background:var(--card);color:var(--muted);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(20,50,80,.1);cursor:pointer}
+.go{flex:1;min-height:56px;border:0;border-radius:999px;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));color:var(--fink);font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;padding:6px 18px;cursor:pointer;box-shadow:0 5px 12px color-mix(in srgb,var(--fb) 35%,transparent)}
+.go:disabled{opacity:.45;cursor:default}
+.soft{min-height:56px;padding:0 16px;flex:none;border:0;border-radius:999px;background:var(--chipbg);color:var(--ink);font-weight:800;font-size:14px;cursor:pointer}
+.soft:disabled{opacity:.45;cursor:default}
+.dock{position:sticky;bottom:0;z-index:5;background:var(--card);border-radius:26px 26px 0 0;box-shadow:0 -6px 18px rgba(20,50,80,.1);padding:12px 16px calc(16px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center}
+h1{margin:0;font-family:var(--round);font-weight:400;font-size:26px;line-height:1.15}
+h2{margin:0;font-family:var(--round);font-weight:400;font-size:19px;line-height:1.2}
+.eyebrow{font-size:12px;font-weight:800;color:var(--tdeep)}
+.label{font-size:12px;font-weight:800;color:var(--muted)}
+.muted{color:var(--muted);font-size:14px}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow)}
+.pad{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.stat{background:var(--tile);border-radius:14px;padding:10px 10px 8px;display:flex;flex-direction:column;min-width:0}
+.stat b{font-family:var(--round);font-weight:400;font-size:21px;color:var(--tdeep);line-height:1.2}
+.stat.txt b{font-size:15px;line-height:1.25}
+.stat span{font-size:11px;font-weight:800;color:var(--muted)}
+.tilebtn{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:0;border-radius:18px;background:var(--tile);color:var(--ink);text-align:left;cursor:pointer;text-decoration:none}
+.tilebtn b{font-family:var(--round);font-weight:400;font-size:18px;color:var(--tdeep);line-height:1.2}
+.tilebtn span{font-size:12px;font-weight:800;color:var(--muted)}
+.tilebtn.warm{background:var(--warm)}
+.tilebtn.warm b{color:var(--warm-ink)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tiles3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.steps{flex:1;display:flex;gap:3px;min-width:0}
+.steps span{flex:1;height:6px;border-radius:999px;background:var(--pe)}
+.steps span.f{background:var(--pf)}
+.steps span.c{background:var(--pcur)}
+.mini{display:block;height:6px;border-radius:3px;background:var(--pe);overflow:hidden}
+.mini i{display:block;height:100%;background:var(--pf)}
+.dot{width:30px;height:32px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.dot span{position:relative;width:16px;height:16px;border-radius:50%;box-shadow:inset 0 -2px 3px rgba(0,0,0,.2)}
+.dot span::after{content:"";position:absolute;left:3px;top:2px;width:7px;height:4px;border-radius:50%;background:rgba(255,255,255,.7)}
+.dot[aria-pressed="true"] span{outline:2px solid var(--tdeep);outline-offset:2px}
+.warmnote{padding:8px 12px;border-radius:12px;background:var(--warm);color:var(--warm-ink);font-size:14px}
+.warmnote b{display:block;font-size:12px;font-weight:800}
+/* engagement layer */
+.fname{font-size:13px;font-weight:800;color:var(--muted);margin-left:6px;flex:1}
+.palette{display:flex;align-items:center;flex-wrap:wrap;margin:0 16px 4px;padding:6px 10px;border-radius:999px;background:var(--card);box-shadow:var(--shadow)}
+.palette .dot{width:26px}
+.press{transition:transform .1s ease,box-shadow .1s ease}
+.press:active{transform:translateY(3px)}
+.raised{box-shadow:0 4px 0 color-mix(in srgb,var(--fb) 28%,var(--line)),0 3px 12px rgba(20,50,80,.10)}
+.raised:active{box-shadow:0 1px 0 color-mix(in srgb,var(--fb) 28%,var(--line)),0 2px 6px rgba(20,50,80,.08)}
+.chev{flex:none;transition:transform .2s;color:var(--muted)}
+[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.rowbtn{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;border:0;background:none;padding:10px 16px;cursor:pointer;text-align:left;color:inherit;border-radius:18px;font-weight:800;font-size:14px}
+.rowbody{padding:0 16px 14px;display:flex;flex-direction:column;gap:10px}
+.rowicon{width:38px;height:38px;flex:none;border-radius:12px;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));color:var(--fink);display:flex;align-items:center;justify-content:center}
+.rowtext{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.rowtext small{font-size:12px;font-weight:700;color:var(--muted)}
+.rowtext .mini{width:100%;max-width:200px}
+.rt{font-family:var(--round);font-weight:400;font-size:17px;line-height:1.2;color:var(--ink)}
+.hero{display:flex;flex-direction:row;align-items:center;gap:12px;padding:16px;cursor:pointer;border:0;width:100%;text-align:left;color:inherit}
+.hero .htext{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.hero h1{font-size:26px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;height:26px;white-space:nowrap;padding:0 10px;border-radius:999px;font-size:12px;font-weight:800;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));color:var(--fink)}
+.chip.unit{background:var(--tile);color:var(--tdeep)}
+.arrow{width:52px;height:52px;flex:none;border-radius:50%;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));color:var(--fink);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px color-mix(in srgb,var(--fb) 40%,transparent)}
+.storycard{padding:14px 16px 12px;display:flex;flex-direction:column;gap:8px}
+.strip{display:block;width:100%;height:auto}
+.caps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;font-size:12px;font-weight:800;color:var(--muted);line-height:1.3}
+.s-panel{fill:var(--tile)}
+.s-a{fill:var(--fa)} .s-b{fill:var(--fb)} .s-c{fill:var(--fc)}
+.s-card{fill:var(--card)} .s-line{stroke:var(--line);stroke-width:2;fill:none}
+.s-wh{stroke:var(--fink);stroke-width:2.5;fill:none;stroke-linecap:round}
+.introhead{display:flex;align-items:flex-start;gap:12px}
+.introhead .htext{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.spot{width:64px;height:64px;flex:none;border-radius:18px;background:var(--tile);display:flex;align-items:center;justify-content:center}
+.spot svg{width:52px;height:52px}
+.face{flex:none;display:inline-flex}
+.peep{display:block;border-radius:50%;background:var(--tile);overflow:hidden}
+.peep svg{display:block;width:100%;height:100%}
+.facehead{display:flex;align-items:center;gap:12px}
+.donebadge{width:84px;height:84px;border-radius:50%;margin:6px auto 0;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 6px 16px color-mix(in srgb,var(--fb) 35%,transparent)}
+.donebadge .peep{background:transparent}
+.ver{font-size:12px;color:var(--faint);margin:0}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:-1px}
+/* app rows */
+.lrow{display:flex;gap:10px;align-items:center;width:100%;min-height:44px;padding:8px 2px;border:0;border-top:1px solid var(--sep);background:none;text-align:left;cursor:pointer;font-weight:700;font-size:14px;color:var(--ink)}
+.lrow.ro{cursor:default}
+.lrow:first-child{border-top:0}
+.lrow .nm{flex:1;min-width:0;font-weight:800;line-height:1.25}
+.lrow .nm small{display:block;font-size:12px;font-weight:700;color:var(--muted)}
+.numt{width:34px;height:34px;flex:none;border-radius:11px;background:var(--chipbg);color:var(--muted);font-family:var(--round);font-size:15px;display:flex;align-items:center;justify-content:center}
+.mark{width:22px;height:22px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.mark.done{background:var(--pf);color:var(--card)}
+.mark.next{border:3px solid var(--fb)}
+.mark.todo{border:2px solid var(--todo)}
+.faceclock{display:inline-flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;font-weight:700;color:var(--faint);flex:none;min-width:38px}
+.faceclock svg{width:22px;height:22px}
+.hscroll{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.chipf{flex:none;border:0;border-radius:999px;padding:8px 14px;background:var(--card);box-shadow:0 1px 4px rgba(20,50,80,.08);font-weight:800;font-size:13px;white-space:nowrap;cursor:pointer}
+.chipf[aria-pressed="true"]{background:var(--fb);color:var(--fink)}
+.addbtn{flex:none;border:0;border-radius:999px;height:34px;padding:0 12px;font-weight:800;font-size:13px;background:var(--chipbg);cursor:pointer}
+.addbtn[aria-pressed="true"]{background:var(--tile);color:var(--tdeep);box-shadow:inset 0 0 0 2px var(--fb)}
+.statusbtn{flex:none;border:0;border-radius:999px;height:32px;padding:0 10px;font-weight:800;font-size:12px;background:var(--chipbg);cursor:pointer;white-space:nowrap}
+.crow{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--sep)}
+.crow:first-child{border-top:0}
+.crow .lrow{padding:0;border:0;flex:1;min-width:0}
+.detail{display:flex;flex-direction:column;gap:8px;padding:0 0 12px 44px;font-size:15px}
+.detail ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+.meta{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:14px}
+.meta dt{font-weight:800;color:var(--muted)}
+.meta dd{margin:0}
+.pairs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;font-weight:800;color:var(--muted)}
+.mixchips{display:flex;gap:6px;flex-wrap:wrap}
+.mixchip{display:inline-flex;align-items:center;gap:2px;background:var(--tile);color:var(--tdeep);border-radius:999px;padding:4px 4px 4px 12px;font-weight:800;font-size:14px}
+.mixchip button{border:0;background:none;width:28px;height:28px;border-radius:50%;cursor:pointer;color:var(--tdeep);display:flex;align-items:center;justify-content:center}
+.plan .rnd{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--sep);font-size:14px}
+.plan .r{font-family:var(--round);color:var(--muted)}
+.chunk{font-family:var(--round);font-size:18px;color:var(--tdeep);line-height:1.25}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.smallbtn{border:0;border-radius:999px;min-height:40px;padding:0 14px;background:var(--chipbg);font-weight:800;font-size:13px;cursor:pointer;color:var(--ink)}
+.smallbtn.danger{background:var(--bad-soft);color:var(--bad)}
+.stepsol{margin:0;padding:14px 16px 14px 38px;display:flex;flex-direction:column;gap:8px}
+.focus{background:var(--tile);border-radius:14px;padding:10px 12px;font-size:14px}
+.focus b{display:block;font-size:12px;font-weight:800;color:var(--tdeep)}
+.center{text-align:center}
+.tl{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--sep)}
+.tl:first-child{border-top:0}
+.tl .min{font-family:var(--round);color:var(--muted);white-space:nowrap}
+.tl b{display:block}
+.tl p{font-size:14px;color:var(--muted)}
+.search{display:flex;gap:8px;align-items:center}
+.search input{flex:1;min-width:0;height:46px;border:2px solid var(--line);border-radius:999px;padding:0 16px;background:var(--card);color:var(--ink);font:inherit;font-size:16px}
+.nextcard{display:flex;align-items:center;gap:12px;padding:14px 16px;border:0;width:100%;text-align:left;cursor:pointer;color:inherit}
+.nextcard .htext{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.scroll{overflow-x:auto}
+table.data{border-collapse:collapse;font-family:var(--mono);font-size:12px;white-space:nowrap}
+table.data th,table.data td{padding:4px 8px;border-bottom:1px solid var(--sep);text-align:left}
+table.data th{color:var(--muted)}
+table.data td.n{text-align:right}
+.cols{font-family:var(--mono);font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+textarea.csv{width:100%;min-height:120px;font-family:var(--mono);font-size:12px;border:2px solid var(--line);border-radius:12px;background:var(--code);color:var(--ink);padding:8px}
+@media (max-width:360px){h1{font-size:23px}.detail{padding-left:0}.palette .dot{width:24px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+[hidden]{display:none!important} /* keep LAST */
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top" id="top"></header>
+  <div class="palette" id="palette" role="group" aria-label="Colors and light mode" hidden></div>
+  <main id="main"></main>
+  <div class="dock" id="dock"></div>
+</div>
+<div class="sr-only" aria-live="polite" id="live"></div>
+<script>
+{
+// ---------- DATA: Yang 24 form ----------
+const TC_SECTIONS = [
+  {id:1, title:"Opening", range:"Moves 1–6"},
+  {id:2, title:"Bird's Tail & Cloud Hands", range:"Moves 7–11"},
+  {id:3, title:"Kicks & Low Stances", range:"Moves 12–17"},
+  {id:4, title:"Shuttles to Closing", range:"Moves 18–24"}
+];
+const TC = [
+ {n:1,s:1,name:"Commencement",cn:"起勢 Qǐ Shì",f:12,steps:[
+  "Stand with feet together, arms relaxed at your sides, eyes level.",
+  "Shift weight right and step the left foot out to shoulder width. Settle weight evenly.",
+  "Float both arms forward and up to shoulder height, palms down, elbows soft.",
+  "Bend the knees slightly and press the palms down to hip level as you sink."],
+  cue:"The arms rise like they are floating on water. The sinking comes from the knees and hips, not the arms pushing down.", w:"Even, 50/50"},
+ {n:2,s:1,name:"Parting the Wild Horse's Mane",cn:"野馬分鬃",f:9,reps:"×3 L·R·L",steps:[
+  "Shift weight to the right leg and turn the waist slightly right. Hold a ball at the right chest, right hand on top.",
+  "Step the left foot toward 9:00, heel first, keeping weight back.",
+  "Shift weight forward into a left bow stance while the waist turns left. The left hand sweeps up to eye level, the right hand presses down beside the right hip.",
+  "Sit back slightly, turn the left toe out, shift forward, and hold the ball on the left side (left hand on top). Step through with the right foot and repeat to the right.",
+  "Repeat once more to the left, for three total."],
+  cue:"The hands separate because the waist turns. Arrive in the stance and the hand position at the same moment.", w:"Shifts 70% into the front leg"},
+ {n:3,s:1,name:"White Crane Spreads Its Wings",cn:"白鶴亮翅",f:9,steps:[
+  "Bring the right foot a half step forward behind the left heel.",
+  "Sit back into the right leg and turn the waist slightly right; the hands cross in front of the chest.",
+  "Turn back to face 9:00. The right hand rises to just above the right forehead, palm in; the left hand presses down beside the left hip.",
+  "The left foot moves slightly forward with only the toes touching (empty stance)."],
+  cue:"Sink into the back leg as the arms open. Up and down at the same time.", w:"Nearly all on the right leg"},
+ {n:4,s:1,name:"Brush Knee and Twist Step",cn:"摟膝拗步",f:9,reps:"×3 L·R·L",steps:[
+  "Turn the waist left then right; the right hand circles down and back up to ear level, the left hand comes across to the right chest.",
+  "Step the left foot forward, heel first.",
+  "Shift into a left bow stance. The left hand brushes past the left knee to beside the hip, and the right palm pushes forward from the ear.",
+  "Sit back, turn the left toe out, shift forward, and repeat on the right side. Then once more to the left."],
+  cue:"The push comes from the back foot through the waist, not from the shoulder.", w:"Shifts 70% into the front leg"},
+ {n:5,s:1,name:"Playing the Lute",cn:"手揮琵琶",f:9,steps:[
+  "Bring the right foot a half step forward behind the left.",
+  "Sit back into the right leg.",
+  "Lift the left hand forward to nose height, palm facing right. The right hand draws back to near the left elbow.",
+  "The left heel touches the ground in front, toes lifted (empty stance)."],
+  cue:"Hands close together like holding a lute, while the weight settles fully back.", w:"Nearly all on the right leg"},
+ {n:6,s:1,name:"Repulse the Monkey",cn:"倒捲肱",f:9,reps:"×4 L·R·L·R",steps:[
+  "Turn the waist right; the right hand circles down and back up to ear level, palm up. Turn the left palm up.",
+  "Step the left foot back, toes first, then lower the heel.",
+  "Shift weight back as the right palm pushes forward past the ear and the left hand draws back to the hip.",
+  "Repeat, alternating sides, walking backward four times."],
+  cue:"Step back like stepping onto thin ice. The front foot straightens to point forward as weight leaves it.", w:"Moves into the back leg"},
+ {n:7,s:2,name:"Grasp the Bird's Tail (Left)",cn:"左攬雀尾",f:9,steps:[
+  "Turn right and hold a ball at the right chest, right hand on top. Step the left foot toward 9:00.",
+  "Ward Off (Peng): shift forward; the left forearm rounds up in front of the chest, the right hand presses down to the hip.",
+  "Rollback (Lu): reach the left hand forward, turn palms, sit back, and draw both hands down and toward the right.",
+  "Press (Ji): place the right palm at the left wrist and press forward into a bow stance.",
+  "Push (An): separate the hands, sit back drawing them to the chest, then push forward as you shift into the bow stance."],
+  cue:"Four energies in one move: expand, yield, press, push. Each one is a weight shift.", w:"Back and forth, front leg to back leg"},
+ {n:8,s:2,name:"Grasp the Bird's Tail (Right)",cn:"右攬雀尾",f:3,steps:[
+  "Sit back and turn right, pivoting the left toe inward toward 3:00.",
+  "Shift weight to the left leg and hold a ball on the left side, left hand on top.",
+  "Step the right foot toward 3:00.",
+  "Repeat Ward Off, Rollback, Press, and Push on the right side."],
+  cue:"The turn is a waist turn on a stable leg. Pivot the toe only while that foot is empty.", w:"Back and forth, front leg to back leg"},
+ {n:9,s:2,name:"Single Whip",cn:"單鞭",f:9,steps:[
+  "Sit back and turn left, pivoting the right toe inward. The hands circle left at shoulder height.",
+  "Shift weight to the right leg. The right hand forms a hook (fingertips together) and extends to the right.",
+  "Step the left foot toward 9:00.",
+  "Shift into a left bow stance while the left palm turns out and pushes forward."],
+  cue:"The hook hand and the pushing hand stretch away from each other from the center.", w:"Shifts 70% into the left leg"},
+ {n:10,s:2,name:"Cloud Hands",cn:"雲手",f:12,reps:"×3",steps:[
+  "Shift weight right, turn the right toe in to face 12:00, and open the hook hand.",
+  "Hands circle in front of the face and belly like clouds: the upper hand passes the face, the lower hand passes the belly.",
+  "As weight shifts left, step the right foot in next to the left (parallel, narrow).",
+  "As weight shifts right, step the left foot out to the left. Repeat three times, traveling toward 9:00."],
+  cue:"The waist turns the hands. The eyes follow the upper hand.", w:"Side to side, fully into each leg"},
+ {n:11,s:2,name:"Single Whip",cn:"單鞭",f:9,steps:[
+  "At the end of Cloud Hands, shift right and form the hook with the right hand.",
+  "Step the left foot toward 9:00.",
+  "Shift into a left bow stance while the left palm turns out and pushes forward."],
+  cue:"Same as Move 9. Check that the front knee stays over the toes.", w:"Shifts 70% into the left leg"},
+ {n:12,s:3,name:"High Pat on Horse",cn:"高探馬",f:9,steps:[
+  "Bring the right foot a half step forward and sit back into it.",
+  "Open the hook hand; both palms turn up.",
+  "The right palm pats forward past the right ear, palm down.",
+  "The left hand draws back to the waist, palm up. The left foot is light, toes touching (empty stance)."],
+  cue:"Tall spine, crown lifted. Do not lean into the pat.", w:"Nearly all on the right leg"},
+ {n:13,s:3,name:"Kick with Right Heel",cn:"右蹬腳",f:9,corner:true,steps:[
+  "The left hand crosses over the back of the right wrist.",
+  "Step the left foot forward and slightly left, shifting weight into it.",
+  "Hands circle out and down, then cross at the chest (right hand outside).",
+  "Lift the right knee, then extend the right heel out toward the corner as the arms open to the sides."],
+  cue:"Balance first, kick second. The standing knee stays soft.", w:"All on the left leg"},
+ {n:14,s:3,name:"Strike Opponent's Ears with Both Fists",cn:"雙峰貫耳",f:9,corner:true,steps:[
+  "After the kick, bend the right knee and draw the foot back; both hands lower beside the knee, palms up.",
+  "Step the right foot down toward the corner.",
+  "Form loose fists and circle them out and forward at head height as you shift into a right bow stance."],
+  cue:"The fists travel on a wide arc, driven by the weight shift.", w:"Shifts 70% into the right leg"},
+ {n:15,s:3,name:"Turn and Kick with Left Heel",cn:"轉身左蹬腳",f:9,corner:true,steps:[
+  "Sit back into the left leg and turn left, pivoting the right toe inward.",
+  "Shift weight onto the right leg; hands circle out and cross at the chest (left hand outside).",
+  "Lift the left knee and extend the left heel as the arms open."],
+  cue:"Settle fully into the right leg before lifting the left.", w:"All on the right leg"},
+ {n:16,s:3,name:"Push Down and Stand on One Leg (Left)",cn:"左下勢獨立",f:9,steps:[
+  "Draw the left foot back near the right ankle. The right hand forms a hook; the left hand comes in front of the right shoulder.",
+  "Step the left foot out toward 9:00 and sink low on the right leg (Snake Creeps Down). The left hand slides along the inside of the left leg.",
+  "Turn the left toe out and shift forward onto the left leg.",
+  "Rise on the left leg as the right knee lifts. The right hand rises in front of the knee, left hand presses by the hip (Golden Rooster)."],
+  cue:"Only go as low as you can keep the spine upright. Height is optional, alignment is not.", w:"Right leg, then all on the left"},
+ {n:17,s:3,name:"Push Down and Stand on One Leg (Right)",cn:"右下勢獨立",f:9,steps:[
+  "Lower the right foot in front of the left and pivot on the left ball of the foot. The left hand forms a hook.",
+  "Step the right foot out and sink low on the left leg; the right hand slides along the right leg.",
+  "Shift forward onto the right leg.",
+  "Rise on the right leg as the left knee lifts; the left hand rises in front of the knee."],
+  cue:"Mirror of Move 16. Keep the standing knee tracking the toes.", w:"Left leg, then all on the right"},
+ {n:18,s:4,name:"Fair Lady Works at Shuttles",cn:"左右穿梭",f:9,corner:true,reps:"×2 L·R",steps:[
+  "Lower the left foot, toe out, and hold a ball on the left side, left hand on top.",
+  "Step the right foot toward the right forward corner.",
+  "Shift into a bow stance. The right forearm rises above the forehead, palm out; the left palm pushes forward.",
+  "Shift back, hold the ball on the right, and step the left foot to the left forward corner. Repeat on the left side."],
+  cue:"The upper arm wards up and the lower hand pushes in one motion from the legs.", w:"Shifts 70% into the front leg"},
+ {n:19,s:4,name:"Needle at Sea Bottom",cn:"海底針",f:9,steps:[
+  "Bring the right foot a half step forward and sit back into it.",
+  "The right hand lifts up beside the right ear.",
+  "Bend forward slightly from the hips while the right fingertips plunge down and forward. The left hand presses to the left hip.",
+  "The left foot is light, toes touching (empty stance)."],
+  cue:"Fold at the hip creases. The spine stays long, not rounded.", w:"Nearly all on the right leg"},
+ {n:20,s:4,name:"Fan Through the Back",cn:"閃通臂",f:9,steps:[
+  "Rise up; both hands lift in front of the chest.",
+  "Step the left foot forward.",
+  "Shift into a left bow stance. The right hand rises above the forehead, palm out; the left palm pushes forward."],
+  cue:"The back opens like a fan as the hands stretch apart.", w:"Shifts 70% into the left leg"},
+ {n:21,s:4,name:"Turn, Deflect, Parry, and Punch",cn:"轉身搬攔捶",f:3,steps:[
+  "Shift weight right, turn right toward 3:00, and pivot the left toe inward. The right hand forms a fist and sinks to the belly.",
+  "Deflect: the right fist circles up and over, back of the fist forward, as the right foot steps out, toe turned out.",
+  "Parry: shift onto the right leg; the left hand sweeps forward as the right fist draws back to the waist.",
+  "Punch: step the left foot forward and shift into a bow stance as the right fist punches forward, thumb up."],
+  cue:"The punch is a weight shift with a fist on the end. Keep the shoulder down.", w:"Ends 70% on the left leg"},
+ {n:22,s:4,name:"Apparent Close-Up",cn:"如封似閉",f:3,steps:[
+  "The left hand slides under the right forearm; open the fist.",
+  "Separate the hands to shoulder width and sit back, drawing them to the chest.",
+  "Turn the palms forward and push as you shift into the bow stance."],
+  cue:"Sitting back is a full yield, not a lean. The hips move straight back.", w:"Back, then 70% front"},
+ {n:23,s:4,name:"Cross Hands",cn:"十字手",f:12,steps:[
+  "Sit back into the right leg and turn to face 12:00, pivoting the left toe inward.",
+  "Open the arms wide and circle them down.",
+  "Draw the right foot in to shoulder width, parallel.",
+  "Cross the wrists in front of the chest, right hand outside, as you slowly rise."],
+  cue:"Gather everything back to the center.", w:"Returns to even"},
+ {n:24,s:4,name:"Closing",cn:"收勢",f:12,steps:[
+  "Turn the palms down and separate the hands to shoulder width.",
+  "Lower the hands slowly to the sides of the thighs.",
+  "Shift weight right and bring the left foot back beside the right.",
+  "Stand still for a few breaths."],
+  cue:"The form ends where it started. Let the stillness last a moment.", w:"Even, 50/50"}
+];
+
+// ---------- DATA: Ba Duan Jin ----------
+const QG_SECTIONS = [
+  {id:1,title:"Open & Pieces 1–4",range:"Upper body and spine"},
+  {id:2,title:"Pieces 5–8 & Close",range:"Waist, legs, whole body"}
+];
+const QG = [
+ {n:0,s:1,name:"Preparation",cn:"預備勢",f:12,steps:[
+  "Stand with feet together, then step the left foot out to shoulder width.",
+  "Soften the knees, lift the crown, relax the shoulders.",
+  "Raise the arms slightly to the sides, then bring them in front of the belly as if holding a large ball. Breathe naturally for several breaths."],
+  cue:"Settle before you start. This is the same standing posture as Tai Chi.", w:"Even"},
+ {n:1,s:1,name:"Two Hands Hold Up the Heavens",cn:"兩手托天理三焦",f:12,reps:"×6",steps:[
+  "Interlace the fingers in front of the belly, palms up.",
+  "Raise the hands up the front of the body. At chest height, turn the palms over and press up overhead as the legs straighten.",
+  "Look up briefly at the hands, then look forward. Hold the stretch for a moment.",
+  "Release the fingers and lower the arms out to the sides as the knees soften."],
+  cue:"Stretch from the feet to the palms in one line.", w:"Even"},
+ {n:2,s:1,name:"Drawing the Bow to Shoot the Eagle",cn:"左右開弓似射鵰",f:12,reps:"×6 (3 each side)",steps:[
+  "Step the left foot out wide and sink into a horse stance. Cross the wrists in front of the chest.",
+  "Left hand forms an 'L' (index up, thumb out) and pushes left; right hand pulls back to the right shoulder like drawing a bowstring.",
+  "Eyes follow the left index finger.",
+  "Return the hands to center, bring the feet together, and repeat to the right."],
+  cue:"Open the chest wide. Keep the horse stance comfortable, not deep.", w:"Even, in a wide stance"},
+ {n:3,s:1,name:"Separate Heaven and Earth",cn:"調理脾胃須單舉",f:12,reps:"×6 (3 each side)",steps:[
+  "Hands in front of the belly, palms up.",
+  "Raise the left hand up and turn it to press overhead, palm up. At the same time press the right hand down beside the right hip, palm down.",
+  "Hold the stretch briefly, then return both hands to the belly.",
+  "Repeat with the right hand up."],
+  cue:"One hand reaches up, the other down, the torso lengthens between them.", w:"Even"},
+ {n:4,s:1,name:"Wise Owl Gazes Backward",cn:"五勞七傷往後瞧",f:12,reps:"×6 (3 each side)",steps:[
+  "Arms hang at the sides. Straighten the legs gently.",
+  "Turn the palms outward and rotate the head slowly to look back over the left shoulder.",
+  "Pause, then turn back to the front and relax.",
+  "Repeat to the right."],
+  cue:"Turn only as far as comfortable. The shoulders stay level and still.", w:"Even"},
+ {n:5,s:2,name:"Sway the Head and Shake the Tail",cn:"搖頭擺尾去心火",f:12,reps:"×6 (3 each side)",steps:[
+  "Step into a wide horse stance with hands on the thighs, thumbs back.",
+  "Shift weight right and lean the torso over the right leg.",
+  "Circle the upper body down and around to the left side, the tailbone swinging the opposite way.",
+  "Return to center and repeat in the other direction."],
+  cue:"The circle comes from the hips. Keep the neck relaxed, not dropping hard.", w:"Shifts side to side"},
+ {n:6,s:2,name:"Two Hands Hold the Feet",cn:"兩手攀足固腎腰",f:12,reps:"×6",steps:[
+  "Raise the arms overhead, palms forward.",
+  "Lower the hands to the chest, then slide them around to the back along the spine.",
+  "Fold forward from the hips, sliding the hands down the backs of the legs toward the feet (only as far as comfortable).",
+  "Slide the hands to the front of the feet and rise up, arms leading overhead."],
+  cue:"Bend the knees if the back pulls. Rise slowly with the head last.", w:"Even"},
+ {n:7,s:2,name:"Clench Fists and Glare Fiercely",cn:"攢拳怒目增氣力",f:12,reps:"×6 (3 each side)",steps:[
+  "Sink into a horse stance with loose fists at the waist, palms up.",
+  "Punch the left fist slowly forward, turning it palm down, eyes wide and focused on the fist.",
+  "Open the hand, rotate the wrist, grasp, and draw the fist back to the waist.",
+  "Repeat with the right fist."],
+  cue:"Focused intent with relaxed muscles. The power is in the eyes and waist.", w:"Even, in a wide stance"},
+ {n:8,s:2,name:"Bouncing on the Toes",cn:"背後七顛百病消",f:12,reps:"×7",steps:[
+  "Stand with feet together, arms at the sides.",
+  "Rise up onto the balls of the feet, lifting the crown.",
+  "Hold briefly, then drop the heels lightly to the ground with a gentle jolt.",
+  "Repeat seven times."],
+  cue:"Light and controlled. Skip the jolt if your knees or back object, and just lower slowly.", w:"Even, on the balls of the feet"},
+ {n:9,s:2,name:"Closing",cn:"收勢",f:12,steps:[
+  "Circle the arms out and up to hip level, then bring the palms to rest over the lower belly.",
+  "Stand quietly for a few breaths.",
+  "Lower the arms to the sides."],
+  cue:"Notice how the body feels compared to when you started.", w:"Even"}
+];
+
+// ---------- DATA: Learning path ----------
+const PHASES = [
+ {id:1,title:"Phase I · Center & Root",sub:"Where you are now. Already built."},
+ {id:2,title:"Phase II · Structure",sub:"Make the frame correct so energy can travel. Includes aligning the pillars."},
+ {id:3,title:"Phase III · Connection",sub:"Make the whole body move as one piece."},
+ {id:4,title:"Phase IV · Intent & Energy",sub:"Mind leads, energy follows. This is where directing energy lives."}
+];
+const LAYERS = [
+ {id:1,p:1,title:"Move from the center",term:"Dantian 丹田",ess:null,
+  what:"The lower belly is the hub. The limbs move because the center moves.",
+  cue:"Belly turns, hands follow.",drill:"Commencement, Cloud Hands",
+  sign:"When the center stops, the hands stop.",miss:"Arms waving on their own."},
+ {id:2,p:1,title:"Feel the feet, shift the weight",term:"Fen Xu Shi 分虛實",ess:4,
+  what:"Distinguish empty and full. Always know which leg holds you.",
+  cue:"Which foot is full right now?",drill:"Parting the Horse's Mane, Brush Knee",
+  sign:"You could lift the empty foot at any moment without wobbling.",miss:"Stepping before the weight has fully left that foot."},
+ {id:3,p:1,title:"Chunk center + feet",term:"One awareness",ess:null,
+  what:"Hold layers 1 and 2 as a single feeling instead of two checks.",
+  cue:"Feet press, center turns, one event.",drill:"Whole form, first pass",
+  sign:"Weight shift and waist turn arrive together.",miss:"Switching attention back and forth."},
+ {id:4,p:2,title:"Suspend the crown, align the pillars",term:"Xu Ling Ding Jin 虛靈頂勁 · Li Shen Zhong Zheng 立身中正",ess:1,
+  what:"Central pillar: crown, spine, and perineum on one plumb line. Leg pillars: hip over knee over foot, knee tracking the toes.",
+  cue:"Head hangs from a thread, tailbone drops, knees point where the toes point.",drill:"Repulse the Monkey, Single Whip, Golden Rooster",
+  sign:"No forward lean in the bow stance. Front knee never passes the toes.",miss:"Chin jutting, leaning to reach, knee collapsing inward."},
+ {id:5,p:2,title:"Sink the shoulders, drop the elbows",term:"Chen Jian Zhui Zhou 沉肩墜肘",ess:5,
+  what:"The shoulders stay down and the elbows hang, so the arms connect to the torso.",
+  cue:"Elbows heavier than hands.",drill:"Grasp the Bird's Tail (Push), Cloud Hands",
+  sign:"Shoulders stay down when the arms rise to shoulder height.",miss:"Shoulders creeping up, elbows locking straight."},
+ {id:6,p:2,title:"Hollow the chest, raise the back",term:"Han Xiong Ba Bei 含胸拔背",ess:2,
+  what:"Soften the sternum and widen the upper back so the arms are powered by the back, not the chest.",
+  cue:"Soften the breastbone, widen between the shoulder blades.",drill:"Ward Off, Press, Fan Through the Back",
+  sign:"The upper back feels round and full, like a shield.",miss:"Puffing the chest out, or slumping."},
+ {id:7,p:2,title:"Relax the waist and kua",term:"Song Yao 鬆腰 · Kua 胯",ess:3,
+  what:"The waist is the axle; turns happen at the hip creases, not the knees.",
+  cue:"Fold at the hip crease. The waist steers.",drill:"Brush Knee, Turn-Deflect-Parry-Punch",
+  sign:"Knees stay quiet when you turn; turning happens in the hips.",miss:"Twisting the knee, or turning only the shoulders."},
+ {id:8,p:3,title:"Upper and lower follow each other",term:"Shang Xia Xiang Sui 上下相隨",ess:7,
+  what:"The three external harmonies: hand with foot, elbow with knee, shoulder with hip.",
+  cue:"The hand arrives when the weight arrives.",drill:"Brush Knee, Fair Lady Works at Shuttles",
+  sign:"Hands finish the same moment the stance finishes.",miss:"Hands finishing early or late."},
+ {id:9,p:3,title:"Unite inner and outer",term:"Nei Wai Xiang He 內外相合 · Opening & Closing",ess:8,
+  what:"Mind, breath, and body open and close together. Opening expands everywhere; closing gathers everywhere.",
+  cue:"Open everything together, close everything together.",drill:"Commencement, White Crane, Cross Hands",
+  sign:"You can name whether you are opening or closing at any moment.",miss:"Arms opening while the mind wanders."},
+ {id:10,p:3,title:"Continuous, unbroken",term:"Xiang Lian Bu Duan 相連不斷",ess:9,
+  what:"Like drawing silk from a cocoon: no stops, no jerks, even speed through transitions.",
+  cue:"Never stop, never rush.",drill:"One full section at a time, especially transitions",
+  sign:"Even tempo between moves, not only inside them.",miss:"Pausing at the end of each posture."},
+ {id:11,p:3,title:"Release (Song)",term:"Song 鬆",ess:null,
+  what:"Release tension while keeping the frame. Soft tissue hangs on the skeleton; weight sinks through the feet.",
+  cue:"Release, do not collapse.",drill:"5 minutes standing (Wuji), then the form",
+  sign:"Feeling heavier through the feet without losing alignment.",miss:"Going limp and losing Layer 4."},
+ {id:12,p:4,title:"Use mind, not force",term:"Yong Yi Bu Yong Li 用意不用力",ess:6,
+  what:"Intention starts each movement; muscles do the minimum.",
+  cue:"Intention first, body follows.",drill:"Whole form at half speed, eyes leading",
+  sign:"Same shapes with less effort.",miss:"Muscling through the postures."},
+ {id:13,p:4,title:"Breath follows movement",term:"Natural breathing",ess:null,
+  what:"Let breath match open and close: inhale rising or opening, exhale sinking or closing. Learn it in the Eight Brocades first.",
+  cue:"Never hold the breath.",drill:"Eight Brocades, then Commencement and Closing",
+  sign:"Breath and movement sync without forcing.",miss:"Forcing long breaths to fit the move."},
+ {id:14,p:4,title:"Peng: the buoyant frame",term:"Peng 掤 · Lu 捋 · Ji 擠 · An 按",ess:null,
+  what:"Peng is the springy, inflated quality in the arms, like a ball. The four primary energies all live in Grasp the Bird's Tail.",
+  cue:"Arms like an inflated ball: springy, not stiff, not limp.",drill:"Grasp the Bird's Tail, both sides",
+  sign:"You can name which energy you are expressing in each part.",miss:"Collapsed arms (no Peng) or rigid arms (force)."},
+ {id:15,p:4,title:"Direct energy: root to fingers",term:"The Tai Chi Classic chain",ess:null,
+  what:"Rooted in the feet, issued through the legs, steered by the waist, expressed in the fingers. Energy travels as one wave.",
+  cue:"Push the floor; it arrives in the palm.",drill:"Push in Bird's Tail, Punch, Apparent Close-Up",
+  sign:"Pushes feel driven from the back foot, not the shoulders.",miss:"Power starting in the arms."},
+ {id:16,p:4,title:"Stillness in motion",term:"Dong Zhong Qiu Jing 動中求靜",ess:10,
+  what:"The body moves, the mind stays still. All previous layers held lightly in one quiet awareness.",
+  cue:"Body moves, mind stays still.",drill:"Full form slowly, soft eyes",
+  sign:"You finish calmer than you started.",miss:"Mentally checking a list during the form."}
+];
+
+// ---------- DATA: Concept library ----------
+const CATS = [
+ {id:"center",name:"Center & Waist"},{id:"feet",name:"Feet & Root"},{id:"align",name:"Alignment & Structure"},
+ {id:"relax",name:"Relax & Sink"},{id:"connect",name:"Connection"},{id:"quality",name:"Movement Quality"},
+ {id:"mind",name:"Mind, Eyes & Breath"},{id:"energy",name:"Energy & Intent"}
+];
+const CONCEPTS = [
+ {id:"dantian",c:"center",lv:1,name:"Move from the center",term:"Dantian 丹田",
+  what:"The lower belly, about two inches below the navel, is the hub. Every movement starts there.",
+  how:["Rest one hand on your lower belly for a slow pass of Cloud Hands.","Start each turn from the belly before the hands move.","Let the hands lag slightly, like a rope pulled from the center."],
+  cue:"Belly first",feel:"The hands stop the instant the center stops.",moves:"Commencement, Cloud Hands",pairs:["waist","ripple","bubbling"]},
+ {id:"waist",c:"center",lv:1,name:"The waist is the commander",term:"Yao 腰 · Tai Chi Classic",
+  what:"The classic chain: rooted in the feet, steered by the waist, expressed in the hands. The waist is the steering wheel.",
+  how:["Hold your hands still in front of you and turn only the waist; the hands ride along.","Do Brush Knee with passive arms and let the waist turn place them.","Check your belt buckle: it points where the movement is going."],
+  cue:"Belt buckle steers",feel:"Your arms feel light, like they are being carried.",moves:"Brush Knee, Cloud Hands, Turn-Deflect-Parry-Punch",pairs:["dantian","kua","push"]},
+ {id:"kua",c:"center",lv:2,name:"Fold the kua",term:"Kua 胯 (hip crease)",
+  what:"The kua is the crease where the thigh meets the pelvis. Sitting and turning happen here, which keeps the knees safe.",
+  how:["Place the edges of your hands in both hip creases.","Sit back as if lowering onto a high stool; feel the creases fold around your hands.","Turn by folding one crease and opening the other, knees still."],
+  cue:"Fold, don't twist",feel:"Turns feel smooth and your knees feel quiet.",moves:"Sit-backs in Grasp the Bird's Tail, Needle at Sea Bottom",pairs:["waist","legpillars","emptyfull"]},
+ {id:"ripple",c:"center",lv:2,name:"One part moves, all parts move",term:"Yi Dong Wu You Bu Dong 一動無有不動",
+  what:"Movement starts at the center and ripples out to the hands, feet, and head, like rings from a stone dropped in a pond. Nothing stays frozen.",
+  how:["Start a slow waist turn and notice which parts are not moving.","Let the turn travel outward: hips, ribs, shoulders, elbows, hands, fingertips.","In the form, find any parked part (often the free hand or head) and let it join."],
+  cue:"Ripple out",feel:"No part of you is ever just waiting.",moves:"Parting the Horse's Mane, Fair Lady Works at Shuttles",pairs:["dantian","pearls","silk"]},
+ {id:"emptyfull",c:"feet",lv:1,name:"Distinguish empty and full",term:"Fen Xu Shi 分虛實 · Essential #4",
+  what:"At every moment one leg is full (carrying weight) and one is empty. Clear weighting makes Tai Chi light and agile.",
+  how:["Shift slowly in a bow stance, counting 0 to 100% weight on the front leg.","Never step until the stepping foot is fully empty.","Pause anywhere in the form and lift the empty foot an inch."],
+  cue:"Which foot is full?",feel:"The empty foot could lift at any moment.",moves:"Parting the Horse's Mane, Repulse the Monkey",pairs:["cat","bubbling","scale"]},
+ {id:"bubbling",c:"feet",lv:1,name:"Root through the bubbling well",term:"Yongquan 湧泉",
+  what:"The bubbling well is the point just behind the ball of the foot. Keep weight over it rather than back in the heels, and sink through it.",
+  how:["Rock gently forward and back until weight centers just behind the ball of the foot.","Imagine roots growing down from that point.","On each weight shift, feel the full foot press down through it."],
+  cue:"Roots from the sole",feel:"Feet feel wide and heavy, toes relaxed.",moves:"Every bow stance, Golden Rooster",pairs:["push","emptyfull","sinkqi"]},
+ {id:"cat",c:"feet",lv:1,name:"Walk like a cat",term:"Mai Bu Ru Mao Xing 邁步如貓行",
+  what:"Step softly and silently, placing the foot before committing weight to it. A step is a test, not a fall.",
+  how:["Sink fully onto the standing leg first.","Place the stepping heel (or toes when stepping back) with zero weight, like testing thin ice.","Only then roll the weight in smoothly."],
+  cue:"Place, then commit",feel:"You could take the step back without wobbling.",moves:"Brush Knee, Repulse the Monkey",pairs:["emptyfull","kua","silk"]},
+ {id:"scale",c:"feet",lv:2,name:"Stand like a balanced scale",term:"Classic: avoid double-weighting",
+  what:"The classic says stand like a balanced scale and move like a turning wheel. Sinking to one side lets movement flow; being stuck evenly on both feet makes it sluggish.",
+  how:["Notice moments where you are 50/50 and stuck, often mid-turn.","Commit slightly more to one side so the turn can flow.","Keep the torso level like a scale beam while the weight moves under it."],
+  cue:"Beam level, weight clear",feel:"Turns never stall.",moves:"Cloud Hands, Single Whip transitions",pairs:["emptyfull","wheel","plumb"]},
+ {id:"push",c:"feet",lv:2,name:"Push the floor",term:"Ground force",
+  what:"Forward movement comes from the back foot pressing into the floor, not from the front leg pulling or the arms pushing.",
+  how:["In a bow stance, press the back foot slowly into the floor.","Let that pressure travel up the leg and turn the hips forward.","The hands move last and arrive with the weight."],
+  cue:"Floor first",feel:"Pushes feel effortless in the arms.",moves:"Push in Grasp the Bird's Tail, Brush Knee",pairs:["rootfingers","waist","bubbling"]},
+ {id:"crown",c:"align",lv:1,name:"Suspend the crown",term:"Xu Ling Ding Jin 虛靈頂勁 · Essential #1",
+  what:"The head lifts as if hanging from a thread at the crown: alert, not stiff. The chin tucks slightly.",
+  how:["Touch the top-back of your head and imagine a thread lifting it.","Let the chin drop a little so the back of the neck lengthens.","Keep the eyes level through the whole form."],
+  cue:"Hang from a thread",feel:"Your neck feels long and your head light.",moves:"High Pat on Horse, Golden Rooster",pairs:["tailbone","plumb","eyes"]},
+ {id:"tailbone",c:"align",lv:1,name:"Center the tailbone",term:"Wei Lü Zhong Zheng 尾閭中正",
+  what:"The tailbone drops straight down in line with the crown, so the lower back is neither arched nor hard-tucked.",
+  how:["Put a hand on your lower back and notice any arch.","Let the tailbone hang heavy toward the floor as the knees bend.","Pair it with the crown: one lifts, one drops, the spine gently stretches between."],
+  cue:"Crown up, tail down",feel:"Your lower back feels long and full.",moves:"Commencement, Snake Creeps Down",pairs:["crown","plumb","sinkqi"]},
+ {id:"plumb",c:"align",lv:1,name:"Central pillar",term:"Li Shen Zhong Zheng 立身中正",
+  what:"The body stays centered and upright, crown over perineum like a plumb line. Even in a bow stance the torso does not lean.",
+  how:["Picture a plumb line from your crown to the floor.","In each bow stance, check that you have not leaned past it.","Move the whole pillar forward and back on the legs instead of tilting it."],
+  cue:"Move the pillar, don't tilt it",feel:"You never feel like you're reaching.",moves:"Single Whip, Fan Through the Back",pairs:["crown","legpillars","scale"]},
+ {id:"legpillars",c:"align",lv:1,name:"Leg pillars",term:"Hip · knee · foot alignment",
+  what:"Each leg is a pillar: hip over knee over foot, the knee tracking the toes and never passing them.",
+  how:["In a bow stance, look down: the front knee should cover your laces, not your toes.","Check that the knee points the same way as the toes, never caving in.","Before turning, pivot the empty foot first so the knee doesn't twist."],
+  cue:"Knee follows toes",feel:"Your knees feel safe and strong.",moves:"Every bow stance, Repulse the Monkey",pairs:["kua","plumb","emptyfull"]},
+ {id:"chest",c:"align",lv:2,name:"Hollow the chest, raise the back",term:"Han Xiong Ba Bei 含胸拔背 · Essential #2",
+  what:"Soften the breastbone and let the upper back widen and round slightly, so the arms are powered from the back.",
+  how:["Hug a large tree and feel the shoulder blades spread apart.","Let the breastbone soften without slumping.","Keep that wide back while the arms move."],
+  cue:"Wide back, soft chest",feel:"Your upper back feels like a shield.",moves:"Ward Off, Press, Cross Hands",pairs:["shoulders","bows","peng"]},
+ {id:"shoulders",c:"align",lv:1,name:"Sink shoulders, drop elbows",term:"Chen Jian Zhui Zhou 沉肩墜肘 · Essential #5",
+  what:"Shoulders stay down and elbows hang, connecting the arms to the torso instead of floating them from the neck.",
+  how:["Shrug up, then let the shoulders fall and stay there.","Imagine small weights hanging from each elbow.","As the arms rise in Commencement, keep the shoulders from coming along."],
+  cue:"Elbows heavy",feel:"Your arms stay up without neck tension.",moves:"Commencement, Cloud Hands, Push",pairs:["song","wrist","chest"]},
+ {id:"wrist",c:"align",lv:2,name:"Seat the wrist, alive hands",term:"Zuo Wan 坐腕 · Fair Lady's Hand",
+  what:"The wrist settles gently so the palm faces where it travels, fingers relaxed and slightly spread. Neither limp nor rigid.",
+  how:["Hold a palm forward; let the wrist settle slightly without cocking it hard.","Relax the fingers with a little space between them, palm slightly hollow.","Feel a mild fullness in the center of the palm (the Laogong point)."],
+  cue:"Soft palms, alive fingers",feel:"Your hands feel warm and full.",moves:"Brush Knee push, Apparent Close-Up",pairs:["shoulders","extend","pearls"]},
+ {id:"bows",c:"align",lv:3,name:"Five bows",term:"Spine, two arms, two legs",
+  what:"The body is five bows: the spine, both arms, and both legs, each held as a gentle arc. Keeping them unbroken stores elastic power.",
+  how:["Find the arc in each arm: no straight lock, no collapse.","Find the leg bows: knees soft, never locked.","Spine bow: crown up, tailbone down, a gentle stretch between. Check all five at the end of each posture."],
+  cue:"No bow broken",feel:"Your body feels springy, not stiff.",moves:"Single Whip, Grasp the Bird's Tail",pairs:["peng","store","crown"]},
+ {id:"armpits",c:"align",lv:2,name:"Space under the arms",term:"Rounded arms",
+  what:"Leave about a fist of space in each armpit and keep every arm shape rounded, so the shoulders stay open.",
+  how:["Imagine a small ball under each armpit.","When the arms come close to the body, don't squeeze the ball.","Round every arm shape as if holding a large ball."],
+  cue:"Ball under the arm",feel:"Arms feel connected but free.",moves:"Holding the ball, Cloud Hands",pairs:["shoulders","peng","bows"]},
+ {id:"song",c:"relax",lv:1,name:"Release (Song)",term:"Song 鬆",
+  what:"Song is release without collapse: the muscles let go while the skeleton keeps the shape. Many teachers say Tai Chi begins here.",
+  how:["Stand still and scan top to bottom, releasing each area on an exhale.","Keep the posture's shape while releasing; don't sag.","In the form, let go of any muscle not needed for the current shape."],
+  cue:"Release, don't collapse",feel:"Heavier through the feet, lighter on top.",moves:"Standing, then any move",pairs:["sinkqi","pearls","shoulders"]},
+ {id:"sinkqi",c:"relax",lv:2,name:"Sink the qi to the dantian",term:"Qi Chen Dan Tian 氣沉丹田",
+  what:"Breath and attention settle low in the belly instead of the chest. Your center of gravity feels low and stable.",
+  how:["Breathe naturally and let each exhale settle lower into the belly.","Feel your weight drop from the chest into the pelvis.","Keep that low feeling through every weight shift."],
+  cue:"Settle low",feel:"Stable and calm, chest quiet.",moves:"Commencement, Cross Hands, Closing",pairs:["song","breath","bubbling"]},
+ {id:"pearls",c:"relax",lv:2,name:"Joints like a string of pearls",term:"Tai Chi Classic",
+  what:"The classic says all parts are linked as if threaded together like a string of pearls: each joint loose, all joints connected.",
+  how:["Gently shake out the wrists, elbows, and shoulders before practice.","In a slow move, feel each joint open slightly, like beads with space between them.","Let movement pass along the string from center to fingertips."],
+  cue:"Loose joints, one string",feel:"Movement flows through the joints without catching.",moves:"Parting the Horse's Mane, Fair Lady Works at Shuttles",pairs:["song","ripple","silk"]},
+ {id:"face",c:"relax",lv:1,name:"Soft face, tongue up",term:"Relaxed jaw · tongue on palate",
+  what:"Many teachers ask for a relaxed face, an unclenched jaw, and the tongue lightly touching the roof of the mouth.",
+  how:["Unclench the jaw and let the teeth part slightly.","Rest the tongue tip lightly behind the upper front teeth.","Soften the eyes and forehead; a faint smile is fine."],
+  cue:"Soft face",feel:"Tension drains down out of the face.",moves:"Whole form",pairs:["song","stillness","breath"]},
+ {id:"harmonies",c:"connect",lv:2,name:"Upper and lower follow",term:"Shang Xia Xiang Sui 上下相隨 · Essential #7",
+  what:"The three external harmonies: hand with foot, elbow with knee, shoulder with hip. Upper and lower body arrive together.",
+  how:["In Brush Knee, watch the pushing hand and the front knee finish at the same moment.","Elbow with knee: when the knee bends, the elbow drops.","Shoulder with hip: keep them stacked as you turn."],
+  cue:"Arrive together",feel:"Each posture lands as one event.",moves:"Brush Knee, Fair Lady Works at Shuttles, Single Whip",pairs:["cross","waist","innerouter"]},
+ {id:"openclose",c:"connect",lv:2,name:"Opening and closing",term:"Kai He 開合",
+  what:"Every move alternates opening (expanding, separating) and closing (gathering, condensing). The whole body opens and closes together.",
+  how:["Label each part of a move as open or close.","On opening, let the back, chest, and joints all expand a little.","On closing, gather everything toward the center at once."],
+  cue:"All open, all close",feel:"A gentle pulse runs through the form.",moves:"Commencement, White Crane, Cross Hands",pairs:["breath","innerouter","chest"]},
+ {id:"cross",c:"connect",lv:3,name:"Cross-body connection",term:"Opposite hand and foot",
+  what:"Power links diagonally: left hand to right foot and right hand to left foot, crossing through the center like a figure 8.",
+  how:["In Brush Knee, feel a line from the pushing hand to the opposite back foot.","Press that back foot and feel it reach the palm through your center.","Find the same diagonal in Repulse the Monkey and Fan Through the Back."],
+  cue:"Hand to opposite foot",feel:"Pushes feel connected through your center.",moves:"Brush Knee, Repulse the Monkey",pairs:["harmonies","push","bows"]},
+ {id:"innerouter",c:"connect",lv:2,name:"Unite inner and outer",term:"Nei Wai Xiang He 內外相合 · Essential #8",
+  what:"Mind, breath, and body work together. The outer shape is matched by inner attention instead of running on autopilot.",
+  how:["Before each move, have a clear picture of where it is going.","Keep attention inside the body, not on outside thoughts.","When the mind wanders, slow down until it comes back."],
+  cue:"Mind with the body",feel:"You are fully present for each move.",moves:"Whole form",pairs:["mind","openclose","breath"]},
+ {id:"silk",c:"quality",lv:1,name:"Drawing silk",term:"Yun Dong Ru Chou Si 運動如抽絲 · Essential #9",
+  what:"Move as if drawing silk from a cocoon: slow, even, continuous. Pull too fast and it snaps; stop and it sags.",
+  how:["Choose one tempo and keep it through the whole form.","Watch the transitions between moves, where most people speed up or pause.","Imagine a silk thread from your fingertips that must stay taut and unbroken."],
+  cue:"Never stop, never jerk",feel:"No seams between postures.",moves:"Every transition",pairs:["river","ripple","cat"]},
+ {id:"river",c:"quality",lv:2,name:"Still as a mountain, move like a river",term:"Tai Chi Classic",
+  what:"The classic pairs mountain stillness with river movement. The base is stable while the movement flows on top of it.",
+  how:["Before starting, stand like a mountain for a few breaths.","Let movement flow like water: steady, never forced.","Keep the mountain in the legs and pelvis while the river moves the arms."],
+  cue:"Mountain below, river above",feel:"Stable and fluid at the same time.",moves:"Cloud Hands, whole form",pairs:["silk","stillness","bubbling"]},
+ {id:"wheel",c:"quality",lv:3,name:"Circles and spirals",term:"Silk reeling · turning wheel",
+  what:"Movements follow circles and spirals. The forearms rotate as they travel and the body turns like a wheel around its vertical axis.",
+  how:["In Cloud Hands, trace full circles with each hand.","Notice the forearms rotating as the palms turn in and out.","Feel the spiral run from the waist through the arms to the palms."],
+  cue:"Everything turns",feel:"Movements feel like curves, never straight lines.",moves:"Cloud Hands, Rollback in Grasp the Bird's Tail",pairs:["waist","silk","scale"]},
+ {id:"handsyy",c:"quality",lv:2,name:"Full and empty hands",term:"Yin and yang in the arms",
+  what:"Like the legs, the hands take turns being substantial (expressing) and insubstantial (supporting). They never do the same job at once.",
+  how:["In each posture, name which hand is expressing and which supports.","Fill the expressing hand with intention; keep the other soft.","Notice it often crosses with the legs: full right leg, full left hand."],
+  cue:"One hand speaks",feel:"Your hands feel clear and purposeful.",moves:"White Crane, Brush Knee, Single Whip",pairs:["emptyfull","cross","extend"]},
+ {id:"mind",c:"mind",lv:2,name:"Use mind, not force",term:"Yong Yi Bu Yong Li 用意不用力 · Essential #6",
+  what:"Intention starts the movement and the muscles do the minimum. Attention replaces effort.",
+  how:["Before moving a hand, picture the movement first.","Use only the muscle needed to hold the shape.","If a move feels effortful, slow it and reduce force until it flows."],
+  cue:"Think it, then let it happen",feel:"Same shapes, less effort.",moves:"Whole form at half speed",pairs:["eyes","extend","song"]},
+ {id:"eyes",c:"mind",lv:1,name:"Eyes lead",term:"Yan Shen 眼神 (eye spirit)",
+  what:"The eyes follow and slightly anticipate the leading hand or direction of travel, keeping the head and spirit engaged.",
+  how:["In Cloud Hands, let the eyes follow the upper hand.","In each posture, look past the expressing hand toward the horizon.","Keep the gaze soft and wide, not staring."],
+  cue:"Look where you're going",feel:"The head turns naturally with the waist.",moves:"Cloud Hands, Parting the Horse's Mane",pairs:["crown","mind","extend"]},
+ {id:"breath",c:"mind",lv:2,name:"Breathe with open and close",term:"Natural breathing",
+  what:"Breathe naturally through the nose. As practice settles, breath tends to match movement: inhale rising or opening, exhale sinking or closing.",
+  how:["Start with Commencement: inhale as the arms rise, exhale as they sink.","Never hold or force the breath to fit a move.","If breath and movement fight, let the breath win and move at its pace."],
+  cue:"Never hold the breath",feel:"Breath and movement sync on their own.",moves:"Commencement, Closing, Eight Brocades",pairs:["openclose","sinkqi","face"]},
+ {id:"stillness",c:"mind",lv:3,name:"Stillness in motion",term:"Dong Zhong Qiu Jing 動中求靜 · Essential #10",
+  what:"The body moves while the mind stays quiet. This is the meditation-in-motion goal.",
+  how:["Begin and end with a minute of standing stillness.","During the form, rest attention on the whole body instead of a checklist.","When thoughts appear, return to the feeling of your feet."],
+  cue:"Body moves, mind still",feel:"You finish calmer than you started.",moves:"Whole form, slowly",pairs:["river","face","innerouter"]},
+ {id:"peng",c:"energy",lv:2,name:"Peng: the buoyant frame",term:"Peng 掤 · with Lu, Ji, An",
+  what:"Peng is the springy, outward-expanding quality in the arms and body, like an inflated ball. It underlies the four energies of Grasp the Bird's Tail: Ward Off, Rollback, Press, Push.",
+  how:["Hold the ball shape and imagine it slightly inflating.","Keep that springiness through every move, never collapsing or locking.","Name each energy as you do Grasp the Bird's Tail."],
+  cue:"Arms like a beach ball",feel:"Arms are springy, neither stiff nor limp.",moves:"Grasp the Bird's Tail, both sides",pairs:["bows","chest","armpits"]},
+ {id:"rootfingers",c:"energy",lv:2,name:"Root to fingertips",term:"Tai Chi Classic chain",
+  what:"Energy is rooted in the feet, issued through the legs, steered by the waist, and expressed in the fingers, traveling as one wave.",
+  how:["Pick one push or punch.","Trace it slowly: foot presses, leg drives, waist turns, arm extends, fingers fill.","Gradually smooth it out while keeping the order."],
+  cue:"Feet to fingers, one wave",feel:"Your hand feels driven from the ground.",moves:"Push, Turn-Deflect-Parry-Punch, Apparent Close-Up",pairs:["push","waist","extend"]},
+ {id:"store",c:"energy",lv:3,name:"Store like a bow, release like an arrow",term:"Tai Chi Classic",
+  what:"The classic describes storing energy like drawing a bow and releasing it like an arrow. Sitting back stores; shifting forward releases.",
+  how:["On each sit-back, feel the back leg and spine load like a drawn bow.","Notice the fullest point of the load without stopping the movement.","Release forward smoothly, letting the stored stretch carry you."],
+  cue:"Sit back to load",feel:"Forward moves feel powered by the sit-back.",moves:"Grasp the Bird's Tail, Apparent Close-Up",pairs:["bows","push","peng"]},
+ {id:"extend",c:"energy",lv:2,name:"Extend intent past the hands",term:"Directing energy",
+  what:"Intention projects past the fingertips toward a target instead of stopping at the skin. This is how most teachers describe directing energy.",
+  how:["In a push, imagine your intention reaching a wall across the room.","Keep the arms relaxed; only the attention extends.","Draw the intention back in during closing moves."],
+  cue:"Reach past the fingers",feel:"Fingertips feel warm, full, or tingly.",moves:"Brush Knee, Single Whip, Fan Through the Back",pairs:["mind","eyes","rootfingers"]}
+];
+const COMBOS = [
+ {n:"Your base + root",ids:["dantian","emptyfull","bubbling"],why:"Builds on what you already do (center and weight) and adds a clear root under the full foot."},
+ {n:"Plumb and pillars",ids:["crown","tailbone","legpillars"],why:"The central pillar plus the leg pillars."},
+ {n:"Soft frame",ids:["song","shoulders","pearls"],why:"A relaxed body that keeps its shape."},
+ {n:"Whole-body wave",ids:["push","waist","rootfingers"],why:"Directs energy from the ground to the hands."},
+ {n:"Silk flow",ids:["silk","waist","eyes"],why:"Smooth, continuous flow led by the waist and eyes."},
+ {n:"Breathing pulse",ids:["openclose","breath","sinkqi"],why:"Breath, opening and closing, and a low center together."},
+ {n:"Cat steps",ids:["cat","emptyfull","kua"],why:"Clean, soft stepping with safe knees."},
+ {n:"Harmonies",ids:["harmonies","cross","innerouter"],why:"Everything arrives together, inside and out."},
+ {n:"Elastic body",ids:["bows","peng","store"],why:"A springy structure that stores and releases."},
+ {n:"Quiet mind",ids:["mind","stillness","face"],why:"Meditation in motion."}
+];
+
+// ---------- DATA: Notes (reference) ----------
+const NOTES = [
+ {id:"facing",t:"Facing directions",body:"Directions use a clock face. You start facing 12:00 and the form travels toward 9:00 (your left). The small clock on each move shows where you face. Corner moves (the kicks, Strike Ears, Fair Lady) angle about 45°. These are approximate; if Susan's video shows a different angle, follow her."},
+ {id:"reps",t:"Repeats and sides",body:"A label like ×3 L·R·L means do the move three times, leading left, then right, then left. In the Eight Brocades, do 6 repetitions per piece (3 per side where it alternates) and 7 bounces in the last piece."},
+ {id:"breath",t:"Breathing",body:"Breathe naturally through the nose. As a general guide, inhale as you rise or open, exhale as you sink or close. Never hold your breath or force a stretch. If breath and movement fight, let the breath win."},
+ {id:"pillars",t:"About \"pillars\"",body:"Teachers use this for two alignments. The central pillar is the plumb line from crown through spine to perineum. The leg pillars are hip over knee over foot, knee tracking the toes. Layer 4 trains both. If Susan means something more specific, adjust the cue to her wording."},
+ {id:"layers",t:"How the layers work",body:"Each layer is one thing to hold in awareness while you do the form. Work one new layer at a time, about 2 weeks each. Do the first pass of the form with your chunked layers, then a second pass focused on the new layer. When it feels automatic, chunk it in and move on."},
+ {id:"mix",t:"How the concept mix works",body:"Add up to 3 concepts. The app builds layered rounds through the 24-form: one concept per section, adding the next each round, until all three are held as one phrase. A good pattern: one concept you already own plus one new one. Level 1 is foundation, 2 is intermediate, 3 is advanced."},
+ {id:"saved",t:"Saved progress",body:"Your path progress, concept mix, practice logs, and color choice are saved in this browser only. They do not carry over between your phone and PC. See More, then My data, to view or copy your logs."},
+ {id:"safety",t:"Safety",body:"This app supplements your teacher. Stop any movement that causes pain, and check with your doctor if you have knee, back, or balance concerns."},
+ {id:"sources",t:"Sources and further study",body:"Susan Thompson's Yang 24 course, Yang Chengfu's Ten Essentials, the Tai Chi Classics, Ba Duan Jin (Health Qigong order), and the Six Harmonies.",links:[
+  ["Susan Thompson: Learn 24 Yang Style Tai Chi","https://taichisusan.thinkific.com/products/courses/Yang24"],
+  ["Yang Family Tai Chi: The Ten Essentials","https://yangfamilytaichi.com/?p=476"],
+  ["Baduanjin qigong (Wikipedia)","https://wikipedia.com/wiki/Baduanjin"],
+  ["The Six Harmonies","https://risingmoontaichi.squarespace.com/the-six-harmonies"]]}
+];
+
+
+// ================= APP (v3.0.0) =================
+const VERSION = '3.1.0';
+const PEEPS = {"calm":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 704 704\" fill=\"none\" shape-rendering=\"auto\"><g><g fill-rule=\"evenodd\" clip-rule=\"evenodd\"><path d=\"M705.3 1074a2351.1 2351.1 0 0 1-15.6-101c-1-7.7-2.5-16.4 2.7-22 7.3-8 14-14.8 14.8-26.2.8-10.7-2.8-22.4-5-32.8a809.4 809.4 0 0 0-17.3-64.7c-6.6-21.7-13.9-43.2-21.3-64.6-6.9-20-13.5-40.3-22.5-59.5-17-36.5-46-63.5-81.6-81.6-9-4.5-27-20.5-36.3-24-8.5-3.4-8.5 6.3-16.9 2.6-6.7-2.9-13-6.7-16.7-13.2-4-7-14.3-16.9-15.9-25-3.3-17.4.3-32.2-12-45.3a90 90 0 0 0-41.1-23.8c-33.7-9.3-78.5-2.8-98.8 28.5-9.7 14.9-13 33-26.2 45.1-11.4 10.7-8.8 18-23.6 23.4-.9.3-23.6-4.5-24.4-4.2-16.2-3.5-31.7 6.2-46.5 11.8a325.4 325.4 0 0 0-63 32.3 399.2 399.2 0 0 0-102.3 98.5 482.5 482.5 0 0 0-76.4 161c-1.7 6.4-3.5 13-1.5 19.4 1.7 5.3 5.4 9.2 9.8 12.4 6 4.3 18 7 17.7 15.7-.1 6.6-2.4 13.5-3.5 20-1.3 7.7-2.3 15.5-3.4 23.2-4.8 35.4-8.6 71-10.3 106.6a920 920 0 0 0-.5 106c.1 2.3.8 4.5 2 6.2-1 .4-1.2 2.4.1 2.7l2.7.5a12 12 0 0 0 7 2.4l5.5.2c19.3 4 38.6 7.9 58.1 10.8 23.8 3.5 47.6 6.3 71.5 8.7 49.2 4.8 98 3.2 147.1.6a1877 1877 0 0 1 147.4-2c49.2 1.4 98.4 3.5 147.6 4.4 55 1 110-.5 164.8-5 7.5-.5 12.2-6.5 10.7-14-8.9-44.7-19-89.1-27-134Z\" fill=\"#edb98a\"/><path d=\"m201 597.5 1.2-.4c14.5-5.7 29.6-14.8 45.4-11.4.5-.2 10.8 1.9 17.9 3.2l-6.7 7L247 598c40.7 67.1 88.8 100.7 144.3 100.7 55.5 0 97.7-33.6 126.4-100.7l4-1c.4 0 1 .2 1.5.4 9.3 3.6 27.4 19.6 36.3 24.1 35.6 18 64.5 45 81.6 81.6 8.7 18.6 15.2 38 21.8 57.5l.7 2c7.4 21.4 14.7 43 21.3 64.6 6.3 20.4 12 41 16.6 61.8l.7 2.9c2.2 10.4 5.8 22 5 32.8a29 29 0 0 1-3 10.7l-80.4 29 38.4 261.3c-35.1 1.5-70.3 2-105.5 1.3-49.2-.9-98.4-3-147.6-4.3-47.7-1.2-95.3-.7-143 1.7l-12 .6a946.3 946.3 0 0 1-139.5-1l-3.1-.3v-38.3l16.3-212.9-83-15.6-81.3-39.5a21.7 21.7 0 0 1-5.6-8.8c-1.9-6-.5-12 1-18l.5-1.3a492.8 492.8 0 0 1 76.4-161A399.3 399.3 0 0 1 138 629.7c19.8-13 40.9-23.9 63-32.3Z\" style=\"fill:var(--fb)\"/><path d=\"M232.2 584.6c5.1-.3 10.3.6 15.4 1 .4.1.6.8 0 .9-9 1.9-18 4.5-26.9 7.1l-3.8 1.2c-10 3-19.8 6-29.6 10-19.4 7.9-37.8 18.5-54.8 30.8C67.2 682.8 20 754.3-9.9 828.3a526 526 0 0 0-24.3 77c-.4 1.6-2 5.4-1 7 .7 1.3 3.6 2.1 5 2.9l4.5 2.3 25.2 12.9 2.3 1.1c38 18.6 78.4 34.4 121 35.5l.4-3.7a342 342 0 0 1 9.9-60c.3-1 1.6-.6 1.7.3 3 23.1 2 46.4 1 69.7-1.8 41-4.3 82.2-6.5 123.3-1.2 20.6-2.6 41-3.9 61.7-1.3 20.5-1.7 41.6-4.7 62-.6 4.6-6 7-10 6.6-4.4-.5-7.9-4.5-8-9 0-11.9 1.5-24 2.4-35.8l2.5-33.8c3.1-41.1 6.8-82.2 10.2-123.3a4771 4771 0 0 1 3.8-43.7C76.4 979.8 34.2 963-6.1 943.5c-.6 13.2-2 26.5-3.4 39.6-3.8 36.8-7.1 73.6-9.6 110.5a2254.2 2254.2 0 0 0-4.2 92.7l-.2 7c0 4.4-.5 8.5-4.3 11.7-3.7 3.3-8.9 3.5-12.6 0-5-4.6-4.2-10.9-4-17.1a1675.6 1675.6 0 0 1 1.8-47.2 1321 1321 0 0 1 10.5-109.5l2-14c3.5-26 7.5-52.7 15.5-77.9-3.1-1.5-6.2-3-9.3-4.7-5.5-2.7-11.2-5.4-16.6-8.4-4.2-2.5-7.9-5.8-9-10.8-1.4-5.5.6-11.5 2-16.9v-.4a502 502 0 0 1 26.6-80 523.2 523.2 0 0 1 67.8-117 353.8 353.8 0 0 1 88.7-83.3 239 239 0 0 1 53.8-25.7 142.6 142.6 0 0 1 42.8-7.5Zm90.1-66c6-6.5 18.1.2 15.2 8.8a108.2 108.2 0 0 1-34.7 52A79.4 79.4 0 0 1 247 598l1.7 2.4a321.1 321.1 0 0 0 46.1 52.6c36 31.2 84.8 48 132 36 37.1-9.4 69.8-38.8 79.4-76.2-1.3.6-3 .9-4.8.5-7.7-1.7-15.3-9.8-20.3-15.6-5.3-6.3-9.5-13-12.6-20.7-5.6-14-7.4-32.1.3-45.7 1-1.7 3-.7 3.3 1l.3 2.5c1.5 12.7 3.3 25 9.3 36.6a76 76 0 0 0 18.2 23.1c2.6 2 5.8 3.6 8.1 6l.5.4c.6-5 4.1-7.3 7.6-7.2 3.3.2 7.3 1.6 8.8 2.3l.1.1a341 341 0 0 1 65.1 42 259 259 0 0 1 88.4 129c7.5 25.3 11.8 51.4 16.3 77.4l2.8 16c4.2 23.9 8.9 48.4 18.4 70.7 2.5 5.7.6 11.1-5.5 13.4A1493 1493 0 0 1 688 953c3.7 16 6 32.5 8.7 48.5 6 34.1 13.2 68 19.4 102 3.2 17.5 6.1 35 9.3 52.3l4.7 25.2 2.4 13.6.1.7c.5 2.4 1 4.9.4 7.3-.8 2.7-2.9 4.6-4.8 6.6-1.6 1.6-3.8 1.6-5.7.7l-.7-.3c-3.4-1.6-6-3.2-7.3-7-.7-2.5-1-5.2-1.5-7.7a3535.6 3535.6 0 0 1-7.8-43.6l-1.6-9.1c-5.2-31.4-10.2-62.9-12.8-94.5-1-14-2.3-28.1-3.5-42.2l-.9-10.5c-1.1-13.3-2.5-27-2.7-40.5l-4.5 1.6L657 964c-5.5 2-12.5 6-18.4 5.2-2.9-.3-5-1.2-6.8-2.9 2 28.8 4.8 57.4 8.5 86a1965.7 1965.7 0 0 0 22 135c.6 3.2 1.4 6.4 1.9 9.6.5 3.7-.5 5.9-2.5 9-1.7 2.4-5 3.7-7.8 2-3.6-2.3-5.5-4.3-6.5-8.4-1-3.7-1.6-7.6-2.3-11.4a1654.2 1654.2 0 0 1-11.4-65.2c-7.8-52-12.7-104.4-15.2-156.8a1388 1388 0 0 1-1.4-77.8c0-13.3.5-26.6 1.4-39.9 1-13.4 3-26.5 4.8-39.8 0-.5.7-.5.7 0 .8 14.9 2.1 29.8 2.8 44.7.6 14.3.9 28.5 1.4 42.8.6 18.7 1.5 37.5 2.7 56.2a9.6 9.6 0 0 1 8.5-3.1c4.7-1 9.7-3.4 14.1-5l16.8-5.5 26.4-8.7a679 679 0 0 1-18-80.8l-2-12.3c-4-24.2-8.5-48.5-15.8-72a229.8 229.8 0 0 0-34.8-68.2 370.2 370.2 0 0 0-52.7-55.3C557 627 539.7 614 523 600c.1.9.2 2 0 3-3.5 25.9-17 50-35.8 67.9-37.7 36-93.6 43.4-142 26.5-46.7-16.3-88-55-102.6-102.8-.3-.8.8-1 1.3-.5l2.4 3.3c0-.4.2-.9.7-1a129 129 0 0 0 46.6-29.2 100.2 100.2 0 0 0 21.3-33.3l.4-1c1.7-5 3.2-10.2 7-14.2Z\" fill=\"#000\"/></g><g transform=\"matrix(.99789 0 0 1 156 62)\"><g fill-rule=\"evenodd\" clip-rule=\"evenodd\"><path d=\"M428.9 194.6C409.2 75.4 258.7 54 160.7 79c-1.8-22.9-16.3-43.1-34.3-56.5-76.6-55-167.2 38.5-149 119 3.2 24.5 22.7 52.4 50 48.2-34.3 65-47.7 196 28 236.5 7.2 5.2 8.4 15.7 14 22.5 9.2 10.9 48.1 24.8 69.2 13.6 6.6 6.1 14.2 12 23.2 14.1 46.1 37 113.5 45.3 169.7 30 34.6-5.8 70.5-21.4 88.3-53.3 15.1-24.3 8.2-52.8 1.2-78.4-3-14.2-4.9-28.4-6-42.8 2.4-2.9 2.5-6.8 3.1-10.5 2.7-12.8 8.5-24.7 11.4-37.5a215 215 0 0 0-.6-89.3\" fill=\"#edb98a\"/><path d=\"M1 65.5a88.2 88.2 0 0 1 83.8-48.2c34.2 2.5 60.3 26 66.3 64l.2 1.2.4 2.5-.4.1.2.3.3.5 1.3 2 .8 1 2.5 3.7.2.2.6.8 1-.4a246.5 246.5 0 0 1 166.4 1.4l1.6.6 1.5.6.8.2a126.1 126.1 0 0 1 76.6 59.1l.6 1 .5.9c16.3 28 24.7 62.6 24.1 97.3v1.3l-.1 1a98 98 0 0 1-7.2 27.2l-.6 1.4-.8 2.2-2.7 6.8-.7 1.7-7.7 20.1 1.5-20.2.3-7.2v-.6l.2-8.6v-1.9l.1-2.4v-1.2l.2-1.8v-.8A58.5 58.5 0 0 0 395 237l-.5-.5-.5-.5-.7-.7c-7.5-7.3-15-12.9-30.7-23.2l-.7-.4-9-6-3.5-2.2c-7.5-5-12.1-8.1-17-11.9l-1-.8-.8-.6a101 101 0 0 1-20-20.2l-.5-.7-1-1.4.8-1.5v-.8a32.4 32.4 0 0 0 .4-3.5v-1l-.2.5c-9.7 28-32.7 51.5-65.2 68.7l-1 .6-1 .5c-32 16.6-71.2 26-105.1 26.4h-2.1l-1-.7c-3-2.6-8.8.6-7.7 5.2 9.6 42.2 11.6 86 5.8 128.1l-.3 1.5v.1l-.2 1.2-.6 3.4-.3 2-1.2 8.3-.6 3.5-.2 1.4a66 66 0 0 1-9.5 27.1l-.5.7-.4.4-.5.5c-1 1-1.5 1.8-1.8 2.3v.2c1.5.6 4.6.5 7.2-.2l.3-.1.3-.1 2.1-.7 1.5 2 .4.6 2.7 3.6 1.2 1.6 2.9 3.7-2.6 1.8c-8.9 6-21.2 4.9-34.3-.8l-.5-.3h-.2a51.6 51.6 0 0 1-17-15.9l-.9-1-3-3.8-1.1-1.5-2.2-2.6-.2-.2-.8-1-.2-.3c-3.3-6.6-8-11-16.2-15.8l-1.2-.7-.8-.5c-20.9-14.5-33.3-37.4-38.5-67.1a266 266 0 0 1 .1-78.7l.2-1.4.2-1.5a201 201 0 0 1 21.8-68.7l.5-1.1.6-1-2.7-2-1-.9A36 36 0 0 0 33 187l-.3-.2-.3-.2v.1l-2-.2c-8.5-.9-16.8-4.5-23.6-10.1l-.6-.5-.5-.6a73.4 73.4 0 0 1-19.5-52.8A122 122 0 0 1 0 67.2l.5-.8.5-1Z\" fill=\"#4a312c\"/><path d=\"M427.3 255.3c-1.1 14.4-7.2 27.3-12.3 40.7.5-8 .3-16.2.8-24.4-6-51.5-76-65-103.2-104 1-2.2 1.4-21.9-2.6-16.3-15.8 68.8-109.3 103.3-173.3 103.5-4.8-4-14.4.2-12.6 8.2 9.5 42 11.6 85.8 5.5 128.5-3 15-3.4 33.2-12.4 46.1-9.6 9.2 2 9.9 8.3 7.8 1.7 2.5 3.6 5 5.5 7.3-9.2 6.3-22.5 2.9-31.9-1.3-10.5-5.6-16.5-16.3-24-25a40.9 40.9 0 0 0-18.6-17.6C11.5 378.2 12.6 311 19 262.5c18.8-144.4 179-214 307.7-163.9 69.4 17.8 102 89.6 100.5 156.7Zm-419-81.7C-19 146.2-13.4 98.4 3.8 66.9 38.3.9 136.6 3 148.4 82.9A214.4 214.4 0 0 0 30.8 183.5a42 42 0 0 1-22.4-9.8Zm420.6 21C409.2 75.5 258.7 54 160.7 79.1c-1.8-23-16.3-43.2-34.3-56.5-76.6-55.1-167.2 38.4-149 119 3.2 24.4 22.7 52.3 50 48.1-34.3 65-47.7 196 28 236.5 7.2 5.2 8.4 15.7 14 22.5 9.2 10.9 48.1 24.8 69.2 13.7 5 6 33.4 24.8 31.4 6.5-2.1-5-8.6-6.3-12.9-8.7-9-5-17-12-23-20.3 19.3-54.7 17.8-115.6 7-171.9 65-3.3 141.3-31.7 170-94.2 19.3 45.5 79.3 51.3 94.5 102.2 1 26.7-4.8 53-.6 79.7 1.2 26.2 15 52.2 7 78.2-22.3 56.7-102.8 65-156 62.6-12.6-1-23-7.8-33.4-14.3-6.2-3-13.6 3.2-9.8 9.8 14.5 20.3 44.5 22 67.4 21.4 59.7-3.6 145.9-21.2 149-94.9-2-29.1-13.4-57-14.3-86.6 2.5-2.8 2.6-6.8 3.2-10.4 2.7-12.9 8.5-24.8 11.4-37.6a215 215 0 0 0-.6-89.3Z\" fill=\"#000\"/></g></g><g transform=\"translate(315 248)\"><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M171 240.2a40.7 40.7 0 0 1-22.7 0c-6.9-2-13.8-6.3-18.9-12.1a27.4 27.4 0 0 1-7.2-18.2c0-.8.3-1.4.7-2a3.3 3.3 0 0 1 3.9-.8 174.4 174.4 0 0 0 3.7 4.3c6.1 7.7 12.1 13.4 21.4 15.4 5 1.2 10.1.7 14.8-1 5-1.8 9.4-5 13-9.1a7 7 0 0 1 5.2-2.6c2 0 4.1 1 5.7 2.4a8.8 8.8 0 0 1 2.6 5.8c0 1.9-.5 3.8-2.2 5.6a44.3 44.3 0 0 1-20 12.3Zm-.2-95.8c7.6 4.6 19 15.3 11 26.6-9.6 10-23.4-1.4-30.2-6.6-6.3-4-13.3 6.3-7.5 11 49 36.3 69-29.8 30.5-36.4-4.2-.8-5.8 4-3.8 5.4Zm-70.6-20.2a8.4 8.4 0 0 0-8.5-.7 27.5 27.5 0 0 0-9.8 9.8c-2 3.4-3.5 7.4-3.2 11.5 0 1-.3 1.6-.9 2.2-.4.4-1 .7-1.8.8-.6 0-1.3 0-2-.2-1-.4-1.6-1-1.8-1.6a23.8 23.8 0 0 1 1.2-17.6c3.2-7.6 9-14 12.8-16a21.4 21.4 0 0 1 20.7-.1c5.5 3 9 8 12.4 13l2.2 3.2c1.6 2 1.7 4.1 1.1 5.9-.6 2-2.3 3.6-4.3 4.5-2 .8-4.2 1-6.1 0-1.7-.6-3.2-2-4.1-4.3a23.1 23.1 0 0 0-8-10.4Zm123.2 8.6c-1.6.9-3 1.1-4.8.6-1-.3-2-1-2.8-1.7a5.6 5.6 0 0 1-1.5-2.8c-.6-2.7-2-5.2-4.1-6.8a8.2 8.2 0 0 0-6.5-1.7c-2.7.4-5.3 2.2-7 4.2-.6.7-1 1.4-1.5 2.2-.9 1.4-1.7 2.8-3 3.8-.4.4-1 .7-1.7.7l-.8-.1c-2.7-2.7-3.2-4.8-3.1-6.8 0-2 1-4.2 2.2-6.2 3.2-4.7 9.2-8.5 13.2-9.4 5.6-1.2 11 .2 15.5 3.3a22 22 0 0 1 9 13.7c.2 1.4 0 2.8-.4 4a5.6 5.6 0 0 1-2.7 3Zm-111-58.5c-3.3 3.2-7.3 3.7-11.2 4.1a53 53 0 0 0-37 20.4 74.6 74.6 0 0 0-3.2 4 28 28 0 0 1-1.5 2.7c-.5.9-.8 1.1-1 1.3l-1.3.2a2 2 0 0 1-1-.5c-1.7-1.5-2.2-3.8-2.2-6.3 0-3.9 1.5-8 2.8-10.7 3-6 7.2-12.3 12.2-16.8 5.7-5.1 12-9 19.2-11.7a39 39 0 0 1 14.6-3c3.5.2 6.8 1.2 9.6 3.8A8.4 8.4 0 0 1 115 68c0 2.3-.8 4.6-2.5 6.3Zm117.8 29.6c-.2.4-.5.6-.8.7a2 2 0 0 1-2-.3c-.4-.2-.6-.6-.7-1-2.2-9.7-6.4-16.9-15.6-21.5a66 66 0 0 0-14.6-5l-4.4-.7c-4.8-.7-9.5-1.5-12.6-5.3a10.2 10.2 0 0 1-2.2-8c.4-2.5 1.9-4.9 4.6-6.3 6.7-3.5 15 0 21.9 2.9l1.4.6A51 51 0 0 1 223 71.8c4 4.2 7.7 10.4 9.1 16.8 1.3 5.3 1 10.8-1.8 15.3Z\" fill=\"#000\"/></g><g transform=\"translate(279 400)\"></g><g transform=\"translate(179 343)\"></g><g transform=\"translate(203 303)\"></g></g></svg>","smile":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 704 704\" fill=\"none\" shape-rendering=\"auto\"><g><g fill-rule=\"evenodd\" clip-rule=\"evenodd\"><path d=\"M705.3 1074a2351.1 2351.1 0 0 1-15.6-101c-1-7.7-2.5-16.4 2.7-22 7.3-8 14-14.8 14.8-26.2.8-10.7-2.8-22.4-5-32.8a809.4 809.4 0 0 0-17.3-64.7c-6.6-21.7-13.9-43.2-21.3-64.6-6.9-20-13.5-40.3-22.5-59.5-17-36.5-46-63.5-81.6-81.6-9-4.5-27-20.5-36.3-24-8.5-3.4-8.5 6.3-16.9 2.6-6.7-2.9-13-6.7-16.7-13.2-4-7-14.3-16.9-15.9-25-3.3-17.4.3-32.2-12-45.3a90 90 0 0 0-41.1-23.8c-33.7-9.3-78.5-2.8-98.8 28.5-9.7 14.9-13 33-26.2 45.1-11.4 10.7-8.8 18-23.6 23.4-.9.3-23.6-4.5-24.4-4.2-16.2-3.5-31.7 6.2-46.5 11.8a325.4 325.4 0 0 0-63 32.3 399.2 399.2 0 0 0-102.3 98.5 482.5 482.5 0 0 0-76.4 161c-1.7 6.4-3.5 13-1.5 19.4 1.7 5.3 5.4 9.2 9.8 12.4 6 4.3 18 7 17.7 15.7-.1 6.6-2.4 13.5-3.5 20-1.3 7.7-2.3 15.5-3.4 23.2-4.8 35.4-8.6 71-10.3 106.6a920 920 0 0 0-.5 106c.1 2.3.8 4.5 2 6.2-1 .4-1.2 2.4.1 2.7l2.7.5a12 12 0 0 0 7 2.4l5.5.2c19.3 4 38.6 7.9 58.1 10.8 23.8 3.5 47.6 6.3 71.5 8.7 49.2 4.8 98 3.2 147.1.6a1877 1877 0 0 1 147.4-2c49.2 1.4 98.4 3.5 147.6 4.4 55 1 110-.5 164.8-5 7.5-.5 12.2-6.5 10.7-14-8.9-44.7-19-89.1-27-134Z\" fill=\"#edb98a\"/><path d=\"m201 597.5 1.2-.4c14.5-5.7 29.6-14.8 45.4-11.4.5-.2 10.8 1.9 17.9 3.2l-6.7 7L247 598c40.7 67.1 88.8 100.7 144.3 100.7 55.5 0 97.7-33.6 126.4-100.7l4-1c.4 0 1 .2 1.5.4 9.3 3.6 27.4 19.6 36.3 24.1 35.6 18 64.5 45 81.6 81.6 8.7 18.6 15.2 38 21.8 57.5l.7 2c7.4 21.4 14.7 43 21.3 64.6 6.3 20.4 12 41 16.6 61.8l.7 2.9c2.2 10.4 5.8 22 5 32.8a29 29 0 0 1-3 10.7l-80.4 29 38.4 261.3c-35.1 1.5-70.3 2-105.5 1.3-49.2-.9-98.4-3-147.6-4.3-47.7-1.2-95.3-.7-143 1.7l-12 .6a946.3 946.3 0 0 1-139.5-1l-3.1-.3v-38.3l16.3-212.9-83-15.6-81.3-39.5a21.7 21.7 0 0 1-5.6-8.8c-1.9-6-.5-12 1-18l.5-1.3a492.8 492.8 0 0 1 76.4-161A399.3 399.3 0 0 1 138 629.7c19.8-13 40.9-23.9 63-32.3Z\" style=\"fill:var(--fb)\"/><path d=\"M232.2 584.6c5.1-.3 10.3.6 15.4 1 .4.1.6.8 0 .9-9 1.9-18 4.5-26.9 7.1l-3.8 1.2c-10 3-19.8 6-29.6 10-19.4 7.9-37.8 18.5-54.8 30.8C67.2 682.8 20 754.3-9.9 828.3a526 526 0 0 0-24.3 77c-.4 1.6-2 5.4-1 7 .7 1.3 3.6 2.1 5 2.9l4.5 2.3 25.2 12.9 2.3 1.1c38 18.6 78.4 34.4 121 35.5l.4-3.7a342 342 0 0 1 9.9-60c.3-1 1.6-.6 1.7.3 3 23.1 2 46.4 1 69.7-1.8 41-4.3 82.2-6.5 123.3-1.2 20.6-2.6 41-3.9 61.7-1.3 20.5-1.7 41.6-4.7 62-.6 4.6-6 7-10 6.6-4.4-.5-7.9-4.5-8-9 0-11.9 1.5-24 2.4-35.8l2.5-33.8c3.1-41.1 6.8-82.2 10.2-123.3a4771 4771 0 0 1 3.8-43.7C76.4 979.8 34.2 963-6.1 943.5c-.6 13.2-2 26.5-3.4 39.6-3.8 36.8-7.1 73.6-9.6 110.5a2254.2 2254.2 0 0 0-4.2 92.7l-.2 7c0 4.4-.5 8.5-4.3 11.7-3.7 3.3-8.9 3.5-12.6 0-5-4.6-4.2-10.9-4-17.1a1675.6 1675.6 0 0 1 1.8-47.2 1321 1321 0 0 1 10.5-109.5l2-14c3.5-26 7.5-52.7 15.5-77.9-3.1-1.5-6.2-3-9.3-4.7-5.5-2.7-11.2-5.4-16.6-8.4-4.2-2.5-7.9-5.8-9-10.8-1.4-5.5.6-11.5 2-16.9v-.4a502 502 0 0 1 26.6-80 523.2 523.2 0 0 1 67.8-117 353.8 353.8 0 0 1 88.7-83.3 239 239 0 0 1 53.8-25.7 142.6 142.6 0 0 1 42.8-7.5Zm90.1-66c6-6.5 18.1.2 15.2 8.8a108.2 108.2 0 0 1-34.7 52A79.4 79.4 0 0 1 247 598l1.7 2.4a321.1 321.1 0 0 0 46.1 52.6c36 31.2 84.8 48 132 36 37.1-9.4 69.8-38.8 79.4-76.2-1.3.6-3 .9-4.8.5-7.7-1.7-15.3-9.8-20.3-15.6-5.3-6.3-9.5-13-12.6-20.7-5.6-14-7.4-32.1.3-45.7 1-1.7 3-.7 3.3 1l.3 2.5c1.5 12.7 3.3 25 9.3 36.6a76 76 0 0 0 18.2 23.1c2.6 2 5.8 3.6 8.1 6l.5.4c.6-5 4.1-7.3 7.6-7.2 3.3.2 7.3 1.6 8.8 2.3l.1.1a341 341 0 0 1 65.1 42 259 259 0 0 1 88.4 129c7.5 25.3 11.8 51.4 16.3 77.4l2.8 16c4.2 23.9 8.9 48.4 18.4 70.7 2.5 5.7.6 11.1-5.5 13.4A1493 1493 0 0 1 688 953c3.7 16 6 32.5 8.7 48.5 6 34.1 13.2 68 19.4 102 3.2 17.5 6.1 35 9.3 52.3l4.7 25.2 2.4 13.6.1.7c.5 2.4 1 4.9.4 7.3-.8 2.7-2.9 4.6-4.8 6.6-1.6 1.6-3.8 1.6-5.7.7l-.7-.3c-3.4-1.6-6-3.2-7.3-7-.7-2.5-1-5.2-1.5-7.7a3535.6 3535.6 0 0 1-7.8-43.6l-1.6-9.1c-5.2-31.4-10.2-62.9-12.8-94.5-1-14-2.3-28.1-3.5-42.2l-.9-10.5c-1.1-13.3-2.5-27-2.7-40.5l-4.5 1.6L657 964c-5.5 2-12.5 6-18.4 5.2-2.9-.3-5-1.2-6.8-2.9 2 28.8 4.8 57.4 8.5 86a1965.7 1965.7 0 0 0 22 135c.6 3.2 1.4 6.4 1.9 9.6.5 3.7-.5 5.9-2.5 9-1.7 2.4-5 3.7-7.8 2-3.6-2.3-5.5-4.3-6.5-8.4-1-3.7-1.6-7.6-2.3-11.4a1654.2 1654.2 0 0 1-11.4-65.2c-7.8-52-12.7-104.4-15.2-156.8a1388 1388 0 0 1-1.4-77.8c0-13.3.5-26.6 1.4-39.9 1-13.4 3-26.5 4.8-39.8 0-.5.7-.5.7 0 .8 14.9 2.1 29.8 2.8 44.7.6 14.3.9 28.5 1.4 42.8.6 18.7 1.5 37.5 2.7 56.2a9.6 9.6 0 0 1 8.5-3.1c4.7-1 9.7-3.4 14.1-5l16.8-5.5 26.4-8.7a679 679 0 0 1-18-80.8l-2-12.3c-4-24.2-8.5-48.5-15.8-72a229.8 229.8 0 0 0-34.8-68.2 370.2 370.2 0 0 0-52.7-55.3C557 627 539.7 614 523 600c.1.9.2 2 0 3-3.5 25.9-17 50-35.8 67.9-37.7 36-93.6 43.4-142 26.5-46.7-16.3-88-55-102.6-102.8-.3-.8.8-1 1.3-.5l2.4 3.3c0-.4.2-.9.7-1a129 129 0 0 0 46.6-29.2 100.2 100.2 0 0 0 21.3-33.3l.4-1c1.7-5 3.2-10.2 7-14.2Z\" fill=\"#000\"/></g><g transform=\"matrix(.99789 0 0 1 156 62)\"><g fill-rule=\"evenodd\" clip-rule=\"evenodd\"><path d=\"M428.9 194.6C409.2 75.4 258.7 54 160.7 79c-1.8-22.9-16.3-43.1-34.3-56.5-76.6-55-167.2 38.5-149 119 3.2 24.5 22.7 52.4 50 48.2-34.3 65-47.7 196 28 236.5 7.2 5.2 8.4 15.7 14 22.5 9.2 10.9 48.1 24.8 69.2 13.6 6.6 6.1 14.2 12 23.2 14.1 46.1 37 113.5 45.3 169.7 30 34.6-5.8 70.5-21.4 88.3-53.3 15.1-24.3 8.2-52.8 1.2-78.4-3-14.2-4.9-28.4-6-42.8 2.4-2.9 2.5-6.8 3.1-10.5 2.7-12.8 8.5-24.7 11.4-37.5a215 215 0 0 0-.6-89.3\" fill=\"#edb98a\"/><path d=\"M1 65.5a88.2 88.2 0 0 1 83.8-48.2c34.2 2.5 60.3 26 66.3 64l.2 1.2.4 2.5-.4.1.2.3.3.5 1.3 2 .8 1 2.5 3.7.2.2.6.8 1-.4a246.5 246.5 0 0 1 166.4 1.4l1.6.6 1.5.6.8.2a126.1 126.1 0 0 1 76.6 59.1l.6 1 .5.9c16.3 28 24.7 62.6 24.1 97.3v1.3l-.1 1a98 98 0 0 1-7.2 27.2l-.6 1.4-.8 2.2-2.7 6.8-.7 1.7-7.7 20.1 1.5-20.2.3-7.2v-.6l.2-8.6v-1.9l.1-2.4v-1.2l.2-1.8v-.8A58.5 58.5 0 0 0 395 237l-.5-.5-.5-.5-.7-.7c-7.5-7.3-15-12.9-30.7-23.2l-.7-.4-9-6-3.5-2.2c-7.5-5-12.1-8.1-17-11.9l-1-.8-.8-.6a101 101 0 0 1-20-20.2l-.5-.7-1-1.4.8-1.5v-.8a32.4 32.4 0 0 0 .4-3.5v-1l-.2.5c-9.7 28-32.7 51.5-65.2 68.7l-1 .6-1 .5c-32 16.6-71.2 26-105.1 26.4h-2.1l-1-.7c-3-2.6-8.8.6-7.7 5.2 9.6 42.2 11.6 86 5.8 128.1l-.3 1.5v.1l-.2 1.2-.6 3.4-.3 2-1.2 8.3-.6 3.5-.2 1.4a66 66 0 0 1-9.5 27.1l-.5.7-.4.4-.5.5c-1 1-1.5 1.8-1.8 2.3v.2c1.5.6 4.6.5 7.2-.2l.3-.1.3-.1 2.1-.7 1.5 2 .4.6 2.7 3.6 1.2 1.6 2.9 3.7-2.6 1.8c-8.9 6-21.2 4.9-34.3-.8l-.5-.3h-.2a51.6 51.6 0 0 1-17-15.9l-.9-1-3-3.8-1.1-1.5-2.2-2.6-.2-.2-.8-1-.2-.3c-3.3-6.6-8-11-16.2-15.8l-1.2-.7-.8-.5c-20.9-14.5-33.3-37.4-38.5-67.1a266 266 0 0 1 .1-78.7l.2-1.4.2-1.5a201 201 0 0 1 21.8-68.7l.5-1.1.6-1-2.7-2-1-.9A36 36 0 0 0 33 187l-.3-.2-.3-.2v.1l-2-.2c-8.5-.9-16.8-4.5-23.6-10.1l-.6-.5-.5-.6a73.4 73.4 0 0 1-19.5-52.8A122 122 0 0 1 0 67.2l.5-.8.5-1Z\" fill=\"#4a312c\"/><path d=\"M427.3 255.3c-1.1 14.4-7.2 27.3-12.3 40.7.5-8 .3-16.2.8-24.4-6-51.5-76-65-103.2-104 1-2.2 1.4-21.9-2.6-16.3-15.8 68.8-109.3 103.3-173.3 103.5-4.8-4-14.4.2-12.6 8.2 9.5 42 11.6 85.8 5.5 128.5-3 15-3.4 33.2-12.4 46.1-9.6 9.2 2 9.9 8.3 7.8 1.7 2.5 3.6 5 5.5 7.3-9.2 6.3-22.5 2.9-31.9-1.3-10.5-5.6-16.5-16.3-24-25a40.9 40.9 0 0 0-18.6-17.6C11.5 378.2 12.6 311 19 262.5c18.8-144.4 179-214 307.7-163.9 69.4 17.8 102 89.6 100.5 156.7Zm-419-81.7C-19 146.2-13.4 98.4 3.8 66.9 38.3.9 136.6 3 148.4 82.9A214.4 214.4 0 0 0 30.8 183.5a42 42 0 0 1-22.4-9.8Zm420.6 21C409.2 75.5 258.7 54 160.7 79.1c-1.8-23-16.3-43.2-34.3-56.5-76.6-55.1-167.2 38.4-149 119 3.2 24.4 22.7 52.3 50 48.1-34.3 65-47.7 196 28 236.5 7.2 5.2 8.4 15.7 14 22.5 9.2 10.9 48.1 24.8 69.2 13.7 5 6 33.4 24.8 31.4 6.5-2.1-5-8.6-6.3-12.9-8.7-9-5-17-12-23-20.3 19.3-54.7 17.8-115.6 7-171.9 65-3.3 141.3-31.7 170-94.2 19.3 45.5 79.3 51.3 94.5 102.2 1 26.7-4.8 53-.6 79.7 1.2 26.2 15 52.2 7 78.2-22.3 56.7-102.8 65-156 62.6-12.6-1-23-7.8-33.4-14.3-6.2-3-13.6 3.2-9.8 9.8 14.5 20.3 44.5 22 67.4 21.4 59.7-3.6 145.9-21.2 149-94.9-2-29.1-13.4-57-14.3-86.6 2.5-2.8 2.6-6.8 3.2-10.4 2.7-12.9 8.5-24.8 11.4-37.6a215 215 0 0 0-.6-89.3Z\" fill=\"#000\"/></g></g><g transform=\"translate(315 248)\"><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M146.6 241a40.7 40.7 0 0 1-17.1-13.2c-1.5-2-2-4.2-1.6-6.2a8.9 8.9 0 0 1 9.6-7.2c1.9.3 3.7 1.3 5.2 3.5l.3.4a27 27 0 0 0 10 8.3c3.6 1.8 7.8 2.6 12.1 2.1 8.3-1 14-5.4 20-11.4l2.2-2.3c.5-.8 1.1-1.2 1.9-1.5a4 4 0 0 1 4.6 1.6c.4.7.7 1.5.6 2.5a25.7 25.7 0 0 1-8.5 16.2c-5.1 4.9-12 8.2-18.4 9.4-7.1 1.3-14.4.4-21-2.3Zm24.2-96.6c7.6 4.6 19 15.3 11 26.6-9.6 10-23.4-1.4-30.2-6.6-6.3-4-13.3 6.3-7.5 11 49 36.3 69-29.8 30.5-36.4-4.2-.8-5.8 4-3.8 5.4ZM83 102c.8-10.3 16.6-12.7 18.1-2.4a42 42 0 0 1-4.3 25.9c-4 7.9-14 4.2-14.7-3-1-9.7.3-14 .9-20.5Zm120-4.5c2.2-3 5.4-4.9 9.2-3.8 11.9 3.5 8.4 20.4 4.2 28.6-2.3 4.4-9.6 5.6-12.9 1.6-5.4-6.4-8-19.1-1.1-25.5l.6-1ZM96.6 56.8l1.9-.3c5.8-1 13-2 17.1 2.7 2.2 2.5 3 7 0 9.4-5.1 4.2-10.8 2.6-17 3-5.1.2-10 1-14.9 2.5C73 77 64.2 82.8 55 88.9c-1.2.8-2.4-.7-1.9-1.8a59.3 59.3 0 0 1 26-24.1 64 64 0 0 1 17.5-6.2Zm95.6-4.6 1.4.3c15.7 3.2 36 9.8 43.4 25.1.3 2.2 0 2.7-.3 3-.2.3-.4.7-1.4 1A36 36 0 0 1 226 78l-2.8-1.4a77.7 77.7 0 0 0-10.1-4.3c-7.5-2.4-15.1-4.1-23-5a9.4 9.4 0 0 1-4.5-1.8 7 7 0 0 1-2.6-4 7 7 0 0 1 .8-5.8 7.4 7.4 0 0 1 3.6-3.1c1.5-.6 3.2-.8 4.9-.4Z\" fill=\"#000\"/></g><g transform=\"translate(279 400)\"></g><g transform=\"translate(179 343)\"></g><g transform=\"translate(203 303)\"></g></g></svg>","think":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 704 704\" fill=\"none\" shape-rendering=\"auto\"><g><g fill-rule=\"evenodd\" clip-rule=\"evenodd\"><path d=\"M705.3 1074a2351.1 2351.1 0 0 1-15.6-101c-1-7.7-2.5-16.4 2.7-22 7.3-8 14-14.8 14.8-26.2.8-10.7-2.8-22.4-5-32.8a809.4 809.4 0 0 0-17.3-64.7c-6.6-21.7-13.9-43.2-21.3-64.6-6.9-20-13.5-40.3-22.5-59.5-17-36.5-46-63.5-81.6-81.6-9-4.5-27-20.5-36.3-24-8.5-3.4-8.5 6.3-16.9 2.6-6.7-2.9-13-6.7-16.7-13.2-4-7-14.3-16.9-15.9-25-3.3-17.4.3-32.2-12-45.3a90 90 0 0 0-41.1-23.8c-33.7-9.3-78.5-2.8-98.8 28.5-9.7 14.9-13 33-26.2 45.1-11.4 10.7-8.8 18-23.6 23.4-.9.3-23.6-4.5-24.4-4.2-16.2-3.5-31.7 6.2-46.5 11.8a325.4 325.4 0 0 0-63 32.3 399.2 399.2 0 0 0-102.3 98.5 482.5 482.5 0 0 0-76.4 161c-1.7 6.4-3.5 13-1.5 19.4 1.7 5.3 5.4 9.2 9.8 12.4 6 4.3 18 7 17.7 15.7-.1 6.6-2.4 13.5-3.5 20-1.3 7.7-2.3 15.5-3.4 23.2-4.8 35.4-8.6 71-10.3 106.6a920 920 0 0 0-.5 106c.1 2.3.8 4.5 2 6.2-1 .4-1.2 2.4.1 2.7l2.7.5a12 12 0 0 0 7 2.4l5.5.2c19.3 4 38.6 7.9 58.1 10.8 23.8 3.5 47.6 6.3 71.5 8.7 49.2 4.8 98 3.2 147.1.6a1877 1877 0 0 1 147.4-2c49.2 1.4 98.4 3.5 147.6 4.4 55 1 110-.5 164.8-5 7.5-.5 12.2-6.5 10.7-14-8.9-44.7-19-89.1-27-134Z\" fill=\"#edb98a\"/><path d=\"m201 597.5 1.2-.4c14.5-5.7 29.6-14.8 45.4-11.4.5-.2 10.8 1.9 17.9 3.2l-6.7 7L247 598c40.7 67.1 88.8 100.7 144.3 100.7 55.5 0 97.7-33.6 126.4-100.7l4-1c.4 0 1 .2 1.5.4 9.3 3.6 27.4 19.6 36.3 24.1 35.6 18 64.5 45 81.6 81.6 8.7 18.6 15.2 38 21.8 57.5l.7 2c7.4 21.4 14.7 43 21.3 64.6 6.3 20.4 12 41 16.6 61.8l.7 2.9c2.2 10.4 5.8 22 5 32.8a29 29 0 0 1-3 10.7l-80.4 29 38.4 261.3c-35.1 1.5-70.3 2-105.5 1.3-49.2-.9-98.4-3-147.6-4.3-47.7-1.2-95.3-.7-143 1.7l-12 .6a946.3 946.3 0 0 1-139.5-1l-3.1-.3v-38.3l16.3-212.9-83-15.6-81.3-39.5a21.7 21.7 0 0 1-5.6-8.8c-1.9-6-.5-12 1-18l.5-1.3a492.8 492.8 0 0 1 76.4-161A399.3 399.3 0 0 1 138 629.7c19.8-13 40.9-23.9 63-32.3Z\" style=\"fill:var(--fb)\"/><path d=\"M232.2 584.6c5.1-.3 10.3.6 15.4 1 .4.1.6.8 0 .9-9 1.9-18 4.5-26.9 7.1l-3.8 1.2c-10 3-19.8 6-29.6 10-19.4 7.9-37.8 18.5-54.8 30.8C67.2 682.8 20 754.3-9.9 828.3a526 526 0 0 0-24.3 77c-.4 1.6-2 5.4-1 7 .7 1.3 3.6 2.1 5 2.9l4.5 2.3 25.2 12.9 2.3 1.1c38 18.6 78.4 34.4 121 35.5l.4-3.7a342 342 0 0 1 9.9-60c.3-1 1.6-.6 1.7.3 3 23.1 2 46.4 1 69.7-1.8 41-4.3 82.2-6.5 123.3-1.2 20.6-2.6 41-3.9 61.7-1.3 20.5-1.7 41.6-4.7 62-.6 4.6-6 7-10 6.6-4.4-.5-7.9-4.5-8-9 0-11.9 1.5-24 2.4-35.8l2.5-33.8c3.1-41.1 6.8-82.2 10.2-123.3a4771 4771 0 0 1 3.8-43.7C76.4 979.8 34.2 963-6.1 943.5c-.6 13.2-2 26.5-3.4 39.6-3.8 36.8-7.1 73.6-9.6 110.5a2254.2 2254.2 0 0 0-4.2 92.7l-.2 7c0 4.4-.5 8.5-4.3 11.7-3.7 3.3-8.9 3.5-12.6 0-5-4.6-4.2-10.9-4-17.1a1675.6 1675.6 0 0 1 1.8-47.2 1321 1321 0 0 1 10.5-109.5l2-14c3.5-26 7.5-52.7 15.5-77.9-3.1-1.5-6.2-3-9.3-4.7-5.5-2.7-11.2-5.4-16.6-8.4-4.2-2.5-7.9-5.8-9-10.8-1.4-5.5.6-11.5 2-16.9v-.4a502 502 0 0 1 26.6-80 523.2 523.2 0 0 1 67.8-117 353.8 353.8 0 0 1 88.7-83.3 239 239 0 0 1 53.8-25.7 142.6 142.6 0 0 1 42.8-7.5Zm90.1-66c6-6.5 18.1.2 15.2 8.8a108.2 108.2 0 0 1-34.7 52A79.4 79.4 0 0 1 247 598l1.7 2.4a321.1 321.1 0 0 0 46.1 52.6c36 31.2 84.8 48 132 36 37.1-9.4 69.8-38.8 79.4-76.2-1.3.6-3 .9-4.8.5-7.7-1.7-15.3-9.8-20.3-15.6-5.3-6.3-9.5-13-12.6-20.7-5.6-14-7.4-32.1.3-45.7 1-1.7 3-.7 3.3 1l.3 2.5c1.5 12.7 3.3 25 9.3 36.6a76 76 0 0 0 18.2 23.1c2.6 2 5.8 3.6 8.1 6l.5.4c.6-5 4.1-7.3 7.6-7.2 3.3.2 7.3 1.6 8.8 2.3l.1.1a341 341 0 0 1 65.1 42 259 259 0 0 1 88.4 129c7.5 25.3 11.8 51.4 16.3 77.4l2.8 16c4.2 23.9 8.9 48.4 18.4 70.7 2.5 5.7.6 11.1-5.5 13.4A1493 1493 0 0 1 688 953c3.7 16 6 32.5 8.7 48.5 6 34.1 13.2 68 19.4 102 3.2 17.5 6.1 35 9.3 52.3l4.7 25.2 2.4 13.6.1.7c.5 2.4 1 4.9.4 7.3-.8 2.7-2.9 4.6-4.8 6.6-1.6 1.6-3.8 1.6-5.7.7l-.7-.3c-3.4-1.6-6-3.2-7.3-7-.7-2.5-1-5.2-1.5-7.7a3535.6 3535.6 0 0 1-7.8-43.6l-1.6-9.1c-5.2-31.4-10.2-62.9-12.8-94.5-1-14-2.3-28.1-3.5-42.2l-.9-10.5c-1.1-13.3-2.5-27-2.7-40.5l-4.5 1.6L657 964c-5.5 2-12.5 6-18.4 5.2-2.9-.3-5-1.2-6.8-2.9 2 28.8 4.8 57.4 8.5 86a1965.7 1965.7 0 0 0 22 135c.6 3.2 1.4 6.4 1.9 9.6.5 3.7-.5 5.9-2.5 9-1.7 2.4-5 3.7-7.8 2-3.6-2.3-5.5-4.3-6.5-8.4-1-3.7-1.6-7.6-2.3-11.4a1654.2 1654.2 0 0 1-11.4-65.2c-7.8-52-12.7-104.4-15.2-156.8a1388 1388 0 0 1-1.4-77.8c0-13.3.5-26.6 1.4-39.9 1-13.4 3-26.5 4.8-39.8 0-.5.7-.5.7 0 .8 14.9 2.1 29.8 2.8 44.7.6 14.3.9 28.5 1.4 42.8.6 18.7 1.5 37.5 2.7 56.2a9.6 9.6 0 0 1 8.5-3.1c4.7-1 9.7-3.4 14.1-5l16.8-5.5 26.4-8.7a679 679 0 0 1-18-80.8l-2-12.3c-4-24.2-8.5-48.5-15.8-72a229.8 229.8 0 0 0-34.8-68.2 370.2 370.2 0 0 0-52.7-55.3C557 627 539.7 614 523 600c.1.9.2 2 0 3-3.5 25.9-17 50-35.8 67.9-37.7 36-93.6 43.4-142 26.5-46.7-16.3-88-55-102.6-102.8-.3-.8.8-1 1.3-.5l2.4 3.3c0-.4.2-.9.7-1a129 129 0 0 0 46.6-29.2 100.2 100.2 0 0 0 21.3-33.3l.4-1c1.7-5 3.2-10.2 7-14.2Z\" fill=\"#000\"/></g><g transform=\"matrix(.99789 0 0 1 156 62)\"><g fill-rule=\"evenodd\" clip-rule=\"evenodd\"><path d=\"M428.9 194.6C409.2 75.4 258.7 54 160.7 79c-1.8-22.9-16.3-43.1-34.3-56.5-76.6-55-167.2 38.5-149 119 3.2 24.5 22.7 52.4 50 48.2-34.3 65-47.7 196 28 236.5 7.2 5.2 8.4 15.7 14 22.5 9.2 10.9 48.1 24.8 69.2 13.6 6.6 6.1 14.2 12 23.2 14.1 46.1 37 113.5 45.3 169.7 30 34.6-5.8 70.5-21.4 88.3-53.3 15.1-24.3 8.2-52.8 1.2-78.4-3-14.2-4.9-28.4-6-42.8 2.4-2.9 2.5-6.8 3.1-10.5 2.7-12.8 8.5-24.7 11.4-37.5a215 215 0 0 0-.6-89.3\" fill=\"#edb98a\"/><path d=\"M1 65.5a88.2 88.2 0 0 1 83.8-48.2c34.2 2.5 60.3 26 66.3 64l.2 1.2.4 2.5-.4.1.2.3.3.5 1.3 2 .8 1 2.5 3.7.2.2.6.8 1-.4a246.5 246.5 0 0 1 166.4 1.4l1.6.6 1.5.6.8.2a126.1 126.1 0 0 1 76.6 59.1l.6 1 .5.9c16.3 28 24.7 62.6 24.1 97.3v1.3l-.1 1a98 98 0 0 1-7.2 27.2l-.6 1.4-.8 2.2-2.7 6.8-.7 1.7-7.7 20.1 1.5-20.2.3-7.2v-.6l.2-8.6v-1.9l.1-2.4v-1.2l.2-1.8v-.8A58.5 58.5 0 0 0 395 237l-.5-.5-.5-.5-.7-.7c-7.5-7.3-15-12.9-30.7-23.2l-.7-.4-9-6-3.5-2.2c-7.5-5-12.1-8.1-17-11.9l-1-.8-.8-.6a101 101 0 0 1-20-20.2l-.5-.7-1-1.4.8-1.5v-.8a32.4 32.4 0 0 0 .4-3.5v-1l-.2.5c-9.7 28-32.7 51.5-65.2 68.7l-1 .6-1 .5c-32 16.6-71.2 26-105.1 26.4h-2.1l-1-.7c-3-2.6-8.8.6-7.7 5.2 9.6 42.2 11.6 86 5.8 128.1l-.3 1.5v.1l-.2 1.2-.6 3.4-.3 2-1.2 8.3-.6 3.5-.2 1.4a66 66 0 0 1-9.5 27.1l-.5.7-.4.4-.5.5c-1 1-1.5 1.8-1.8 2.3v.2c1.5.6 4.6.5 7.2-.2l.3-.1.3-.1 2.1-.7 1.5 2 .4.6 2.7 3.6 1.2 1.6 2.9 3.7-2.6 1.8c-8.9 6-21.2 4.9-34.3-.8l-.5-.3h-.2a51.6 51.6 0 0 1-17-15.9l-.9-1-3-3.8-1.1-1.5-2.2-2.6-.2-.2-.8-1-.2-.3c-3.3-6.6-8-11-16.2-15.8l-1.2-.7-.8-.5c-20.9-14.5-33.3-37.4-38.5-67.1a266 266 0 0 1 .1-78.7l.2-1.4.2-1.5a201 201 0 0 1 21.8-68.7l.5-1.1.6-1-2.7-2-1-.9A36 36 0 0 0 33 187l-.3-.2-.3-.2v.1l-2-.2c-8.5-.9-16.8-4.5-23.6-10.1l-.6-.5-.5-.6a73.4 73.4 0 0 1-19.5-52.8A122 122 0 0 1 0 67.2l.5-.8.5-1Z\" fill=\"#4a312c\"/><path d=\"M427.3 255.3c-1.1 14.4-7.2 27.3-12.3 40.7.5-8 .3-16.2.8-24.4-6-51.5-76-65-103.2-104 1-2.2 1.4-21.9-2.6-16.3-15.8 68.8-109.3 103.3-173.3 103.5-4.8-4-14.4.2-12.6 8.2 9.5 42 11.6 85.8 5.5 128.5-3 15-3.4 33.2-12.4 46.1-9.6 9.2 2 9.9 8.3 7.8 1.7 2.5 3.6 5 5.5 7.3-9.2 6.3-22.5 2.9-31.9-1.3-10.5-5.6-16.5-16.3-24-25a40.9 40.9 0 0 0-18.6-17.6C11.5 378.2 12.6 311 19 262.5c18.8-144.4 179-214 307.7-163.9 69.4 17.8 102 89.6 100.5 156.7Zm-419-81.7C-19 146.2-13.4 98.4 3.8 66.9 38.3.9 136.6 3 148.4 82.9A214.4 214.4 0 0 0 30.8 183.5a42 42 0 0 1-22.4-9.8Zm420.6 21C409.2 75.5 258.7 54 160.7 79.1c-1.8-23-16.3-43.2-34.3-56.5-76.6-55.1-167.2 38.4-149 119 3.2 24.4 22.7 52.3 50 48.1-34.3 65-47.7 196 28 236.5 7.2 5.2 8.4 15.7 14 22.5 9.2 10.9 48.1 24.8 69.2 13.7 5 6 33.4 24.8 31.4 6.5-2.1-5-8.6-6.3-12.9-8.7-9-5-17-12-23-20.3 19.3-54.7 17.8-115.6 7-171.9 65-3.3 141.3-31.7 170-94.2 19.3 45.5 79.3 51.3 94.5 102.2 1 26.7-4.8 53-.6 79.7 1.2 26.2 15 52.2 7 78.2-22.3 56.7-102.8 65-156 62.6-12.6-1-23-7.8-33.4-14.3-6.2-3-13.6 3.2-9.8 9.8 14.5 20.3 44.5 22 67.4 21.4 59.7-3.6 145.9-21.2 149-94.9-2-29.1-13.4-57-14.3-86.6 2.5-2.8 2.6-6.8 3.2-10.4 2.7-12.9 8.5-24.8 11.4-37.6a215 215 0 0 0-.6-89.3Z\" fill=\"#000\"/></g></g><g transform=\"translate(315 248)\"><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"m157.9 261 2-.5c7.7-2 15.7-5.4 23-.8 2.6 1.6 3 5 .9 7.3-6 6.4-14.6 5.2-22.6 5.2h-.4c-8 .2-16-.2-24-1.4-1-.2-1.3-1.9-.3-2.3 7-3 14-5.4 21.4-7.4Zm13-116.6c7.5 4.6 19 15.3 10.8 26.6-9.5 10-23.3-1.4-30-6.6-6.4-4-13.4 6.3-7.6 11 49 36.3 69-29.8 30.5-36.4-4.2-.8-5.8 4-3.8 5.4ZM223.2 84c12.2-.4 12.2 19 0 19h-11c2.2 7.6 1 16.8-2.8 23.3a7.8 7.8 0 0 1-12 1.5c-6.2-6-7.4-14.8-5.2-22.8l-.5-1-.3-1.1h-52.9c-11.5 0-23 .2-34.4 0l.4.7a30 30 0 0 1 1.1 13.6c-.3 2-.9 4.5-2 6.4-.6 2.3-1.2 4.5-3 6.1a6 6 0 0 1-1.6 1.1c-1 1-2.3 1.8-4 1.8-1 0-2-.2-3-.6-1.5.1-3-.6-4.4-1.2a9 9 0 0 1-2.8-2c-.4 0-.8-.2-1.1-.4-2.3-1.4-3.2-4.2-3.3-6.8v-.5l-.2-1c-.8-4.5.1-9.7 1-14l.8-3.7c-2.3 0-4.5-.2-6.8-.3-5.8-.2-12.7.6-18-1.8-.4-.2-.3-.7 0-1 4.8-3.4 12.4-4 18.3-5.1l.5-.1a372.7 372.7 0 0 1 62.5-7.6C166.8 85 195 85 223.3 84Z\" fill=\"#000\"/></g><g transform=\"translate(279 400)\"></g><g transform=\"translate(179 343)\"></g><g transform=\"translate(203 303)\"></g></g></svg>","happy":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 704 704\" fill=\"none\" shape-rendering=\"auto\"><g><g fill-rule=\"evenodd\" clip-rule=\"evenodd\"><path d=\"M705.3 1074a2351.1 2351.1 0 0 1-15.6-101c-1-7.7-2.5-16.4 2.7-22 7.3-8 14-14.8 14.8-26.2.8-10.7-2.8-22.4-5-32.8a809.4 809.4 0 0 0-17.3-64.7c-6.6-21.7-13.9-43.2-21.3-64.6-6.9-20-13.5-40.3-22.5-59.5-17-36.5-46-63.5-81.6-81.6-9-4.5-27-20.5-36.3-24-8.5-3.4-8.5 6.3-16.9 2.6-6.7-2.9-13-6.7-16.7-13.2-4-7-14.3-16.9-15.9-25-3.3-17.4.3-32.2-12-45.3a90 90 0 0 0-41.1-23.8c-33.7-9.3-78.5-2.8-98.8 28.5-9.7 14.9-13 33-26.2 45.1-11.4 10.7-8.8 18-23.6 23.4-.9.3-23.6-4.5-24.4-4.2-16.2-3.5-31.7 6.2-46.5 11.8a325.4 325.4 0 0 0-63 32.3 399.2 399.2 0 0 0-102.3 98.5 482.5 482.5 0 0 0-76.4 161c-1.7 6.4-3.5 13-1.5 19.4 1.7 5.3 5.4 9.2 9.8 12.4 6 4.3 18 7 17.7 15.7-.1 6.6-2.4 13.5-3.5 20-1.3 7.7-2.3 15.5-3.4 23.2-4.8 35.4-8.6 71-10.3 106.6a920 920 0 0 0-.5 106c.1 2.3.8 4.5 2 6.2-1 .4-1.2 2.4.1 2.7l2.7.5a12 12 0 0 0 7 2.4l5.5.2c19.3 4 38.6 7.9 58.1 10.8 23.8 3.5 47.6 6.3 71.5 8.7 49.2 4.8 98 3.2 147.1.6a1877 1877 0 0 1 147.4-2c49.2 1.4 98.4 3.5 147.6 4.4 55 1 110-.5 164.8-5 7.5-.5 12.2-6.5 10.7-14-8.9-44.7-19-89.1-27-134Z\" fill=\"#edb98a\"/><path d=\"m201 597.5 1.2-.4c14.5-5.7 29.6-14.8 45.4-11.4.5-.2 10.8 1.9 17.9 3.2l-6.7 7L247 598c40.7 67.1 88.8 100.7 144.3 100.7 55.5 0 97.7-33.6 126.4-100.7l4-1c.4 0 1 .2 1.5.4 9.3 3.6 27.4 19.6 36.3 24.1 35.6 18 64.5 45 81.6 81.6 8.7 18.6 15.2 38 21.8 57.5l.7 2c7.4 21.4 14.7 43 21.3 64.6 6.3 20.4 12 41 16.6 61.8l.7 2.9c2.2 10.4 5.8 22 5 32.8a29 29 0 0 1-3 10.7l-80.4 29 38.4 261.3c-35.1 1.5-70.3 2-105.5 1.3-49.2-.9-98.4-3-147.6-4.3-47.7-1.2-95.3-.7-143 1.7l-12 .6a946.3 946.3 0 0 1-139.5-1l-3.1-.3v-38.3l16.3-212.9-83-15.6-81.3-39.5a21.7 21.7 0 0 1-5.6-8.8c-1.9-6-.5-12 1-18l.5-1.3a492.8 492.8 0 0 1 76.4-161A399.3 399.3 0 0 1 138 629.7c19.8-13 40.9-23.9 63-32.3Z\" style=\"fill:var(--fb)\"/><path d=\"M232.2 584.6c5.1-.3 10.3.6 15.4 1 .4.1.6.8 0 .9-9 1.9-18 4.5-26.9 7.1l-3.8 1.2c-10 3-19.8 6-29.6 10-19.4 7.9-37.8 18.5-54.8 30.8C67.2 682.8 20 754.3-9.9 828.3a526 526 0 0 0-24.3 77c-.4 1.6-2 5.4-1 7 .7 1.3 3.6 2.1 5 2.9l4.5 2.3 25.2 12.9 2.3 1.1c38 18.6 78.4 34.4 121 35.5l.4-3.7a342 342 0 0 1 9.9-60c.3-1 1.6-.6 1.7.3 3 23.1 2 46.4 1 69.7-1.8 41-4.3 82.2-6.5 123.3-1.2 20.6-2.6 41-3.9 61.7-1.3 20.5-1.7 41.6-4.7 62-.6 4.6-6 7-10 6.6-4.4-.5-7.9-4.5-8-9 0-11.9 1.5-24 2.4-35.8l2.5-33.8c3.1-41.1 6.8-82.2 10.2-123.3a4771 4771 0 0 1 3.8-43.7C76.4 979.8 34.2 963-6.1 943.5c-.6 13.2-2 26.5-3.4 39.6-3.8 36.8-7.1 73.6-9.6 110.5a2254.2 2254.2 0 0 0-4.2 92.7l-.2 7c0 4.4-.5 8.5-4.3 11.7-3.7 3.3-8.9 3.5-12.6 0-5-4.6-4.2-10.9-4-17.1a1675.6 1675.6 0 0 1 1.8-47.2 1321 1321 0 0 1 10.5-109.5l2-14c3.5-26 7.5-52.7 15.5-77.9-3.1-1.5-6.2-3-9.3-4.7-5.5-2.7-11.2-5.4-16.6-8.4-4.2-2.5-7.9-5.8-9-10.8-1.4-5.5.6-11.5 2-16.9v-.4a502 502 0 0 1 26.6-80 523.2 523.2 0 0 1 67.8-117 353.8 353.8 0 0 1 88.7-83.3 239 239 0 0 1 53.8-25.7 142.6 142.6 0 0 1 42.8-7.5Zm90.1-66c6-6.5 18.1.2 15.2 8.8a108.2 108.2 0 0 1-34.7 52A79.4 79.4 0 0 1 247 598l1.7 2.4a321.1 321.1 0 0 0 46.1 52.6c36 31.2 84.8 48 132 36 37.1-9.4 69.8-38.8 79.4-76.2-1.3.6-3 .9-4.8.5-7.7-1.7-15.3-9.8-20.3-15.6-5.3-6.3-9.5-13-12.6-20.7-5.6-14-7.4-32.1.3-45.7 1-1.7 3-.7 3.3 1l.3 2.5c1.5 12.7 3.3 25 9.3 36.6a76 76 0 0 0 18.2 23.1c2.6 2 5.8 3.6 8.1 6l.5.4c.6-5 4.1-7.3 7.6-7.2 3.3.2 7.3 1.6 8.8 2.3l.1.1a341 341 0 0 1 65.1 42 259 259 0 0 1 88.4 129c7.5 25.3 11.8 51.4 16.3 77.4l2.8 16c4.2 23.9 8.9 48.4 18.4 70.7 2.5 5.7.6 11.1-5.5 13.4A1493 1493 0 0 1 688 953c3.7 16 6 32.5 8.7 48.5 6 34.1 13.2 68 19.4 102 3.2 17.5 6.1 35 9.3 52.3l4.7 25.2 2.4 13.6.1.7c.5 2.4 1 4.9.4 7.3-.8 2.7-2.9 4.6-4.8 6.6-1.6 1.6-3.8 1.6-5.7.7l-.7-.3c-3.4-1.6-6-3.2-7.3-7-.7-2.5-1-5.2-1.5-7.7a3535.6 3535.6 0 0 1-7.8-43.6l-1.6-9.1c-5.2-31.4-10.2-62.9-12.8-94.5-1-14-2.3-28.1-3.5-42.2l-.9-10.5c-1.1-13.3-2.5-27-2.7-40.5l-4.5 1.6L657 964c-5.5 2-12.5 6-18.4 5.2-2.9-.3-5-1.2-6.8-2.9 2 28.8 4.8 57.4 8.5 86a1965.7 1965.7 0 0 0 22 135c.6 3.2 1.4 6.4 1.9 9.6.5 3.7-.5 5.9-2.5 9-1.7 2.4-5 3.7-7.8 2-3.6-2.3-5.5-4.3-6.5-8.4-1-3.7-1.6-7.6-2.3-11.4a1654.2 1654.2 0 0 1-11.4-65.2c-7.8-52-12.7-104.4-15.2-156.8a1388 1388 0 0 1-1.4-77.8c0-13.3.5-26.6 1.4-39.9 1-13.4 3-26.5 4.8-39.8 0-.5.7-.5.7 0 .8 14.9 2.1 29.8 2.8 44.7.6 14.3.9 28.5 1.4 42.8.6 18.7 1.5 37.5 2.7 56.2a9.6 9.6 0 0 1 8.5-3.1c4.7-1 9.7-3.4 14.1-5l16.8-5.5 26.4-8.7a679 679 0 0 1-18-80.8l-2-12.3c-4-24.2-8.5-48.5-15.8-72a229.8 229.8 0 0 0-34.8-68.2 370.2 370.2 0 0 0-52.7-55.3C557 627 539.7 614 523 600c.1.9.2 2 0 3-3.5 25.9-17 50-35.8 67.9-37.7 36-93.6 43.4-142 26.5-46.7-16.3-88-55-102.6-102.8-.3-.8.8-1 1.3-.5l2.4 3.3c0-.4.2-.9.7-1a129 129 0 0 0 46.6-29.2 100.2 100.2 0 0 0 21.3-33.3l.4-1c1.7-5 3.2-10.2 7-14.2Z\" fill=\"#000\"/></g><g transform=\"matrix(.99789 0 0 1 156 62)\"><g fill-rule=\"evenodd\" clip-rule=\"evenodd\"><path d=\"M428.9 194.6C409.2 75.4 258.7 54 160.7 79c-1.8-22.9-16.3-43.1-34.3-56.5-76.6-55-167.2 38.5-149 119 3.2 24.5 22.7 52.4 50 48.2-34.3 65-47.7 196 28 236.5 7.2 5.2 8.4 15.7 14 22.5 9.2 10.9 48.1 24.8 69.2 13.6 6.6 6.1 14.2 12 23.2 14.1 46.1 37 113.5 45.3 169.7 30 34.6-5.8 70.5-21.4 88.3-53.3 15.1-24.3 8.2-52.8 1.2-78.4-3-14.2-4.9-28.4-6-42.8 2.4-2.9 2.5-6.8 3.1-10.5 2.7-12.8 8.5-24.7 11.4-37.5a215 215 0 0 0-.6-89.3\" fill=\"#edb98a\"/><path d=\"M1 65.5a88.2 88.2 0 0 1 83.8-48.2c34.2 2.5 60.3 26 66.3 64l.2 1.2.4 2.5-.4.1.2.3.3.5 1.3 2 .8 1 2.5 3.7.2.2.6.8 1-.4a246.5 246.5 0 0 1 166.4 1.4l1.6.6 1.5.6.8.2a126.1 126.1 0 0 1 76.6 59.1l.6 1 .5.9c16.3 28 24.7 62.6 24.1 97.3v1.3l-.1 1a98 98 0 0 1-7.2 27.2l-.6 1.4-.8 2.2-2.7 6.8-.7 1.7-7.7 20.1 1.5-20.2.3-7.2v-.6l.2-8.6v-1.9l.1-2.4v-1.2l.2-1.8v-.8A58.5 58.5 0 0 0 395 237l-.5-.5-.5-.5-.7-.7c-7.5-7.3-15-12.9-30.7-23.2l-.7-.4-9-6-3.5-2.2c-7.5-5-12.1-8.1-17-11.9l-1-.8-.8-.6a101 101 0 0 1-20-20.2l-.5-.7-1-1.4.8-1.5v-.8a32.4 32.4 0 0 0 .4-3.5v-1l-.2.5c-9.7 28-32.7 51.5-65.2 68.7l-1 .6-1 .5c-32 16.6-71.2 26-105.1 26.4h-2.1l-1-.7c-3-2.6-8.8.6-7.7 5.2 9.6 42.2 11.6 86 5.8 128.1l-.3 1.5v.1l-.2 1.2-.6 3.4-.3 2-1.2 8.3-.6 3.5-.2 1.4a66 66 0 0 1-9.5 27.1l-.5.7-.4.4-.5.5c-1 1-1.5 1.8-1.8 2.3v.2c1.5.6 4.6.5 7.2-.2l.3-.1.3-.1 2.1-.7 1.5 2 .4.6 2.7 3.6 1.2 1.6 2.9 3.7-2.6 1.8c-8.9 6-21.2 4.9-34.3-.8l-.5-.3h-.2a51.6 51.6 0 0 1-17-15.9l-.9-1-3-3.8-1.1-1.5-2.2-2.6-.2-.2-.8-1-.2-.3c-3.3-6.6-8-11-16.2-15.8l-1.2-.7-.8-.5c-20.9-14.5-33.3-37.4-38.5-67.1a266 266 0 0 1 .1-78.7l.2-1.4.2-1.5a201 201 0 0 1 21.8-68.7l.5-1.1.6-1-2.7-2-1-.9A36 36 0 0 0 33 187l-.3-.2-.3-.2v.1l-2-.2c-8.5-.9-16.8-4.5-23.6-10.1l-.6-.5-.5-.6a73.4 73.4 0 0 1-19.5-52.8A122 122 0 0 1 0 67.2l.5-.8.5-1Z\" fill=\"#4a312c\"/><path d=\"M427.3 255.3c-1.1 14.4-7.2 27.3-12.3 40.7.5-8 .3-16.2.8-24.4-6-51.5-76-65-103.2-104 1-2.2 1.4-21.9-2.6-16.3-15.8 68.8-109.3 103.3-173.3 103.5-4.8-4-14.4.2-12.6 8.2 9.5 42 11.6 85.8 5.5 128.5-3 15-3.4 33.2-12.4 46.1-9.6 9.2 2 9.9 8.3 7.8 1.7 2.5 3.6 5 5.5 7.3-9.2 6.3-22.5 2.9-31.9-1.3-10.5-5.6-16.5-16.3-24-25a40.9 40.9 0 0 0-18.6-17.6C11.5 378.2 12.6 311 19 262.5c18.8-144.4 179-214 307.7-163.9 69.4 17.8 102 89.6 100.5 156.7Zm-419-81.7C-19 146.2-13.4 98.4 3.8 66.9 38.3.9 136.6 3 148.4 82.9A214.4 214.4 0 0 0 30.8 183.5a42 42 0 0 1-22.4-9.8Zm420.6 21C409.2 75.5 258.7 54 160.7 79.1c-1.8-23-16.3-43.2-34.3-56.5-76.6-55.1-167.2 38.4-149 119 3.2 24.4 22.7 52.3 50 48.1-34.3 65-47.7 196 28 236.5 7.2 5.2 8.4 15.7 14 22.5 9.2 10.9 48.1 24.8 69.2 13.7 5 6 33.4 24.8 31.4 6.5-2.1-5-8.6-6.3-12.9-8.7-9-5-17-12-23-20.3 19.3-54.7 17.8-115.6 7-171.9 65-3.3 141.3-31.7 170-94.2 19.3 45.5 79.3 51.3 94.5 102.2 1 26.7-4.8 53-.6 79.7 1.2 26.2 15 52.2 7 78.2-22.3 56.7-102.8 65-156 62.6-12.6-1-23-7.8-33.4-14.3-6.2-3-13.6 3.2-9.8 9.8 14.5 20.3 44.5 22 67.4 21.4 59.7-3.6 145.9-21.2 149-94.9-2-29.1-13.4-57-14.3-86.6 2.5-2.8 2.6-6.8 3.2-10.4 2.7-12.9 8.5-24.8 11.4-37.6a215 215 0 0 0-.6-89.3Z\" fill=\"#000\"/></g></g><g transform=\"translate(315 248)\"><g fill-rule=\"evenodd\" clip-rule=\"evenodd\"><path d=\"M79.2 197.8c11-6.6 51.7-1.8 83.8 0 25.5 1.4 43.7-1.4 49.5 2.5 13.1 8.9 6.8 51.7-16 57.6-22.6 5.8-106.6 14-121 0-14.6-14-15.9-48.3 3.7-60.1Z\" fill=\"#fff\"/><path d=\"M93.3 186.5c17.2-2.1 33.8 3.1 50.6 5.8a236.6 236.6 0 0 0 32 3c.2-1.6 1-3 3-4 4-1.7 7.1-2.5 11.4-2.4 4 .2 8 .6 11.9 1.3a37 37 0 0 1 19.4 9.4c12 11.8 10.1 30.9.9 43.8-19.2 26.7-54.1 28-84 27.6h-2.8c-27.3-.5-66.3 3.6-78.7-27.4a43.6 43.6 0 0 1 1.7-35.6c6.6-13 20.6-19.8 34.6-21.5Zm85.2 44.4h-.2c-12.6.5-25.2.8-37.8 1a500.6 500.6 0 0 0 2.3 17.3c.2 1.1.8 2.8.6 3.8v.4a3.8 3.8 0 0 1 2 2.2c9.8 0 20.3-.1 30.2-1.9v-.2c.2-1.3.8-2.1 1.5-2.7.7-4 .6-8.4.9-12.4l.5-7.5Zm-47.6 1.2c-9 .2-18 .3-27.1.2h-4.2c1 4.6 1.9 9.2 2.6 14 .9 4.8-3.4 8-7.2 7.8l1.3.2c11.6 1.6 23.7 1.2 35.5 1.2-.6-3.7-.4-8-.5-11v-.5l-.4-11.9Zm-61.5-.8c.3 2.4 1 4.8 1.8 7 4 9.3 12.8 13.6 22.2 15.5-1.7-.6-3-2-3.3-4.2A128 128 0 0 1 89 232c-6.6 0-13.1-.2-19.6-.8Zm143.2-2c-4.7 1-10 .6-14.6.8l-12.9.5.6 8.8c.3 3.7.3 7.7 1 11.5 8.7-3 16.4-7.7 22.2-15.2 1.4-1.9 2.7-4 3.7-6.4ZM91.4 201.8c-7.8 1.8-15 5.7-19 12.8a27 27 0 0 0-3.2 14c6.5-.7 13.2-1 19.8-1.2l.1-3.6.1-3c.2-5.9.3-13.2 2.2-19Zm40 .7-3.3-.4c-9.5-1-19-2.2-28.4-1.6l-4.2.5c1.7 6 1.5 13.1 2.2 19.1l1 6.9h1.7c10.1-.6 20.3-1 30.5-1.4V218c.2-4.8-.1-10.3.6-15.4Zm47.6-.8a190.6 190.6 0 0 1-41.5 1.4l.5 6.2 1.3 12.4.5 3.6 37.5-1.9h1.7l.5-7c.4-4.6.7-9.2 1.3-13.8l-.4-.1-1.4-.8Zm4.4 1.7 1.2 19.6 8.2-.4 4.2-.2c5.3-.3 12.2-2 17.5-.4.4-4.8-1-9.5-5.3-12.7-7.7-5.7-17.3-3.7-25.8-5.9Zm-28.2-58.3c12.3-7 43-14.2 45 7.9 1 10.1-6.6 18.6-15.5 22.3l-.3.1c-8.3 3.4-23 7.3-30.1 0-6-6.2 2-17.2 9.3-12.2 3.9 2.6 11.9.7 16.1-.6h.3c4.6-1.4 10.7-5.7 8.8-11.3-1.7-5-8.8-6-13.3-6-6.7-.3-13.2 1.2-19.8 1.7-1 0-1.3-1.4-.5-2Zm50.8-35.5c16.7-.8 27 17.4 23.2 32.3-.6 2.6-3.5 5-6.3 4.8h-.7l-1-.2c-2.7-.8-5-3.5-4.8-6.4v-.8c.4-7-.4-15.1-8.7-16.8-7.1-1.5-11 5.3-11.2 11.6 0 1.1-1.2 2-2.2 1.3-5.2-3-6-9.3-4-14.6a17.2 17.2 0 0 1 15.7-11.2Zm-123.6 3.9c12.2-4 25.2 2.4 31.1 13.1 2 .6 4.1 2.2 3.8 4.6-.4 3.5-1 5.7-3.4 8.4-3.8 4.1-11 2-12.5-3.1v-.2c-1.9-6.6-9.1-11-15.7-8.7-7.8 2.7-7.5 10.9-13 15.6-.6.6-1.4.7-2.1.3-5.8-2.8-4.8-11.1-2.7-16 2.7-6.2 8-11.8 14.5-14ZM66 76.7c9.8-10 35.5-19.7 42.2-1.2 1.3 3.5-1.5 8.2-5.1 9-6 1.2-11.4-1.4-17.3-1a26 26 0 0 0-13.8 5c-10.7 8.3-13 22.3-20.5 32.9-.4.5-1 .3-1.1-.3a58.4 58.4 0 0 1 15.6-44.4ZM194 66.8a33 33 0 0 1 20.5 0 39.7 39.7 0 0 1 23 18.6c.8 1.5 1.7 4.4 2.6 6.2 5.1 3 7.3 9.7 2.7 14.5l-.2.3-.6.6a9.9 9.9 0 0 1-9.6 2.5c-7.5-2.2-8.4-8.1-11-14.4a25.8 25.8 0 0 0-8.3-10.6 39.8 39.8 0 0 0-32.6-5.4c-.5.1-1.1-.6-.8-1 2-2.6 3-4.6 5.7-6.6 2.6-2 5.5-3.6 8.6-4.7Z\" fill=\"#000\"/></g></g><g transform=\"translate(279 400)\"></g><g transform=\"translate(179 343)\"></g><g transform=\"translate(203 303)\"></g></g></svg>"};
+
+// ---------- Look ----------
+const FLAVORS = [
+  { id: "aqua", name: "Aqua", a: "#6fd3ee", b: "#1aa3c7", c: "#0f86a8", ink: "#ffffff", soft: "#dff3fa", deep: "#0a5f78" },
+  { id: "tangerine", name: "Tangerine", a: "#ffc27a", b: "#ff9a2e", c: "#e57d10", ink: "#4a2400", soft: "#ffefdc", deep: "#9a4a00" },
+  { id: "grape", name: "Grape", a: "#c3a4ea", b: "#8b5cc4", c: "#6d3fa8", ink: "#ffffff", soft: "#efe6fa", deep: "#4d2a80" },
+  { id: "lime", name: "Lime", a: "#b5e58a", b: "#7cc242", c: "#5ea52a", ink: "#1f3d0c", soft: "#eaf7dc", deep: "#2f6b0f" },
+  { id: "strawberry", name: "Strawberry", a: "#f7a0b3", b: "#e44a6c", c: "#c8304f", ink: "#ffffff", soft: "#fde6ec", deep: "#8f1d36" },
+  { id: "blueberry", name: "Blueberry", a: "#94b8f5", b: "#3f7be0", c: "#2a5fc0", ink: "#ffffff", soft: "#e3ecfc", deep: "#1d4590" },
+  { id: "black", name: "Black", a: "#5c5c66", b: "#2b2b31", c: "#111114", ink: "#ffffff", soft: "#ececef", deep: "#18181b" },
+  { id: "slate", name: "Slate", a: "#a3b1bf", b: "#5f6f80", c: "#435160", ink: "#ffffff", soft: "#e8edf2", deep: "#2f3b48" },
+  { id: "matrix", name: "Matrix", a: "#4dff88", b: "#00c853", c: "#00872f", ink: "#001a08", soft: "#0b2414", deep: "#4dff88" }
+];
+const THEME_KEY = 'candy.theme.v1', OLD_THEME_KEY = 'taichi_kit.theme.v1';
+const mqm = q => !!(window.matchMedia && window.matchMedia(q).matches);
+function readJSON(k){ try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v && typeof v === 'object' ? v : null; } catch(e){ return null; } }
+function loadTheme(){
+  let t = readJSON(THEME_KEY);
+  if (!t || !FLAVORS.some(f => f.id === t.flavor)) t = readJSON(OLD_THEME_KEY) || {};
+  const saved = t.mode === 'dark' || t.mode === 'light';
+  return { mode: saved ? t.mode : (mqm('(prefers-color-scheme: dark)') ? 'dark' : 'light'),
+           flavor: FLAVORS.some(f => f.id === t.flavor) ? t.flavor : 'aqua', saved };
+}
+let theme = loadTheme();
+function saveTheme(){ try { const o = {flavor: theme.flavor}; if (theme.saved) o.mode = theme.mode; localStorage.setItem(THEME_KEY, JSON.stringify(o)); } catch(e){} }
+const flavor = () => FLAVORS.find(f => f.id === theme.flavor) || FLAVORS[0];
+function applyLook(){
+  const r = document.documentElement, f = flavor();
+  r.setAttribute('data-theme', theme.mode); r.setAttribute('data-flavor', f.id);
+  [['--fa',f.a],['--fb',f.b],['--fc',f.c],['--fink',f.ink],['--fsoft',f.soft],['--fdeep',f.deep]].forEach(([k,v]) => r.style.setProperty(k, v));
+}
+
+// ---------- Helpers ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad2 = n => String(n).padStart(2, '0');
+const stamp = (d = new Date()) => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+function say(msg){ const l = $('#live'); l.textContent = ''; setTimeout(() => { l.textContent = msg; }, 30); }
+function focusSel(sel){ const el = document.querySelector(sel); if (el) el.focus({preventScroll:true}); }
+const IC = {
+  back:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  x:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  check:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+  chev:'<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+  moon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+  sun:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  palette:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.9-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg>',
+  arrow:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>',
+  path:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.5"/></svg>',
+  flow:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a4.5 4.5 0 0 1 0 9 4.5 4.5 0 0 0 0 9"/></svg>',
+  star:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
+  info:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>'
+};
+
+// ---------- Faces and art ----------
+const peepInner = m => (PEEPS[m] || PEEPS.calm).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+const face = (mood, size) => `<span class="face" data-mood="${mood}" aria-hidden="true"><span class="peep" style="width:${size}px;height:${size}px">${PEEPS[mood] || PEEPS.calm}</span></span>`;
+const peepAt = (m, x, y, size) => `<g transform="translate(${x} ${y}) scale(${size / 704})">${peepInner(m)}</g>`;
+// One picture per section: tc1 sunrise, tc2 cloud, tc3 mountain, tc4 shuttle, qg1 reach for the sky, qg2 water.
+const SPOTS = {
+  tc1:'<circle class="s-b" cx="32" cy="40" r="16"/><rect class="s-card" x="6" y="40" width="52" height="18"/><path class="s-line" d="M6 40h52"/><rect class="s-a" x="30" y="8" width="4" height="9" rx="2"/><rect class="s-a" x="9" y="20" width="4" height="9" rx="2" transform="rotate(-45 11 24)"/><rect class="s-a" x="51" y="20" width="4" height="9" rx="2" transform="rotate(45 53 24)"/><rect class="s-c" x="12" y="48" width="40" height="5" rx="2.5"/>',
+  tc2:'<path class="s-b" d="M16 44a10 10 0 0 1 2-19.8A14 14 0 0 1 44 20a11 11 0 0 1 4 24z"/><path class="s-a" d="M10 52h28M24 58h26" stroke="var(--fa)" stroke-width="4" stroke-linecap="round"/>',
+  tc3:'<path class="s-c" d="M4 54L24 20l20 34z"/><path class="s-b" d="M26 54l16-26 18 26z"/><path class="s-card" d="M24 20l-5 8.5 5-2 5 2z"/><rect class="s-a" x="4" y="54" width="56" height="5" rx="2.5"/>',
+  tc4:'<path class="s-b" d="M6 32C18 18 46 18 58 32 46 46 18 46 6 32z"/><path class="s-c" d="M20 32c4-5 20-5 24 0-4 5-20 5-24 0z"/><path d="M2 32h60" stroke="var(--fa)" stroke-width="2.5" stroke-dasharray="4 3"/>',
+  qg1:'<circle class="s-a" cx="32" cy="14" r="9"/><rect class="s-b" x="16" y="28" width="7" height="30" rx="3.5"/><rect class="s-b" x="41" y="28" width="7" height="30" rx="3.5"/><rect class="s-c" x="16" y="26" width="32" height="7" rx="3.5"/><path class="s-line" d="M8 58h48"/>',
+  qg2:'<path d="M6 24c6-6 10-6 16 0s10 6 16 0 10-6 16 0" stroke="var(--fa)" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M6 36c6-6 10-6 16 0s10 6 16 0 10-6 16 0" stroke="var(--fb)" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M6 48c6-6 10-6 16 0s10 6 16 0 10-6 16 0" stroke="var(--fc)" stroke-width="5" fill="none" stroke-linecap="round"/>'
+};
+const spot = (kind, sec) => `<span class="spot" aria-hidden="true"><svg viewBox="0 0 64 64">${SPOTS[kind + sec] || ''}</svg></span>`;
+function faceClock(hour, corner){
+  const deg = (hour % 12) * 30 + (corner ? -45 : 0), label = corner ? 'corner' : hour + ':00';
+  return `<span class="faceclock"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 12 L12 4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" transform="rotate(${deg} 12 12)"/></svg><span class="sr-only">Facing </span>${label}</span>`;
+}
+
+// ---------- Forms ----------
+const listFor = k => k === 'tc' ? TC : QG;
+const secsFor = k => k === 'tc' ? TC_SECTIONS : QG_SECTIONS;
+const formName = k => k === 'tc' ? 'Tai Chi 24' : 'Eight Brocades';
+const FORM_ID = {tc:'tai_chi_24', qg:'eight_brocades'};
+const FORMS = Object.values(FORM_ID);
+const moveLabel = (k, m) => k === 'tc' ? `Move ${m.n} of 24` : (m.n === 0 ? 'Opening' : m.n === 9 ? 'Closing' : `Piece ${m.n} of 8`);
+const moveNum = (k, m) => (k === 'qg' && (m.n === 0 || m.n === 9)) ? '·' : m.n;
+const MOVES_REF = [
+  ...TC.map(m => ({move_id:`tc_${pad2(m.n)}`, form_id:'tai_chi_24', section_id:m.s, move_name:m.name})),
+  ...QG.map(m => ({move_id:`qg_${pad2(m.n)}`, form_id:'eight_brocades', section_id:m.s, move_name:m.name}))
+];
+
+// ---------- Saved data ----------
+const SAVE_KEY = 'taichiKit.v1';
+const STATUS = ['Not started','Working on','Integrated'];
+const STATUS_CODE = ['not_started','working_on','integrated'];
+const byId = id => CONCEPTS.find(c => c.id === id);
+const COLS = {
+  walkthroughs:['walkthrough_id','form_id','started_at','finished_at','move_count','time_spent_seconds'],
+  layer_changes:['change_id','layer_id','changed_at','status_from','status_to'],
+  mix_changes:['change_id','changed_at','concept_ids'],
+  moves:['move_id','form_id','section_id','move_name']
+};
+const CAPS = {walkthroughs:500, layer_changes:1000, mix_changes:1000};
+const isInt = v => Number.isInteger(v);
+const isStr = v => typeof v === 'string' && v.length <= 400;
+const ROW_OK = {
+  walkthroughs: x => isInt(x.walkthrough_id) && FORMS.includes(x.form_id) && isStr(x.started_at) && isStr(x.finished_at) && isInt(x.move_count) && isInt(x.time_spent_seconds) && x.time_spent_seconds >= 0,
+  layer_changes: x => isInt(x.change_id) && LAYERS.some(l => l.id === x.layer_id) && isStr(x.changed_at) && STATUS_CODE.includes(x.status_from) && STATUS_CODE.includes(x.status_to),
+  mix_changes: x => isInt(x.change_id) && isStr(x.changed_at) && isStr(x.concept_ids)
+};
+function blank(){
+  return {version:1, path:{1:2,2:2,3:2,4:1}, mix:[], walkthroughs:[], layer_changes:[], mix_changes:[],
+          next_ids:{walkthrough:1, layer_change:1, mix_change:1}};
+}
+function sanitize(r){
+  const out = blank();
+  if (!r || typeof r !== 'object') return out;
+  const p = r.path && typeof r.path === 'object' ? r.path : out.path;
+  out.path = {}; LAYERS.forEach(l => { const v = p[l.id]; out.path[l.id] = [0,1,2].includes(v) ? v : 0; });
+  out.mix = Array.isArray(r.mix) ? [...new Set(r.mix.filter(id => typeof id === 'string' && byId(id)))].slice(0,3) : [];
+  for (const t of Object.keys(CAPS)){
+    const a = Array.isArray(r[t]) ? r[t].filter(x => x && typeof x === 'object' && ROW_OK[t](x)) : [];
+    out[t] = a.slice(-CAPS[t]).map(x => Object.fromEntries(COLS[t].map(c => [c, x[c]])));
+  }
+  const ni = r.next_ids && typeof r.next_ids === 'object' ? r.next_ids : {};
+  const after = (a, f) => a.reduce((m, x) => Math.max(m, x[f]), 0) + 1;
+  const keep = (v, min) => Math.max(isInt(v) && v > 0 ? v : 1, min);
+  out.next_ids = {
+    walkthrough: keep(ni.walkthrough, after(out.walkthroughs, 'walkthrough_id')),
+    layer_change: keep(ni.layer_change, after(out.layer_changes, 'change_id')),
+    mix_change: keep(ni.mix_change, after(out.mix_changes, 'change_id'))
+  };
+  return out;
+}
+function migrateOld(){
+  // v02 kept progress in two keys; bring both over so nothing is lost.
+  const b = blank();
+  const p = readJSON('taichi-path-v1'); if (p) b.path = p;
+  try { const m = JSON.parse(localStorage.getItem('taichi-mix-v1') || 'null'); if (Array.isArray(m)) b.mix = m; } catch(e){}
+  return b;
+}
+function loadSave(){
+  const raw = readJSON(SAVE_KEY);
+  return sanitize(raw && raw.version ? raw : migrateOld());
+}
+let save = loadSave();
+function persist(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e){} }
+persist();
+function logRow(table, row){ save[table].push(row); while (save[table].length > CAPS[table]) save[table].shift(); persist(); }
+const st = id => save.path[id] || 0;
+const currentLayer = () => LAYERS.find(l => st(l.id) === 1) || LAYERS.find(l => st(l.id) === 0) || null;
+const doneCount = () => LAYERS.filter(l => st(l.id) === 2).length;
+function setLayer(id, to){
+  const from = st(id); if (from === to) return;
+  save.path[id] = to;
+  logRow('layer_changes', {change_id: save.next_ids.layer_change++, layer_id: id, changed_at: stamp(), status_from: STATUS_CODE[from], status_to: STATUS_CODE[to]});
+}
+function setMix(ids){
+  save.mix = ids.slice(0,3);
+  logRow('mix_changes', {change_id: save.next_ids.mix_change++, changed_at: stamp(), concept_ids: save.mix.join('|')});
+}
+
+// ---------- Walk-through timer (active time only; Quit logs nothing) ----------
+let walk = null;
+function walkStart(kind){ walk = {kind, started_at: stamp(), ms: 0, since: document.hidden ? null : Date.now(), seen: new Set()}; }
+function walkPause(){ if (walk && walk.since != null){ walk.ms += Date.now() - walk.since; walk.since = null; } }
+function walkResume(){ if (walk && walk.since == null && !document.hidden) walk.since = Date.now(); }
+document.addEventListener('visibilitychange', () => document.hidden ? walkPause() : walkResume());
+function walkFinish(){
+  walkPause();
+  const row = {walkthrough_id: save.next_ids.walkthrough++, form_id: FORM_ID[walk.kind], started_at: walk.started_at, finished_at: stamp(), move_count: walk.seen.size, time_spent_seconds: Math.round(walk.ms / 1000)};
+  logRow('walkthroughs', row); walk = null; return row;
+}
+
+// ---------- Stats and achievements (computed, never stored) ----------
+const runs = f => save.walkthroughs.filter(w => w.form_id === f);
+const practiceDays = () => new Set(save.walkthroughs.map(w => w.finished_at.slice(0,10)));
+const minutes = () => Math.round(save.walkthroughs.reduce((a, w) => a + w.time_spent_seconds, 0) / 60);
+function tried(){ const s = new Set(save.mix); save.mix_changes.forEach(c => c.concept_ids.split('|').forEach(id => byId(id) && s.add(id))); return s; }
+const phaseDone = p => LAYERS.filter(l => l.p === p).every(l => st(l.id) === 2);
+const ACH = [
+  {t:'First form', d:'Finish a Tai Chi 24 walk-through.', ok:() => runs('tai_chi_24').length >= 1},
+  {t:'Warmed up', d:'Finish an Eight Brocades set.', ok:() => runs('eight_brocades').length >= 1},
+  {t:'Full session', d:'Finish both sets on the same day.', ok:() => { const by = {}; save.walkthroughs.forEach(w => { const k = w.finished_at.slice(0,10); (by[k] = by[k] || new Set()).add(w.form_id); }); return Object.values(by).some(s => s.size === 2); }},
+  {t:'Ten passes', d:'Finish 10 Tai Chi 24 walk-throughs.', ok:() => runs('tai_chi_24').length >= 10},
+  {t:'Steady week', d:'Practice on 7 different days.', ok:() => practiceDays().size >= 7},
+  {t:'One hour', d:'Log 60 minutes of guided practice.', ok:() => minutes() >= 60},
+  {t:'Mixer', d:'Try 10 different concepts in your mix.', ok:() => tried().size >= 10},
+  {t:'Structure', d:'Integrate all of Phase II.', ok:() => phaseDone(2)},
+  {t:'Connection', d:'Integrate all of Phase III.', ok:() => phaseDone(3)},
+  {t:'Stillness in motion', d:'Integrate all 16 layers.', ok:() => doneCount() === LAYERS.length}
+];
+const achCount = () => ACH.filter(a => a.ok()).length;
+
+// ---------- Concept mix ----------
+function toggleMix(id){
+  const mix = save.mix;
+  if (mix.includes(id)) { setMix(mix.filter(x => x !== id)); ui.comboNote = ''; say(`${byId(id).name} removed from your mix`); }
+  else {
+    const next = [...mix];
+    if (next.length >= 3) { const out = next.shift(); ui.comboNote = `Your mix holds 3 concepts, so "${byId(out).name}" was swapped out.`; }
+    else ui.comboNote = '';
+    next.push(id); setMix(next); say(`${byId(id).name} added to your mix`);
+  }
+  render(false);
+}
+function randomMix(){
+  for (let t = 0; t < 50; t++){
+    const cats = [...CATS].sort(() => Math.random() - .5).slice(0,3);
+    const pick = cats.map(k => { const xs = CONCEPTS.filter(c => c.c === k.id); return xs[Math.floor(Math.random()*xs.length)]; });
+    if (pick.filter(p => p.lv === 3).length <= 1) { setMix(pick.map(p => p.id)); break; }
+  }
+  ui.comboNote = 'Random mix from three different categories. Tap again to reroll.';
+  say('New random mix'); render(false);
+}
+function suggestCombo(){
+  ui.comboIdx = (ui.comboIdx + 1) % COMBOS.length; const k = COMBOS[ui.comboIdx];
+  setMix(k.ids); ui.comboNote = `${k.n}: ${k.why} Tap again for another combo.`;
+  say(`Suggested combo: ${k.n}`); render(false);
+}
+function planRows(){
+  const cs = save.mix.map(byId); const [A,B,C] = cs;
+  if (cs.length === 1) return [["Pass 1","Whole form",`Hold "${A.name}" the whole way. Cue: ${A.cue}.`],["Pass 2","Drill moves",`Slow down at: ${A.moves}.`]];
+  if (cs.length === 2) return [["Round 1","Section 1 · moves 1–6",`${A.name} only. Cue: ${A.cue}.`],["Round 2","Section 2 · moves 7–11",`${B.name} only. Cue: ${B.cue}.`],["Round 3","Sections 3–4 · moves 12–24",`Both at once, said as one phrase: ${A.cue} + ${B.cue}.`]];
+  return [["Round 1","Section 1 · moves 1–6",`${A.name}. Cue: ${A.cue}.`],["Round 2","Section 2 · moves 7–11",`Keep it, add ${B.name}. Cue: ${B.cue}.`],["Round 3","Section 3 · moves 12–17",`Keep both, add ${C.name}. Cue: ${C.cue}.`],["Round 4","Section 4 · moves 18–24","Hold all three as one feeling. Stop checking them one by one."]];
+}
+
+// ---------- UI state and navigation ----------
+const ui = {paletteOpen:false, open:new Set(), noteQ:'', cfilter:'all', comboNote:'', comboIdx:-1, resetArm:false, csv:null};
+{ const L = currentLayer(); if (L) ui.open.add('ph-' + L.p); }
+let stack = [{s:'home'}];
+const cur = () => stack[stack.length - 1];
+function leaving(){ ui.resetArm = false; ui.csv = null; }
+function go(s, p){ leaving(); stack.push(Object.assign({s}, p || {})); render(true); }
+function replace(s, p){ leaving(); stack[stack.length - 1] = Object.assign({s}, p || {}); render(true); }
+function back(){ leaving(); if (cur().s === 'move') walk = null; if (stack.length > 1) stack.pop(); else stack = [{s:'home'}]; render(true); }
+function home(){ leaving(); walk = null; stack = [{s:'home'}]; render(true); }
+function openMove(kind, idx){
+  if (!walk || walk.kind !== kind) walkStart(kind);
+  walk.seen.add(idx);
+  if (cur().s === 'move') replace('move', {kind, idx}); else go('move', {kind, idx});
+}
+
+// ---------- Shared parts ----------
+const palBtn = () => `<button class="xbtn" data-act="palette" aria-label="Colors" aria-expanded="${ui.paletteOpen}" aria-controls="palette">${IC.palette}</button>`;
+const backTop = t => `<button class="pill" data-act="back">${IC.back} Back</button><span class="ttl">${esc(t)}</span>${palBtn()}`;
+function coll(key, headHtml, bodyHtml, icon){
+  const on = ui.open.has(key);
+  return `<section class="card raised"><button class="rowbtn press" data-act="tog" data-k="${key}" aria-expanded="${on}">${icon ? `<span class="rowicon" aria-hidden="true">${icon}</span>` : ''}<span class="rowtext">${headHtml}</span>${IC.chev}</button>${on ? `<div class="rowbody">${bodyHtml}</div>` : ''}</section>`;
+}
+const mark = s => s === 2 ? `<span class="mark done">${IC.check}<span class="sr-only">Integrated</span></span>` : s === 1 ? '<span class="mark next"><span class="sr-only">Working on</span></span>' : '<span class="mark todo"><span class="sr-only">Not started</span></span>';
+const goBtn = (label, act, extra) => `<button class="go gloss" data-act="${act}" ${extra || ''}><span>${esc(label)}</span></button>`;
+function focusBox(){
+  if (save.mix.length) return `<div class="focus"><b>Your mix</b>${save.mix.map(id => esc(byId(id).cue)).join(' · ')}</div>`;
+  const L = currentLayer();
+  return L ? `<div class="focus"><b>Your current layer: ${esc(L.title)}</b>${esc(L.cue)}</div>` : '';
+}
+const ROMAN = ['','I','II','III','IV'];
+
+// ---------- Screens ----------
+const V = {};
+
+V.home = () => {
+  const done = doneCount(), L = currentLayer(), pct = done / LAYERS.length * 100;
+  const story = `<div class="card storycard">
+    <span class="eyebrow">The story so far</span>
+    <svg class="strip" viewBox="0 0 330 110" role="img" aria-label="A practitioner standing still, the flowing taiji circle, then layers building up step by step">
+      <defs><clipPath id="stripP1"><rect x="0" y="0" width="100" height="110" rx="14"/></clipPath><clipPath id="stripP3"><rect x="230" y="0" width="100" height="110" rx="14"/></clipPath></defs>
+      <rect class="s-panel" x="0" y="0" width="100" height="110" rx="14"/><rect class="s-panel" x="115" y="0" width="100" height="110" rx="14"/><rect class="s-panel" x="230" y="0" width="100" height="110" rx="14"/>
+      <g><circle class="s-a" cx="76" cy="24" r="10"/><g clip-path="url(#stripP1)">${peepAt('calm', 8, 40, 72)}</g></g>
+      <g><circle class="s-b" cx="165" cy="55" r="34"/><path class="s-a" d="M165 21a34 34 0 0 1 0 68a17 17 0 0 1 0-34a17 17 0 0 0 0-34z"/><circle class="s-a" cx="165" cy="38" r="5"/><circle class="s-b" cx="165" cy="72" r="5"/></g>
+      <g><rect class="s-c" x="240" y="88" width="44" height="10" rx="5"/><rect class="s-b" x="240" y="74" width="36" height="10" rx="5"/><rect class="s-a" x="240" y="60" width="28" height="10" rx="5"/><rect class="s-b" x="240" y="46" width="20" height="10" rx="5"/>
+        <g clip-path="url(#stripP3)">${peepAt('smile', 270, 44, 62)}</g></g>
+    </svg>
+    <div class="caps"><span>Stand still</span><span>Flow the form</span><span>Layers build up</span></div>
+  </div>`;
+  const hero = L
+    ? `<button class="card hero raised press" data-act="go" data-to="session"><span class="htext"><span class="chips"><span class="chip">Layer ${L.id} of ${LAYERS.length}</span><span class="chip unit">Phase ${ROMAN[L.p]}</span></span><h1 tabindex="-1">${esc(L.title)}</h1><span class="muted">Cue: ${esc(L.cue)}</span></span><span class="arrow gloss" aria-hidden="true">${IC.arrow}</span></button>`
+    : `<button class="card hero raised press" data-act="go" data-to="path"><span class="htext"><span class="chips"><span class="chip">Complete</span><span class="chip unit">${LAYERS.length} layers</span></span><h1 tabindex="-1">Stillness in motion</h1><span class="muted">Every layer is integrated. See the whole path.</span></span><span class="arrow gloss" aria-hidden="true">${IC.arrow}</span></button>`;
+  const phaseLists = PHASES.map(p => `<div class="label">${esc(p.title)}</div><div>${LAYERS.filter(l => l.p === p.id).map(l => `<div class="lrow ro">${mark(st(l.id))}<span class="nm">${l.id}. ${esc(l.title)}</span></div>`).join('')}</div>`).join('');
+  const pathRow = coll('home-path', `<span class="rt">Learning path</span><small>${done} of ${LAYERS.length} integrated</small><span class="mini" aria-hidden="true"><i style="width:${pct}%"></i></span>`,
+    `<div class="tiles3"><div class="stat"><b>${done}/${LAYERS.length}</b><span>Integrated</span></div><div class="stat"><b>${L ? L.id : '–'}</b><span>Working on</span></div><div class="stat"><b>${save.mix.length}/3</b><span>Concepts in mix</span></div></div>${phaseLists}<div class="btnrow"><button class="smallbtn press" data-act="go" data-to="path">Open learning path</button></div>`, IC.path);
+  const practiceRow = coll('home-practice', `<span class="rt">Practice</span><small>Tai Chi 24, Eight Brocades, concepts</small>`,
+    `<div class="grid2">
+      <button class="tilebtn raised press" data-act="go" data-to="form" data-kind="tc"><b>Tai Chi 24</b><span>24 moves in 4 sections</span></button>
+      <button class="tilebtn raised press" data-act="go" data-to="form" data-kind="qg"><b>Eight Brocades</b><span>Warm-up, about 10 min</span></button>
+      <button class="tilebtn raised press" data-act="go" data-to="concepts"><b>Concepts</b><span>38 ideas · mix ${save.mix.length}/3</span></button>
+      <button class="tilebtn warm raised press" data-act="go" data-to="session"><b>Daily session</b><span>About 30 minutes</span></button>
+    </div>`, IC.flow);
+  const moreRow = coll('home-more', `<span class="rt">More</span><small>Progress, achievements, my data</small>`,
+    `<div class="grid2">
+      <button class="tilebtn raised press" data-act="go" data-to="progress"><b>Progress</b><span>${minutes()} min practiced</span></button>
+      <button class="tilebtn raised press" data-act="go" data-to="achievements"><b>Achievements</b><span>${achCount()}/${ACH.length}</span></button>
+      <button class="tilebtn raised press" data-act="go" data-to="mydata"><b>My data</b><span>${save.walkthroughs.length} walk-throughs</span></button>
+      <button class="tilebtn warm raised press" data-act="go" data-to="path"><b>Learning path</b><span>16 layers in 4 phases</span></button>
+    </div>`, IC.star);
+  const aboutRow = coll('home-about', `<span class="rt">About</span><small>Version ${VERSION}, sources</small>`,
+    `<p class="ver">taichi_kit v${VERSION} · Art: Open Peeps by Pablo Stanley (CC0)</p>
+     <p class="muted">A practice companion for the Yang 24-form as taught by Susan Thompson, the Eight Brocades, and a layered learning path. It supplements your teacher. Independent study aid, not affiliated with or endorsed by Susan Thompson.</p>
+     <p class="muted">Stop any movement that causes pain. Check with your doctor if you have knee, back, or balance concerns.</p>
+     <div class="btnrow"><button class="smallbtn press" data-act="go" data-to="notes">Notes and sources</button></div>`, IC.info);
+  return {
+    top:`<span class="brand">taichi_kit</span>${palBtn()}<button class="pill" data-act="go" data-to="notes">Notes</button>`,
+    main: story + hero + pathRow + practiceRow + moreRow + aboutRow,
+    dock: goBtn("Start today's session", 'go', 'data-to="session"')
+  };
+};
+
+V.form = c => {
+  const k = c.kind, list = listFor(k), secs = secsFor(k);
+  const intro = k === 'tc'
+    ? 'Yang style simplified 24-form, as taught by Susan Thompson. Tap a move for its steps, or walk the whole form one move at a time.'
+    : 'The most widely practiced beginner qigong set. All eight pieces face front. Use it as your warm-up before the form.';
+  const tiles = k === 'tc'
+    ? `<div class="stat"><b>24</b><span>Moves</span></div><div class="stat"><b>4</b><span>Sections</span></div><div class="stat"><b>${runs('tai_chi_24').length}</b><span>Passes logged</span></div>`
+    : `<div class="stat"><b>8</b><span>Pieces</span></div><div class="stat"><b>6</b><span>Reps each</span></div><div class="stat"><b>${runs('eight_brocades').length}</b><span>Sets logged</span></div>`;
+  const secHtml = secs.map(sec => {
+    const ms = list.filter(m => m.s === sec.id);
+    const rows = ms.map(m => `<button class="lrow" data-act="move" data-kind="${k}" data-idx="${list.indexOf(m)}"><span class="numt">${moveNum(k, m)}</span><span class="nm">${esc(m.name)}<small>${esc(m.reps || m.cn)}</small></span>${faceClock(m.f, m.corner)}${IC.chev}</button>`).join('');
+    return coll(`${k}-s${sec.id}`, `<span class="label">Section ${sec.id} · ${esc(sec.range)}</span><span class="rt">${esc(sec.title)}</span><small>${ms.length} moves · ${esc(ms[0].name)} to ${esc(ms[ms.length-1].name)}</small>`, `<div>${rows}</div>`, `<svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true">${SPOTS[k + sec.id]}</svg>`);
+  }).join('');
+  return {
+    top: backTop(formName(k)),
+    main:`<h1 tabindex="-1">${k === 'tc' ? 'Yang 24-form flow' : 'Ba Duan Jin flow'}</h1><p class="muted">${intro}</p>
+      <div class="tiles3">${tiles}</div>
+      <div class="warmnote">${k === 'tc' ? '<b>Facing</b>The small clock shows where you face. You start facing 12:00; the form travels toward 9:00, your left.' : '<b>Breathing</b>Inhale as you rise or open, exhale as you sink or close. Never hold your breath or force a stretch.'}</div>
+      ${secHtml}`,
+    dock: goBtn('Start guided walk-through', 'move', `data-kind="${k}" data-idx="0"`)
+  };
+};
+
+V.move = c => {
+  const k = c.kind, list = listFor(k), i = c.idx, m = list[i], last = i === list.length - 1;
+  const bar = list.map((_, j) => `<span class="${j < i ? 'f' : j === i ? 'c' : ''}"></span>`).join('');
+  return {
+    top:`<button class="xbtn" data-act="back" aria-label="Quit walk-through">${IC.x}</button><div class="steps" aria-hidden="true">${bar}</div><span class="count">${i+1}/${list.length}</span>${palBtn()}`,
+    main:`<div class="introhead"><div class="htext"><span class="eyebrow">${esc(formName(k))} · ${esc(moveLabel(k, m))}</span><h1 tabindex="-1">${esc(m.name)}</h1><span class="muted">${esc(m.cn)}</span></div>${spot(k, m.s)}</div>
+      <div class="tiles3">
+        <div class="stat txt"><b>${m.corner ? 'Corner' : m.f + ':00'}</b><span>Facing</span></div>
+        <div class="stat txt" style="grid-column:span ${m.reps ? 1 : 2}"><b>${esc(m.w)}</b><span>Weight</span></div>
+        ${m.reps ? `<div class="stat txt"><b>${esc(m.reps)}</b><span>Repeats</span></div>` : ''}
+      </div>
+      <section class="card"><ol class="stepsol">${m.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></section>
+      <div class="warmnote"><b>Focus cue</b>${esc(m.cue)}</div>
+      ${k === 'tc' ? focusBox() : ''}`,
+    dock:`<button class="soft" data-act="prev" ${i === 0 ? 'disabled' : ''}>Previous</button>${goBtn(last ? 'Finish' : 'Next move', 'next')}`
+  };
+};
+
+V.done = c => {
+  const k = c.kind, secs = secsFor(k), row = c.row || {move_count:0, time_spent_seconds:0};
+  const mins = Math.max(1, Math.round(row.time_spent_seconds / 60));
+  const nextCard = k === 'qg'
+    ? `<button class="card nextcard raised press" data-act="move" data-kind="tc" data-idx="0"><span class="htext"><span class="eyebrow">Up next</span><span class="rt">Tai Chi 24, pass 1</span><span class="muted">Whole form with your chunked layers in the background.</span></span><span class="arrow gloss" aria-hidden="true">${IC.arrow}</span></button>`
+    : `<button class="card nextcard raised press" data-act="go" data-to="path"><span class="htext"><span class="eyebrow">Up next</span><span class="rt">${currentLayer() ? 'Layer ' + currentLayer().id + ': ' + esc(currentLayer().title) : 'Review your path'}</span><span class="muted">Note one thing you noticed, then mark your layer when it feels automatic.</span></span><span class="arrow gloss" aria-hidden="true">${IC.arrow}</span></button>`;
+  return {
+    top: backTop(formName(k)),
+    main:`<div class="donebadge gloss">${face('happy', 84)}</div>
+      <h1 class="center" tabindex="-1">${k === 'tc' ? 'Form complete' : 'Set complete'}</h1>
+      <p class="muted center">Stand still for a few breaths and notice how you feel.</p>
+      <div class="tiles3">
+        <div class="stat"><b>${row.move_count}</b><span>Steps viewed</span></div>
+        <div class="stat"><b>${row.time_spent_seconds < 60 ? '<1' : mins}</b><span>Minutes</span></div>
+        <div class="stat"><b>${runs(FORM_ID[k]).length}</b><span>${k === 'tc' ? 'Passes total' : 'Sets total'}</span></div>
+      </div>
+      <section class="card pad">${secs.map(s => `<div class="lrow ro">${mark(2)}<span class="nm">${esc(s.title)}<small>${esc(s.range)}</small></span></div>`).join('')}</section>
+      ${nextCard}`,
+    dock: k === 'qg' ? goBtn('Next: Tai Chi 24', 'move', 'data-kind="tc" data-idx="0"') : goBtn('Back to home', 'home')
+  };
+};
+
+V.concepts = () => {
+  const cs = save.mix.map(byId);
+  const mixCard = `<section class="card pad">
+    <span class="label">Your mix (${cs.length}/3)</span>
+    ${ui.comboNote ? `<div class="warmnote">${esc(ui.comboNote)}</div>` : ''}
+    ${cs.length ? `
+      <div class="mixchips">${cs.map(c => `<span class="mixchip">${esc(c.name)}<button data-act="add" data-id="${c.id}" aria-label="Remove ${esc(c.name)}">${IC.x}</button></span>`).join('')}</div>
+      <div class="plan">${planRows().map(r => `<div class="rnd"><span class="r">${esc(r[0])}</span><div><b>${esc(r[1])}</b><p>${esc(r[2])}</p></div></div>`).join('')}
+        <div class="rnd"><span class="r">Chunk</span><div><span class="chunk">${cs.map(c => esc(c.cue)).join(' · ')}</span><p class="muted" style="margin-top:4px">When this phrase feels like one thing, the mix is integrated. Check: ${cs.map(c => esc(c.feel)).join(' ')}</p></div></div>
+      </div>
+      <div class="btnrow"><button class="smallbtn press" data-act="clear">Clear mix</button></div>`
+    : '<p class="muted">Add up to 3 concepts below, or tap Suggest a combo. A good pattern: one concept you already own plus one new one.</p>'}
+  </section>`;
+  const rowsFor = arr => arr.map(c => {
+    const on = save.mix.includes(c.id), ex = ui.open.has('c-' + c.id), cat = CATS.find(x => x.id === c.c).name;
+    return `<div class="crow">
+        <button class="lrow" data-act="tog" data-k="c-${c.id}" aria-expanded="${ex}"><span class="numt">${c.lv}</span><span class="nm">${esc(c.name)}<small>${esc(cat)} · Level ${c.lv}</small></span>${IC.chev}</button>
+        <button class="addbtn" data-act="add" data-id="${c.id}" aria-pressed="${on}">${on ? 'In mix' : 'Add'}</button>
+      </div>
+      ${ex ? `<div class="detail">
+        <p class="muted">${esc(c.term)}</p><p>${esc(c.what)}</p>
+        <ol>${c.how.map(h => `<li>${esc(h)}</li>`).join('')}</ol>
+        <dl class="meta"><dt>Cue</dt><dd>${esc(c.cue)}</dd><dt>Got it</dt><dd>${esc(c.feel)}</dd><dt>Try in</dt><dd>${esc(c.moves)}</dd></dl>
+        <div class="pairs">Pairs with: ${c.pairs.map(p => { const q = byId(p); return q ? `<button class="addbtn" data-act="add" data-id="${p}" aria-pressed="${save.mix.includes(p)}">${esc(q.name)}</button>` : ''; }).join('')}</div>
+      </div>` : ''}`;
+  }).join('');
+  const list = CONCEPTS.filter(c => ui.cfilter === 'all' || c.c === ui.cfilter);
+  const listHtml = ui.cfilter === 'all'
+    ? CATS.map(k => { const xs = CONCEPTS.filter(c => c.c === k.id), n = xs.filter(c => save.mix.includes(c.id)).length;
+        return coll('cat-' + k.id, `<span class="rt">${esc(k.name)}</span><small>${xs.length} concepts${n ? ` · ${n} in your mix` : ''}</small>`, `<div>${rowsFor(xs)}</div>`); }).join('')
+    : `<section class="card pad" style="gap:0"><span class="label" style="margin-bottom:4px">${list.length} concepts</span>${rowsFor(list)}</section>`;
+  return {
+    top: backTop('Concepts'),
+    main:`<h1 tabindex="-1">Tai Chi concepts</h1>
+      <p class="muted">38 principles from the Tai Chi Classics, Yang Chengfu's Ten Essentials, and common teaching. Tap one for its how-to.</p>
+      ${mixCard}
+      <div class="hscroll" role="group" aria-label="Filter by category">${[{id:'all',name:'All'}, ...CATS].map(c => `<button class="chipf" data-act="cat" data-cat="${c.id}" aria-pressed="${ui.cfilter === c.id}">${esc(c.name)}</button>`).join('')}</div>
+      ${listHtml}`,
+    dock:`<button class="soft" data-act="random">Random</button>${goBtn('Suggest a combo', 'suggest')}`
+  };
+};
+
+V.path = () => {
+  const done = doneCount(), L = currentLayer();
+  const nextUp = LAYERS.find(l => st(l.id) === 0 && (!L || l.id !== L.id));
+  const phases = PHASES.map(p => {
+    const ls = LAYERS.filter(l => l.p === p.id), pd = ls.filter(l => st(l.id) === 2).length;
+    const body = ls.map(l => {
+      const ex = ui.open.has('ly-' + l.id);
+      return `<div class="crow">
+          <button class="lrow" data-act="tog" data-k="ly-${l.id}" aria-expanded="${ex}">${mark(st(l.id))}<span class="nm">${l.id}. ${esc(l.title)}<small>${esc(l.term)}</small></span>${IC.chev}</button>
+          <button class="statusbtn" data-act="status" data-id="${l.id}" aria-label="Layer ${l.id} status: ${STATUS[st(l.id)]}. Tap to change.">${STATUS[st(l.id)]}</button>
+        </div>
+        ${ex ? `<div class="detail">
+          ${l.ess ? `<p class="label">Yang Chengfu Essential #${l.ess}</p>` : ''}
+          <p>${esc(l.what)}</p>
+          <dl class="meta"><dt>Cue</dt><dd>${esc(l.cue)}</dd><dt>Drill</dt><dd>${esc(l.drill)}</dd><dt>Got it</dt><dd>${esc(l.sign)}</dd><dt>Watch</dt><dd>${esc(l.miss)}</dd></dl>
+        </div>` : ''}`;
+    }).join('');
+    return coll('ph-' + p.id, `<span class="label">${pd} of ${ls.length} integrated</span><span class="rt">${esc(p.title)}</span><small>${esc(p.sub)}</small>`, `<div>${body}</div>`);
+  }).join('');
+  return {
+    top: backTop('Learning path'),
+    main:`<h1 tabindex="-1">Layered learning path</h1>
+      <p class="muted">One new layer at a time, about 2 weeks each. First pass of the form with your chunked layers, second pass on the new layer.</p>
+      <div class="tiles3">
+        <div class="stat"><b>${done}/${LAYERS.length}</b><span>Integrated</span></div>
+        <div class="stat txt"><b>${L ? esc(L.title) : 'All done'}</b><span>Working on</span></div>
+        <div class="stat txt"><b>${nextUp ? esc(nextUp.title) : '–'}</b><span>Next up</span></div>
+      </div>
+      <span class="mini" aria-hidden="true"><i style="width:${done / LAYERS.length * 100}%"></i></span>
+      ${phases}
+      <div class="warmnote"><b>Tip</b>Tap the status button to cycle: Not started, Working on, Integrated. Each change is logged in My data.</div>`,
+    dock: goBtn("Start today's session", 'go', 'data-to="session"')
+  };
+};
+
+V.session = () => {
+  const L = currentLayer();
+  const chunked = LAYERS.filter(l => st(l.id) === 2).map(l => l.title.toLowerCase());
+  const mixNames = save.mix.map(id => byId(id).name);
+  const focus = mixNames.length
+    ? `<span class="eyebrow">Today's focus</span><h2>Your concept mix</h2><p>${esc(mixNames.join(', '))}</p><div class="warmnote"><b>Chunk phrase</b>${esc(save.mix.map(id => byId(id).cue).join(' · '))}</div><p class="muted">Clear the mix on the Concepts screen to go back to your path layer (${L ? esc(L.title) : 'all integrated'}).</p>`
+    : L ? `<span class="eyebrow">Today's focus · layer ${L.id}</span><h2>${esc(L.title)}</h2><div class="warmnote"><b>Cue</b>${esc(L.cue)}</div><p class="muted">Best drill: ${esc(L.drill)}. Chunked background layers: ${chunked.length ? esc(chunked.join(', ')) : 'none yet'}.</p>`
+    : `<span class="eyebrow">Today's focus</span><h2>All layers integrated</h2><p class="muted">Practice the form as one quiet awareness. Consider finding a push-hands partner to test your root.</p>`;
+  const rows = [
+    ["3 min","Wuji standing","Feet shoulder-width, knees soft, crown lifted. Let the body settle and the breath slow on its own."],
+    ["10 min","Eight Brocades","One round, 6 reps per piece. Breathe with the movement."],
+    ["6 min","Tai Chi 24, pass 1","Whole form with your chunked layers running in the background."],
+    ["6 min","Tai Chi 24, pass 2", mixNames.length ? `Follow your mix rounds section by section: ${mixNames.join(' → ')}.` : L ? `Same form, attention on: ${L.title}. Slow down at the drill moves (${L.drill}).` : "Same form, slower, soft eyes."],
+    ["3 min","Close","Stand still. Note one thing you noticed today about the focus."]
+  ];
+  return {
+    top: backTop("Today's session"),
+    main:`<h1 tabindex="-1">Daily session</h1><p class="muted">About 30 minutes. Start with the warm-up; the app leads you into the form after it.</p>
+      <section class="card pad">${focus}</section>
+      <section class="card pad" style="gap:0">${rows.map(r => `<div class="tl"><span class="min">${r[0]}</span><div><b>${esc(r[1])}</b><p>${esc(r[2])}</p></div></div>`).join('')}</section>
+      <div class="warmnote"><b>Safety</b>Stop any movement that causes pain. Check with your doctor if you have knee, back, or balance concerns.</div>`,
+    dock:`<button class="soft" data-act="move" data-kind="tc" data-idx="0">Tai Chi 24</button>${goBtn('Start warm-up', 'move', 'data-kind="qg" data-idx="0"')}`
+  };
+};
+
+function notesList(){
+  const q = ui.noteQ.trim().toLowerCase();
+  const hits = NOTES.filter(n => !q || (n.t + ' ' + n.body + ' ' + (n.links || []).map(l => l[0]).join(' ')).toLowerCase().includes(q));
+  const html = hits.map(n => {
+    const body = `<p>${esc(n.body)}</p>${n.links ? `<ul style="margin:0;padding-left:1.2em">${n.links.map(l => `<li><a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a></li>`).join('')}</ul>` : ''}`;
+    if (q) return `<section class="card pad"><h2>${esc(n.t)}</h2>${body}</section>`;
+    return coll('n-' + n.id, `<span class="rt">${esc(n.t)}</span>`, body);
+  }).join('') || '<p class="muted">No notes match that search.</p>';
+  return {html, count: q ? `${hits.length} of ${NOTES.length} notes match` : `${NOTES.length} notes`};
+}
+V.notes = () => {
+  const n = notesList();
+  return {
+    top: backTop('Notes'),
+    main:`<h1 tabindex="-1">Notes</h1>
+      <div class="search"><input id="q" type="search" placeholder="Search notes" aria-label="Search notes" value="${esc(ui.noteQ)}"><button class="pill" data-act="clearq">Clear</button></div>
+      <p class="label" id="qcount">${n.count}</p>
+      <div id="notes-list" style="display:flex;flex-direction:column;gap:12px">${n.html}</div>`,
+    dock: goBtn('Back', 'back')
+  };
+};
+
+V.progress = () => {
+  const recent = save.walkthroughs.slice(-8).reverse();
+  return {
+    top: backTop('Progress'),
+    main:`<div class="facehead">${face('calm', 52)}<h1 tabindex="-1">Progress</h1></div>
+      <div class="tiles3">
+        <div class="stat"><b>${runs('tai_chi_24').length}</b><span>Tai Chi passes</span></div>
+        <div class="stat"><b>${runs('eight_brocades').length}</b><span>Brocades sets</span></div>
+        <div class="stat"><b>${minutes()}</b><span>Minutes</span></div>
+        <div class="stat"><b>${practiceDays().size}</b><span>Days practiced</span></div>
+        <div class="stat"><b>${doneCount()}/${LAYERS.length}</b><span>Layers integrated</span></div>
+        <div class="stat"><b>${tried().size}</b><span>Concepts tried</span></div>
+      </div>
+      <section class="card pad"><span class="label">Recent walk-throughs</span>
+        ${recent.length ? recent.map(w => `<div class="lrow ro">${mark(2)}<span class="nm">${w.form_id === 'tai_chi_24' ? 'Tai Chi 24' : 'Eight Brocades'}<small>${esc(w.finished_at.slice(0,16))} · ${w.time_spent_seconds < 60 ? 'under 1' : Math.round(w.time_spent_seconds / 60)} min</small></span></div>`).join('')
+          : '<p class="muted">Finish a guided walk-through and it shows here. Quitting part way logs nothing.</p>'}
+      </section>
+      <p class="muted">Minutes count only time the app is open on a move screen.</p>`,
+    dock: goBtn("Start today's session", 'go', 'data-to="session"')
+  };
+};
+
+V.achievements = () => ({
+  top: backTop('Achievements'),
+  main:`<div class="facehead">${face('calm', 52)}<h1 tabindex="-1">Achievements</h1></div>
+    <div class="tiles3"><div class="stat"><b>${achCount()}/${ACH.length}</b><span>Earned</span></div><div class="stat"><b>${runs('tai_chi_24').length}</b><span>Tai Chi passes</span></div><div class="stat"><b>${practiceDays().size}</b><span>Days practiced</span></div></div>
+    <section class="card pad">${ACH.map(a => { const ok = a.ok(); return `<div class="lrow ro">${ok ? `<span class="mark done">${IC.check}<span class="sr-only">Earned</span></span>` : '<span class="mark todo"><span class="sr-only">Not yet</span></span>'}<span class="nm">${esc(a.t)}<small>${esc(a.d)}</small></span></div>`; }).join('')}</section>
+    <p class="muted">Worked out from your saved practice each time you open this screen.</p>`,
+  dock: goBtn('Back', 'back')
+});
+
+function tableRows(t){ return t === 'moves' ? MOVES_REF : save[t]; }
+const backupText = () => JSON.stringify({app_id:'taichi_kit', schema_version:1, save});
+function restoreBackup(text){
+  let b; try { b = JSON.parse(text); } catch(e){ return null; }
+  if (!b || b.app_id !== 'taichi_kit' || b.schema_version !== 1 || !b.save) return null;
+  const inc = sanitize(b.save); let n = 0;
+  for (const t of Object.keys(CAPS)){
+    const [id, ...rest] = COLS[t], key = r => rest.map(c => r[c]).join('|'), have = new Set(save[t].map(key));
+    const nk = t === 'walkthroughs' ? 'walkthrough' : t.slice(0, -1);
+    inc[t].forEach(r => { if (!have.has(key(r))){ save[t].push({...r, [id]: save.next_ids[nk]++}); have.add(key(r)); n++; } });
+    while (save[t].length > CAPS[t]) save[t].shift();
+  }
+  save.path = inc.path; save.mix = inc.mix; persist(); return n;
+}
+function toCSV(t){
+  const q = v => { const s = String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  return [COLS[t].join(','), ...tableRows(t).map(r => COLS[t].map(c => q(r[c])).join(','))].join('\n');
+}
+V.mydata = () => {
+  const TABLES = [['walkthroughs','One row per finished walk-through.'],['layer_changes','One row per layer status change.'],['mix_changes','One row per concept mix change.'],['moves','Reference table: every move and piece, for JOINs.']];
+  const cards = TABLES.map(([t, desc]) => {
+    const rows = tableRows(t), last = rows.slice(-10).reverse();
+    const grid = last.length ? `<div class="scroll"><table class="data"><thead><tr>${COLS[t].map(c => `<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${last.map(r => `<tr>${COLS[t].map(c => `<td${typeof r[c] === 'number' ? ' class="n"' : ''}>${esc(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '<p class="muted">No rows yet.</p>';
+    return coll('t-' + t, `<span class="rt" style="font-family:var(--mono);font-size:15px">${t}</span><small>${rows.length} row${rows.length === 1 ? '' : 's'} · ${esc(desc)}</small>`,
+      `<p class="cols">${COLS[t].join(', ')}</p>${last.length ? `<span class="label">${t === 'moves' ? 'Last 10 rows' : 'Latest 10 rows'}</span>` : ''}${grid}
+       <div class="btnrow"><button class="smallbtn press" data-act="csv" data-t="${t}">Copy CSV</button></div>
+       ${ui.csv && ui.csv.t === t ? `<textarea class="csv" readonly aria-label="${t} as CSV">${esc(ui.csv.csv)}</textarea>` : ''}`);
+  }).join('');
+  return {
+    top: backTop('My data'),
+    main:`<div class="facehead">${face('calm', 52)}<h1 tabindex="-1">My data</h1></div>
+      <p class="muted">Your practice log, saved in this browser only. Copy any table as CSV to analyze it in a spreadsheet or SQL.</p>
+      ${cards}
+      <section class="card pad"><span class="label">Backup</span><p class="muted">Copy everything to move it to another device or web address. Restoring adds the logs and replaces layer status and concept mix.</p>
+        <div class="btnrow"><button class="smallbtn press" data-act="backup">Copy backup</button></div>
+        ${ui.backup ? `<textarea class="csv" readonly aria-label="Backup text">${esc(ui.backup)}</textarea>` : ''}
+        <textarea class="csv" id="restoreT" aria-label="Paste backup text here" placeholder="Paste backup text here"></textarea>
+        <div class="btnrow"><button class="smallbtn press" data-act="restore">Restore backup</button></div></section>
+      <section class="card pad"><span class="label">Reset</span><p class="muted">Clears the three log tables. Your layer status and concept mix stay.</p>
+        <div class="btnrow"><button class="smallbtn danger" data-act="reset">${ui.resetArm ? 'Tap again to clear logs' : 'Clear my logs'}</button></div></section>`,
+    dock: goBtn('Back', 'back')
+  };
+};
+
+// ---------- Render ----------
+function render(toTop){
+  const c = cur(), v = (V[c.s] || V.home)(c);
+  $('#top').innerHTML = v.top; $('#main').innerHTML = v.main; $('#dock').innerHTML = v.dock;
+  const f = flavor(), pal = $('#palette');
+  pal.innerHTML = `${FLAVORS.map(x => `<button class="dot" data-act="flavor" data-f="${x.id}" aria-label="${x.name}" aria-pressed="${x.id === f.id}"><span style="background:linear-gradient(160deg,${x.a},${x.b})"></span></button>`).join('')}<span class="fname">${esc(f.name)}</span><button class="xbtn" data-act="lights" aria-label="Dark mode" aria-pressed="${theme.mode === 'dark'}"${f.id === 'matrix' ? ' disabled title="Matrix is always dark"' : ''}>${theme.mode === 'dark' ? IC.sun : IC.moon}</button>`;
+  pal.hidden = !ui.paletteOpen;
+  if (toTop){ window.scrollTo(0, 0); const h = $('#main h1'); if (h) h.focus({preventScroll:true}); }
+}
+
+document.addEventListener('click', e => {
+  if (e.target.closest('a')) return;
+  const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
+  const d = el.dataset;
+  switch (d.act){
+    case 'go': go(d.to, d.kind ? {kind:d.kind} : null); break;
+    case 'back': back(); break;
+    case 'home': home(); break;
+    case 'tog': {
+      const y = el.getBoundingClientRect().top;
+      ui.open.has(d.k) ? ui.open.delete(d.k) : ui.open.add(d.k); render(false);
+      const nb = document.querySelector(`[data-act="tog"][data-k="${d.k}"]`);
+      if (nb){ window.scrollBy(0, nb.getBoundingClientRect().top - y); nb.focus({preventScroll:true}); }
+      break; }
+    case 'move': openMove(d.kind, +d.idx); break;
+    case 'prev': { const c = cur(); if (c.idx > 0) openMove(c.kind, c.idx - 1); break; }
+    case 'next': { const c = cur(), l = listFor(c.kind);
+      if (c.idx < l.length - 1) openMove(c.kind, c.idx + 1);
+      else { const row = walkFinish(); replace('done', {kind:c.kind, row}); say('Walk-through complete and logged'); }
+      break; }
+    case 'palette': ui.paletteOpen = !ui.paletteOpen; $('#palette').hidden = !ui.paletteOpen; el.setAttribute('aria-expanded', String(ui.paletteOpen)); if (ui.paletteOpen) focusSel(`[data-f="${theme.flavor}"]`); break;
+    case 'flavor': theme.flavor = d.f; saveTheme(); applyLook(); render(false); focusSel(`[data-f="${theme.flavor}"]`); say(flavor().name); break;
+    case 'lights': theme.mode = theme.mode === 'dark' ? 'light' : 'dark'; theme.saved = true; saveTheme(); applyLook(); render(false); focusSel('[data-act="lights"]'); say(theme.mode === 'dark' ? 'Dark mode on' : 'Dark mode off'); break;
+    case 'add': toggleMix(d.id); break;
+    case 'cat': ui.cfilter = d.cat; render(false); break;
+    case 'suggest': suggestCombo(); break;
+    case 'random': randomMix(); break;
+    case 'clear': setMix([]); ui.comboNote = ''; say('Mix cleared'); render(false); break;
+    case 'status': { const id = +d.id, to = (st(id) + 1) % 3; setLayer(id, to); say(`Layer ${id}: ${STATUS[to]}`); render(false); focusSel(`[data-act="status"][data-id="${id}"]`); break; }
+    case 'clearq': ui.noteQ = ''; render(false); focusSel('#q'); break;
+    case 'csv': { const t = d.t, csv = toCSV(t);
+      const p = (navigator.clipboard && navigator.clipboard.writeText) ? navigator.clipboard.writeText(csv) : Promise.reject(new Error('no clipboard'));
+      p.then(() => say(`${t} copied as CSV`)).catch(() => { ui.csv = {t, csv}; render(false); say('Copy was blocked. The CSV is in the box below to select.'); });
+      break; }
+    case 'backup': { const text = backupText();
+      const show = () => { ui.backup = text; render(false); say('Copy was blocked. The backup is in the box to select.'); };
+      const p = (navigator.clipboard && navigator.clipboard.writeText) ? navigator.clipboard.writeText(text) : Promise.reject(new Error('no clipboard'));
+      p.then(() => say('Backup copied')).catch(show);
+      break; }
+    case 'restore': { const n = restoreBackup($('#restoreT').value.trim());
+      if (n === null) say('That is not a Tai Chi backup. Paste the whole text.');
+      else { render(false); say(`Backup restored. ${n} log rows added.`); }
+      break; }
+    case 'reset':
+      if (!ui.resetArm){ ui.resetArm = true; render(false); focusSel('[data-act="reset"]'); say('Tap again to clear your logs'); }
+      else { save.walkthroughs = []; save.layer_changes = []; save.mix_changes = []; persist(); ui.resetArm = false; render(false); say('Logs cleared'); }
+      break;
+  }
+});
+document.addEventListener('input', e => {
+  if (e.target.id !== 'q') return;
+  ui.noteQ = e.target.value; const n = notesList();
+  $('#notes-list').innerHTML = n.html; $('#qcount').textContent = n.count;
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && cur().s === 'move') back(); });
+if (window.matchMedia){ const m = window.matchMedia('(prefers-color-scheme: dark)'); if (m.addEventListener) m.addEventListener('change', () => { if (!theme.saved){ theme.mode = m.matches ? 'dark' : 'light'; applyLook(); render(false); } }); }
+
+applyLook();
+render(false);
+}
+</script>
+</body>
+</html>

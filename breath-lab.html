@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8">
+<!--
+File: breath-lab.html
+Art: Open Peeps by Pablo Stanley (CC0)
+Changelog:
+1.3.0 - Restore a backup on My data. Web copy leaves out the unused voice clips.
+1.2.0 - Clearer exercise names. Exercise picker with pictures. A page per exercise (rhythm picture, how to,
+benefits, care). Step-by-step cards. Restyled session screen. Original SVG art.
+1.1.0 - Saves every session and hold (breath_lab.sessions.v1). Stats screen, My data (export, delete),
+SQL on your sessions (sql.js). Candy kit: palette button on every screen, 9 colors, shared key candy.theme.v1.
+--><title>breath_lab</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Nunito:wght@600;700;800&family=Cousine:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fa:#6fd3ee;--fb:#1aa3c7;--fc:#0f86a8;--fink:#ffffff;--fsoft:#dff3fa;--fdeep:#0a5f78;
+  --bg:#ffffff;--card:#ffffff;--ink:#203040;--muted:#5a6b7a;--faint:#7d8e9b;--line:#d7e3ea;--sep:#eef3f6;--chipbg:#eef5f8;
+  --pf:#4d5d6c;--pe:#e3e9ee;--pcur:#9aa7b2;--todo:#c9d3db;
+  --tile:var(--fsoft);--tdeep:var(--fdeep);
+  --warm:#fff3dc;--warm-ink:#8a5a00;--code:#f3f8fb;
+  --ok-a:#c9eda6;--ok-b:#9ad466;--ok-ink:#1f3d0c;--ok-deep:#2f6b0f;
+  --bad-a:#fbc3cf;--bad-b:#f593aa;--bad-ink:#5a0f22;--bad:#b0243f;--bad-soft:#fde6ec;
+  --shadow:0 2px 8px rgba(20,50,80,.08);
+  --round:"Varela Round","Nunito",system-ui,sans-serif;
+  --sans:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"Cousine",ui-monospace,Consolas,Menlo,monospace;
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --bg:#16182a;--card:#222540;--ink:#f1f3fb;--muted:#aab0c8;--faint:#8e95b0;--line:#353a5e;--sep:#2d3152;--chipbg:#2b2f50;
+  --pf:#c3ccd4;--pe:#353a5e;--pcur:#7d8796;--todo:#4a5078;
+  --tile:color-mix(in srgb,var(--fb) 22%,#222540);--tdeep:var(--fa);
+  --warm:#3a3020;--warm-ink:#ffd27a;--code:#1b1e36;
+  --bad:#ff9db4;--bad-soft:#3a1d29;
+  --shadow:0 2px 8px rgba(0,0,0,.3);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+html{background:var(--bg)}
+body{background:linear-gradient(var(--tile),var(--bg) 260px) no-repeat;background-color:var(--bg)}
+a{color:var(--tdeep)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--fb);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+.view{display:none;flex:1;flex-direction:column}
+.view.on{display:flex}
+.top{display:flex;align-items:center;gap:10px;padding:14px 16px 6px}
+.brand{font-family:var(--round);font-size:22px;color:var(--tdeep);flex:1}
+main{flex:1;padding:6px 16px 18px;display:flex;flex-direction:column;gap:12px}
+.gloss{position:relative;overflow:hidden}
+.gloss::before{content:"";position:absolute;left:8px;right:8px;top:3px;height:42%;border-radius:16px;background:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,0));pointer-events:none}
+.gloss>*{position:relative}
+.pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:0;border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;font-size:13px;font-weight:800;box-shadow:0 2px 6px rgba(20,50,80,.1);cursor:pointer;flex:none}
+.xbtn{width:36px;height:36px;flex:none;border:0;border-radius:50%;background:var(--card);color:var(--muted);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(20,50,80,.1);cursor:pointer}
+.go{flex:1;min-height:56px;border:0;border-radius:999px;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));color:var(--fink);font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;padding:6px 18px;cursor:pointer;box-shadow:0 5px 12px color-mix(in srgb,var(--fb) 35%,transparent)}
+.go:disabled{opacity:.45;cursor:default}
+.soft{min-height:56px;padding:0 16px;flex:none;border:0;border-radius:999px;background:var(--chipbg);color:var(--ink);font-weight:800;font-size:14px;cursor:pointer}
+.dock{position:sticky;bottom:0;z-index:5;background:var(--card);border-radius:26px 26px 0 0;box-shadow:0 -6px 18px rgba(20,50,80,.1);padding:12px 16px calc(16px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center}
+h1{margin:0;font-family:var(--round);font-weight:400;font-size:26px;line-height:1.15}
+.eyebrow{font-size:12px;font-weight:800;color:var(--tdeep)}
+.label{font-size:12px;font-weight:800;color:var(--muted)}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow)}
+.stat{background:var(--tile);border-radius:14px;padding:10px 10px 8px;display:flex;flex-direction:column;min-width:0}
+.stat b{font-family:var(--round);font-weight:400;font-size:21px;color:var(--tdeep);line-height:1.2}
+.stat span{font-size:11px;font-weight:800;color:var(--muted)}
+.tiles3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mini{display:block;height:6px;border-radius:3px;background:var(--pe);overflow:hidden}
+.mini i{display:block;height:100%;background:var(--pf);transition:width .3s}
+.dot{width:30px;height:32px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.dot span{position:relative;width:16px;height:16px;border-radius:50%;box-shadow:inset 0 -2px 3px rgba(0,0,0,.2)}
+.dot span::after{content:"";position:absolute;left:3px;top:2px;width:7px;height:4px;border-radius:50%;background:rgba(255,255,255,.7)}
+.dot[aria-pressed="true"] span{outline:2px solid var(--tdeep);outline-offset:2px}
+.warmnote{padding:8px 12px;border-radius:12px;background:var(--warm);color:var(--warm-ink);font-size:14px}
+@media (max-width:360px){h1{font-size:23px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* app-specific */
+.flavor{display:flex;align-items:center;gap:2px;padding:8px 10px 8px 12px}
+.flavor .fname{font-size:13px;font-weight:800;color:var(--muted);margin-left:8px;flex:1}
+.pad{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.field{display:flex;flex-direction:column;gap:4px}
+select,input[type=number]{font:700 16px var(--sans);color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;width:100%}
+.sum{font-size:14px;color:var(--muted)}
+details.card{padding:0}
+details.card summary{cursor:pointer;padding:14px 16px;font-weight:800;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::after{content:"+";font-family:var(--round);font-size:20px;color:var(--muted)}
+details.card[open] summary::after{content:"\2212"}
+details.card .body{padding:0 16px 14px;font-size:15px}
+details.card .body p{margin:8px 0}
+.stage{display:grid;place-items:center;height:270px}
+#orb{width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--fa),var(--fb) 60%,var(--fc));box-shadow:0 10px 26px color-mix(in srgb,var(--fb) 40%,transparent);transform:scale(.45);position:relative}
+#orb::after{content:"";position:absolute;left:14%;right:14%;top:6%;height:36%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0))}
+#orb.hd{opacity:.7}
+.center{text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}
+#ct{font-family:var(--round);font-size:56px;line-height:1.1;min-height:62px;color:var(--tdeep)}
+.badge{width:76px;height:76px;border-radius:50%;margin:8px auto;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));box-shadow:0 5px 12px color-mix(in srgb,var(--fb) 35%,transparent)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* evidence tags, body notes, tips */
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px;margin-right:4px;vertical-align:1px;white-space:nowrap}
+.tv{background:var(--ok-a);color:var(--ok-ink)}.tu{background:var(--warm);color:var(--warm-ink)}.tp{background:var(--chipbg);color:var(--muted)}
+details.card .body h3{font-size:14px;margin:12px 0 2px;color:var(--tdeep)}
+.src{font-size:12px;color:var(--faint)}
+#tip{text-align:center;margin-top:8px}
+#tipBtn{font-family:var(--round);font-weight:700}
+#tipBtn[aria-pressed="true"]{background:var(--tile);color:var(--tdeep)}
+html.dk #vRun #tipBtn,html.dk #vRun #tip{display:none!important}
+/* library */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:36px;padding:0 12px;border:0;border-radius:999px;background:var(--chipbg);color:var(--ink);font-size:13px;font-weight:800;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--fb);color:var(--fink)}
+input[type=search]{font:700 16px var(--sans);color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;width:100%}
+.kbt{display:flex;flex-direction:column;gap:4px;align-items:flex-start;padding-right:10px}
+.kbt .meta{font-size:12px;color:var(--muted);font-weight:700}
+
+/* home v2: tiles, sound rows, switches */
+.col{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:8px;align-items:center}
+.row input{flex:1;min-width:0}
+input[type=text]{font:700 16px var(--sans);color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.ptiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ptile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border:2px solid transparent;border-radius:16px;background:var(--tile);color:var(--ink);text-align:left;cursor:pointer;min-height:84px}
+.ptile b{font-family:var(--round);font-weight:400;font-size:16px;line-height:1.2;color:var(--tdeep)}
+.ptile span.d{font-size:12px;font-weight:700;color:var(--muted);line-height:1.3}
+.ptile .tag{margin-top:auto}
+.ptile[aria-pressed="true"]{border-color:var(--fb);background:var(--card);box-shadow:0 0 0 1px var(--fb)}
+.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sopt{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 12px;border:2px solid transparent;border-radius:999px;background:var(--tile)}
+.sopt[data-on="1"]{border-color:var(--fb);background:var(--card)}
+.sopt button.nm{flex:1;min-height:40px;border:0;background:none;text-align:left;font-weight:800;font-size:14px;cursor:pointer;padding:0}
+.pvb{width:36px;height:36px;flex:none;border:0;border-radius:50%;background:var(--chipbg);color:var(--tdeep);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(20,50,80,.12);cursor:pointer}
+.pvb[aria-pressed="true"]{background:var(--fb);color:var(--fink)}
+.xrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--sep)}
+.xrow:first-child{border-top:0}
+.xrow .t{flex:1;min-width:0;display:flex;flex-direction:column}
+.xrow .t b{font-size:15px}
+.xrow .t span .tag{margin-top:4px}
+.xrow .t>span{font-size:12px;font-weight:700;color:var(--muted)}
+.swt{width:50px;height:30px;flex:none;border:0;border-radius:999px;background:var(--pe);position:relative;cursor:pointer;padding:0}
+.swt::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}
+.swt[aria-pressed="true"]{background:var(--fb)}
+.swt[aria-pressed="true"]::after{left:23px}
+.chip.mine{background:var(--chipbg)}
+#tstB[aria-pressed="true"]{background:var(--fb);color:var(--fink)}
+/* dark screen mode while running */
+html.dk,html.dk body{background:#000}
+html.dk #vRun{color:#8890a8}
+html.dk #vRun #orb{opacity:0}
+html.dk #vRun #ct,html.dk #vRun h1,html.dk #vRun .eyebrow,html.dk #vRun .label{color:#6a7088}
+html.dk #vRun .dock{background:#000;box-shadow:none}
+html.dk #vRun .go{opacity:.3;box-shadow:none}
+html.dk #vRun .xbtn{background:#111;color:#666;box-shadow:none}
+html.dk #vRun .mini{background:#111}
+
+/* v1.1.0 candy kit: palette, rows, stats, tables */
+.top{flex-wrap:nowrap}.ttl{font-family:var(--round);font-size:22px;color:var(--tdeep);flex:1;text-align:right;min-width:0}
+.palette{display:flex;align-items:center;flex-wrap:wrap;margin:6px 16px 4px;padding:6px 10px;border-radius:999px;background:var(--card);box-shadow:var(--shadow)}
+.palette .dot{width:26px}.fname{font-size:13px;font-weight:800;color:var(--muted);margin-left:6px;flex:1}
+html[data-theme="dark"][data-flavor="black"]{--tdeep:#e4e4e8;--tile:#2c2c33}
+html[data-theme="dark"][data-flavor="slate"]{--tdeep:#c9d4df}
+html[data-flavor="matrix"]{--bg:#020a04;--card:#07140b;--ink:#b8ffcc;--muted:#5fd98a;--faint:#3e9c5f;--line:#14542a;--sep:#0c2e17;--chipbg:#0b2414;--pf:#4dff88;--pe:#0f3a1d;--pcur:#2a9d55;--todo:#1e6b3a;--tile:#0b2414;--tdeep:#4dff88;--warm:#0b2414;--warm-ink:#7dffa6;--code:#03100a;--shadow:0 2px 10px rgba(0,255,100,.12);color-scheme:dark}
+html[data-flavor="matrix"] h1,html[data-flavor="matrix"] .brand,html[data-flavor="matrix"] .eyebrow,html[data-flavor="matrix"] .ttl{font-family:var(--mono)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tilebtn{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:0;border-radius:18px;background:var(--tile);color:var(--ink);text-align:left;cursor:pointer}
+.tilebtn b{font-family:var(--round);font-weight:400;font-size:18px;color:var(--tdeep);line-height:1.2}
+.tilebtn span{font-size:12px;font-weight:800;color:var(--muted)}
+.press{transition:transform .1s ease,box-shadow .1s ease}.press:active{transform:translateY(3px)}
+.raised{box-shadow:0 4px 0 color-mix(in srgb,var(--fb) 28%,var(--line)),0 3px 12px rgba(20,50,80,.10)}
+.rowbtn{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;border:0;background:none;padding:10px 16px;cursor:pointer;text-align:left;color:inherit;border-radius:18px;font-weight:800;font-size:14px}
+.rowbody{padding:0 16px 14px;display:flex;flex-direction:column;gap:10px}
+.rowicon{width:38px;height:38px;flex:none;border-radius:12px;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));color:var(--fink);display:flex;align-items:center;justify-content:center}
+.rowtext{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}.rowtext small{font-size:12px;font-weight:700;color:var(--muted)}
+.chev{flex:none;transition:transform .2s;color:var(--muted)}[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.facehead{display:flex;align-items:center;gap:12px}.peep{display:block;flex:none;border-radius:50%;background:var(--tile);overflow:hidden}.peep svg{display:block;width:100%;height:100%}
+.badge .peep{background:transparent}.badge{width:84px;height:84px}
+.readout{font-weight:800;font-size:14px;color:var(--tdeep);min-height:21px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:110px;border-bottom:1px solid var(--line)}.bars.tight{gap:2px}
+.bar{flex:1;min-width:0;max-width:34px;height:100%;padding:0;border:0;background:none;display:flex;align-items:flex-end;cursor:pointer}
+.bar i{display:block;width:100%;background:var(--pf);border-radius:4px 4px 0 0}.bar.sel i{background:var(--fb)}
+.axis{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:800;color:var(--muted)}
+.nums summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--tdeep);padding:6px 0}
+.scroll{overflow:auto;max-height:320px;max-width:100%}
+table{border-collapse:collapse;font:12px var(--mono);width:max-content;min-width:100%}th,td{border:1px solid var(--line);padding:4px 8px;text-align:left;white-space:nowrap}th{background:var(--code);position:sticky;top:0}
+.nul{color:var(--faint)}
+.rrow{display:flex;flex-direction:column;gap:4px}.rtop{display:flex;justify-content:space-between;gap:8px;font-size:14px;flex-wrap:wrap}.rtop span{font-size:12px;font-weight:700;color:var(--muted)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.dow{font-size:11px;font-weight:800;color:var(--muted)}
+.day{height:30px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:var(--pe);font-size:11px;font-weight:800;color:var(--muted)}
+.day.on{background:var(--pf);color:var(--card)}.day.today{outline:3px solid var(--fb);outline-offset:-1px}.day.fut{visibility:hidden}
+.hrow{border-top:1px solid var(--sep)}.hrow:first-child{border-top:0}.hrow .rowbtn{padding:8px 0}.hrow .rowbody{padding:0 0 12px;align-items:flex-start}
+.tname{font:700 14px var(--mono);overflow-wrap:anywhere}.colsum{font:12px var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.row.wrap{flex-wrap:wrap}.pill.danger{color:var(--bad)}
+textarea{width:100%;font:13px var(--mono);color:var(--ink);background:var(--code);border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+#sqIn{font-size:16px;min-height:150px}
+.ver{font-size:12px;color:var(--faint);margin:0}
+html.dk #vRun .palette{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+/* v1.2.0 exercises */
+.ptile{padding:0;gap:0;align-items:stretch;overflow:hidden}
+.ptile[data-on="1"]{border-color:var(--fb);background:var(--card);box-shadow:0 0 0 1px var(--fb)}
+.psel{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px 6px;border:0;background:none;text-align:left;cursor:pointer;color:var(--ink)}
+.how{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:40px;margin:0 8px 8px;padding:0 10px 0 12px;border:0;border-radius:999px;background:var(--card);color:var(--tdeep);font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 color-mix(in srgb,var(--fb) 28%,var(--line))}
+.ptile[data-on="1"] .how{background:var(--tile)}
+.how:active{transform:translateY(2px)}.how .chev{color:inherit}
+.art{width:52px;height:52px;display:block;flex:none}
+.s-a{fill:var(--fa)}.s-b{fill:var(--fb)}.s-c{fill:var(--fc)}.s-card{fill:var(--card)}
+.s-ln{fill:none;stroke:var(--fb);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme="dark"][data-flavor="black"] .s-a{fill:#c4c4cc}html[data-theme="dark"][data-flavor="black"] .s-b{fill:#8a8a95}html[data-theme="dark"][data-flavor="black"] .s-c{fill:#6a6a75}html[data-theme="dark"][data-flavor="black"] .s-ln{stroke:#c4c4cc}html[data-theme="dark"][data-flavor="black"] .rhythm .ln{stroke:#c4c4cc}
+.exhead{display:flex;align-items:center;gap:12px}
+.spot{width:76px;height:76px;flex:none;border-radius:20px;background:var(--tile);display:flex;align-items:center;justify-content:center}
+.spot .art{width:60px;height:60px}
+.rhythm{display:block;width:100%;height:auto}
+.rhythm .ln{fill:none;stroke:var(--fb);stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}
+.rhythm .hb{fill:var(--tile)}
+.rhythm text{font:800 11px var(--sans);fill:var(--muted)}
+ol.seq,ul.seq{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.ben{display:flex;flex-direction:column;gap:4px;align-items:flex-start;font-size:15px}
+.ben+.ben{border-top:1px solid var(--sep);padding-top:10px}
+.steps{flex:1;display:flex;gap:4px}.steps span{flex:1;height:6px;border-radius:999px;background:var(--pe)}.steps span.f{background:var(--pf)}.steps span.c{background:var(--pcur)}
+.stepcard{padding:22px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
+.stepcard .spot{width:148px;height:148px;border-radius:50%}
+.stepcard .spot .art{width:104px;height:104px}
+.stepcard p{margin:0;font-size:17px}
+.hchip{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;background:var(--tile);color:var(--tdeep);font-size:13px;font-weight:800}
+#vRun .stage{height:250px}
+.phase{padding:12px 14px;margin:0}
+.phead{display:flex;align-items:center;justify-content:center;gap:8px}.phead .art{width:36px;height:36px}
+html.dk #vRun .phase{background:none;box-shadow:none}
+html.dk #vRun #pi,html.dk #vRun .hchip{visibility:hidden}
+[hidden]{display:none!important}
+</style></head><body>
+<div class="app">
+
+<section class="view on" id="vHome">
+ <header class="top"><span class="brand">breath_lab</span><button class="xbtn pal" aria-label="Colors" aria-expanded="false" aria-controls="palette" onclick="palT()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.9-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button><button class="pill" onclick="show('vStats')">Stats</button></header>
+ <main>
+  <div class="card pad">
+   <div class="label">Presets</div>
+   <div class="chips" id="prs"></div>
+   <div id="prSave" hidden class="field">
+    <label class="label" for="prName">Name this preset</label>
+    <div class="row"><input id="prName" type="text" maxlength="30" placeholder="Like: Lunch reset"><button class="pill" onclick="prAdd()">Save</button></div>
+    <div class="chips" id="prMine"></div>
+   </div>
+  </div>
+  <div class="card pad">
+   <div class="label">Exercise</div>
+   <div class="ptiles" id="pgT" role="group" aria-label="Exercise"></div>
+   <div class="label">Length (minutes)</div>
+   <div class="chips" id="minT" role="group" aria-label="Session length"></div>
+   <div class="tiles3" aria-label="Session summary">
+    <div class="stat"><b id="sLen">0</b><span>Minutes</span></div>
+    <div class="stat"><b id="sRnd">0</b><span id="sRndL">Rounds</span></div>
+    <div class="stat"><b id="sHold">none</b><span>Longest hold</span></div>
+   </div>
+  </div>
+  <details class="card" id="dHold"><summary><span class="kbt">Holds and pacing<span class="meta" id="sumHold"></span></span></summary><div class="body col">
+   <div id="hf" class="col">
+    <div class="field" id="qf"><label class="label" for="nb">Quick breaths per round (5 to 30)</label><input id="nb" type="number" inputmode="numeric" min="5" max="30" onchange="upd()"></div>
+    <div class="field"><label class="label" for="h0">First hold (seconds)</label><input id="h0" type="number" inputmode="numeric" min="10" max="180" onchange="upd()"></div>
+    <div class="field"><label class="label" for="st">Add each round (seconds)</label><input id="st" type="number" inputmode="numeric" min="0" max="30" onchange="upd()"></div>
+    <div class="field"><label class="label" for="cap">Hold cap (seconds)</label><input id="cap" type="number" inputmode="numeric" min="10" max="180" onchange="upd()"></div>
+    <div class="field" id="lg"><label class="label" for="lung">Hold with</label><select id="lung" onchange="upd()"><option value="full">Full lungs</option><option value="empty">Empty lungs</option></select></div>
+   </div>
+   <div class="field" id="bf"><label class="label" for="bt">Seconds per count</label><input id="bt" type="number" inputmode="numeric" min="2" max="10" onchange="upd()"></div>
+   <div class="sum" id="noHold">This program uses fixed timing. Nothing to set here.</div>
+  </div></details>
+  <details class="card" id="dSnd"><summary><span class="kbt">Sound<span class="meta" id="sumSnd"></span></span></summary><div class="body col">
+   <div class="label">Background</div>
+   <div class="sgrid" id="bdT"></div>
+   <div class="sum" id="bdn"></div>
+   <div class="label">Extras</div>
+   <div id="exT" class="col"></div>
+   <div class="sum">Tap the play button to hear 5 seconds. Headphones help with circling and alternate nostril cues. Everything except the breath swell keeps playing when the screen locks.</div>
+  </div></details>
+  <details class="card" id="dVoice"><summary><span class="kbt">Screen<span class="meta" id="sumVoice"></span></span></summary><div class="body col">
+   <div class="field" hidden><label class="label" for="au">Audio</label>
+    <select id="au" onchange="upd()"><option value="n">Spoken counts + tones</option><option value="w">Spoken cues only</option><option value="t">Tones and ticks, no voice</option></select></div>
+   <div class="field"><label class="label" for="sc">Screen while running</label>
+    <select id="sc" onchange="upd()"><option value="v">Show visuals</option><option value="d">Dark (dim text, audio-led)</option></select></div>
+   <div class="sum">No sound? Check the volume and the ringer switch.</div>
+  </div></details>
+  <div hidden>
+   <select id="pg"><option value="ramp"></option><option value="slow"></option><option value="power"></option><option value="box"></option><option value="sigh"></option><option value="nadi"></option><option value="478"></option><option value="steady"></option></select>
+   <select id="min"><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option></select>
+   <select id="bd"><option value="off"></option><option value="pink"></option><option value="brown"></option><option value="rain"></option><option value="pad"></option><option value="auto"></option></select>
+   <select id="ev"><option value="off"></option><option value="on"></option></select>
+   <select id="orbit"><option value="on"></option><option value="off"></option></select>
+   <select id="sw"><option value="off"></option><option value="on"></option></select>
+   <select id="g40"><option value="off"></option><option value="on"></option></select>
+  </div>
+  <div class="warmnote">Sit or lie down. Never practice in water, while driving, or standing. Tingling is common; cramping hands or strong dizziness means stop and breathe normally. Safety details are in Notes.</div>
+  <div class="card raised"><button class="rowbtn press" aria-expanded="false" aria-controls="moreB" onclick="rowT(this)"><span class="rowicon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span><span class="rowtext"><span>More</span><small id="sumMore">Stats, my data, SQL, library, notes</small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+   <div class="rowbody" id="moreB" hidden><div class="grid2">
+    <button class="tilebtn" onclick="show('vStats')"><b>Stats</b><span>Streaks and holds</span></button>
+    <button class="tilebtn" onclick="show('vData')"><b>My data</b><span>Export or delete</span></button>
+    <button class="tilebtn" onclick="show('vSql')"><b>SQL</b><span>Query your sessions</span></button>
+    <button class="tilebtn" onclick="show('vLib');kb()"><b>Library</b><span>Research notes</span></button>
+    <button class="tilebtn" onclick="show('vNotes')"><b>Notes</b><span>Safety</span></button>
+   </div></div></div>
+  <div class="card raised"><button class="rowbtn press" aria-expanded="false" aria-controls="aboutB" onclick="rowT(this)"><span class="rowicon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><span class="rowtext"><span>About</span><small>Version 1.2.0, data, art credit</small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+   <div class="rowbody" id="aboutB" hidden><p class="ver">Version 1.3.0. Sessions are saved only in this browser. SQL runs on SQLite (sql.js). Art: Open Peeps by Pablo Stanley (CC0). Educational only, not medical advice.</p></div></div>
+ </main>
+ <div class="dock"><button class="soft" id="tstB" onclick="tstOrStop()">Test audio</button><button class="go gloss" onclick="go()">Start</button></div>
+</section>
+
+<section class="view" id="vEx">
+ <header class="top"><button class="pill" onclick="show('vHome')">Back</button><span class="ttl">Exercise</span><button class="xbtn pal" aria-label="Colors" aria-expanded="false" aria-controls="palette" onclick="palT()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.9-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button></header>
+ <main id="exB"></main>
+ <div class="dock"><button class="soft" onclick="stepOpen()">Step by step</button><button class="go gloss" onclick="exUse()">Use this exercise</button></div>
+</section>
+
+<section class="view" id="vStep">
+ <header class="top"><button class="xbtn" aria-label="Close steps" onclick="exOpen(EX)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button><span class="steps" id="stBar" aria-hidden="true"></span><span class="label" id="stN"></span><button class="xbtn pal" aria-label="Colors" aria-expanded="false" aria-controls="palette" onclick="palT()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.9-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button></header>
+ <main id="stepB"></main>
+ <div class="dock"><button class="soft" id="stPrev" onclick="stepGo(-1)">Back</button><button class="go gloss" id="stNext" onclick="stepGo(1)">Next</button></div>
+</section>
+
+<section class="view" id="vRun">
+ <header class="top"><button class="xbtn" aria-label="Quit session" onclick="stop()"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button><span class="mini" style="flex:1" aria-hidden="true"><i id="bar" style="width:0%"></i></span><span class="label" id="rl"></span><button class="xbtn" id="tipBtn" aria-label="Show tips" aria-pressed="false" onclick="tipT()">i</button><button class="xbtn pal" aria-label="Colors" aria-expanded="false" aria-controls="palette" onclick="palT()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.9-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button></header>
+ <main>
+  <div class="center"><span class="hchip" id="pgn"></span></div>
+  <div class="stage"><div id="orb"></div></div>
+  <div class="card center phase"><div class="phead"><span id="pi" aria-hidden="true"></span><h1 id="pn"></h1></div><div id="ct"></div><div class="label" id="pc"></div></div>
+  <div class="warmnote" id="tip" hidden></div>
+ </main>
+ <div class="dock"><button class="go gloss" id="sk" onclick="nx()">Skip step</button></div>
+</section>
+
+<section class="view" id="vNotes">
+ <header class="top"><button class="pill" onclick="show('vHome')">Back</button><span class="ttl">Notes</span><button class="xbtn pal" aria-label="Colors" aria-expanded="false" aria-controls="palette" onclick="palT()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.9-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button></header>
+ <main>
+  <details class="card" open><summary>Safety</summary><div class="body">
+   <p>Sit or lie down. Never practice in water, while driving, standing, or near stairs. Deep breathing can cause tingling or lightheadedness: if dizzy, stop and breathe normally.</p>
+   <p><b>Why tingling happens:</b> fast, deep breathing lowers carbon dioxide in the blood. Nerves fire more easily, so hands, lips, and face buzz. It can also blunt the urge to breathe, which is how shallow-water blackout happens.</p>
+   <p><b>Stop and breathe slowly and normally if:</b> your hands cramp or curl, dizziness is strong, vision narrows, or your neck or chest hurts.</p>
+   <p><b>Holds on full lungs:</b> don't bear down or strain. Keep throat, face, and belly soft.</p>
+   <p>Skip holds if pregnant or if you have epilepsy, a heart or blood pressure condition, or lung disease, unless your doctor agrees. Educational only, not medical advice.</p></div></details>
+  <div class="card pad"><div class="label">Library</div><div class="sum">Body, mind, technique, and safety findings live in the Library, with search and evidence filters.</div><button class="go gloss" onclick="show('vLib');kb()">Open Library</button></div>
+  <div hidden><div class="label" style="padding:6px 4px 0">Body notes (evolving). Tags: <span class="tag tv">Verified</span><span class="tag tu">Unproven but promising</span><span class="tag tp">Popular feedback</span></div>
+  <details class="card"><summary>Ribs vs. neck: chest breathing</summary><div class="body">
+   <p><span class="tag tv">Verified</span>Belly breathing's evidence is weaker than its reputation. Reviews rate much of it low quality or too mixed to combine.</p>
+   <p><span class="tag tv">Verified</span>Chest breathing can recruit neck muscles (scalenes, SCM, upper traps). With neck pain, these often already overwork.</p>
+   <h3>Benefit</h3><p>Expanding the rib cage and upper back stretches the chest. Stiff ribs and a rounded upper back limit how far the ribs move, so opening them can make breathing feel fuller.</p>
+   <h3>Try</h3><p>Widen the ribs sideways and into the back. Shoulders and neck stay quiet. A hand on your side ribs helps you feel it.</p>
+   <h3>Warning</h3><p>If your neck tightens or pain rises, ease off the depth.</p></div></details>
+  <details class="card"><summary>Tingling, warmth, and pain relief</summary><div class="body">
+   <p><span class="tag tv">Verified</span>Fast deep breathing lowers CO₂. Blood turns slightly alkaline and nerves get more excitable, causing tingling and lightheadedness.</p>
+   <p><span class="tag tv">Verified</span>In a 2023 Radboud study, a fast-breathing exercise raised pain thresholds during the exercise and for hours after.</p>
+   <p><span class="tag tu">Unproven but promising</span>That breathwork releases the body's own opioids. The best-known brain study paired breathing with cold exposure, not breathing alone.</p>
+   <h3>Benefit</h3><p>A warm, buzzing, eased-pain feeling is a real, measured effect of overbreathing.</p>
+   <h3>Warning</h3><p>The same low CO₂ can blunt the urge to breathe. Never in water, driving, or standing. Cramping hands or strong dizziness: stop and breathe normally.</p></div></details>
+  <details class="card"><summary>Inhale holds and heat</summary><div class="body">
+   <p><span class="tag tv">Verified, small study</span>Tibetan g-tummo "vase breath" is a hold on the inhale. In a 2013 study, Western non-meditators using it raised core temperature within the normal range. Bigger rises, up to 38.3°C (100.9°F), came only in experienced meditators who added visualization.</p>
+   <p><span class="tag tv">Verified</span>Your heart responds differently depending on how full your lungs are during a hold.</p>
+   <p><span class="tag tp">Not yet studied</span>Whether inhale holds clear the mind more than exhale holds. Your own experience counts; treat it as your result.</p>
+   <h3>Try</h3><p>Quick Breath Ladder or Calm Breath Ladder with Hold with: Full lungs.</p>
+   <h3>Warning</h3><p>Full lungs raise chest pressure. Don't push or strain. See Safety for conditions.</p></div></details>
+  <details class="card"><summary>Relaxed effort: breathe hard, stay soft</summary><div class="body">
+   <p><span class="tag tv">Verified, small study</span>Runners who smiled were about 2.8% more economical than when frowning, and a strained "face of effort" made the same work feel harder (Brick, 2018).</p>
+   <p><span class="tag tv">Verified</span>Forehead tension mostly reflects head and neck tension, not the whole body. A tight face is an early sign your neck is tightening.</p>
+   <p><span class="tag tp">Popular feedback</span>Active inhale, passive exhale ("fully in, let go"). Tai Chi calls this song: effort without strain. Musashi teaches a relaxed body with a calm, intent mind.</p>
+   <h3>Why it matters</h3><p>Breathing hard while tense may rehearse tension. Breathing hard while soft rehearses the pattern you want to carry into daily life.</p>
+   <h3>Try</h3><p>On each exhale, check jaw, brow, tongue, and shoulders. Let one soften.</p></div></details>
+  <p class="src">Sources: Kozhevnikov et al. 2013, PLoS ONE; Zwaag et al. 2023, J Pain Res; Brick et al. 2018, Psych Sport Exerc; Macefield &amp; Burke 1991, Brain; Hamasaki 2020, Medicines; breathing and neck pain studies (Sci Rep 2022, J Clin Med 2025).</p></div>
+  <details class="card"><summary>Established</summary><div class="body"><p>Calm breathe-up, repeated holds, and short rests (CO₂ tolerance tables) are standard freediving training and build tolerance to the urge to breathe. Evidence in non-divers is mostly small studies.</p></div></details>
+  <details class="card"><summary>Studied, modest</summary><div class="body"><p>A 2023 randomized trial compared 5 minutes a day of cyclic sighing, box breathing, and hyperventilation with retention against mindfulness. Cyclic sighing gave the biggest mood gain; hyperventilation with retention is typically alerting rather than calming.</p></div></details>
+  <details class="card"><summary>Traditional, limited evidence</summary><div class="body"><p>Alternate nostril breathing (yoga) and 4-7-8 are included for variety. Box breathing and cyclic sighing were in the 2023 trial; cyclic sighing is exhale-weighted, so skip it if long exhales don’t suit you.</p></div></details>
+  <details class="card"><summary>Unproven but promising</summary><div class="body"><p>Using ramped holds for focus or stress resilience beyond tolerance, and wearable-guided pacing (HRV biofeedback). Treat these as experiments.</p></div></details>
+ </main>
+ <div class="dock"><button class="go gloss" onclick="show('vHome')">Back to settings</button></div>
+</section>
+
+<section class="view" id="vLib">
+ <header class="top"><button class="pill" onclick="show('vHome')">Back</button><span class="ttl">Library</span><button class="xbtn pal" aria-label="Colors" aria-expanded="false" aria-controls="palette" onclick="palT()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.9-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button></header>
+ <main>
+  <div class="card pad">
+   <input type="search" id="q" placeholder="Search: tingling, neck, holds..." aria-label="Search the library" oninput="kb()">
+   <div class="label">Evidence</div><div class="chips" id="kbt"></div>
+   <div class="label">Topic</div><div class="chips" id="kbp"></div>
+   <div class="sum" id="kbn"></div>
+  </div>
+  <div id="kbl" style="display:flex;flex-direction:column;gap:12px"></div>
+  <p class="src">A growing reference. Verified = peer-reviewed studies. Unproven but promising = early or small studies. Popular feedback = common practitioner reports without solid research. Educational only, not medical advice.</p>
+ </main>
+ <div class="dock"><button class="go gloss" onclick="show('vHome')">Back to settings</button></div>
+</section>
+
+<section class="view" id="vDone">
+ <header class="top"><button class="pill" onclick="show('vHome')">Back</button><span class="ttl">Done</span><button class="xbtn pal" aria-label="Colors" aria-expanded="false" aria-controls="palette" onclick="palT()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.9-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button></header>
+ <main>
+  <div class="badge gloss" aria-hidden="true" id="dFace"></div>
+  <div class="center"><h1>Session complete</h1><div class="label">Breathe normally. Sit for a moment.</div></div>
+  <div class="tiles3">
+   <div class="stat"><b id="dLen">0</b><span>Minutes</span></div>
+   <div class="stat"><b id="dRnd">0</b><span>Rounds</span></div>
+   <div class="stat"><b id="dLong">none</b><span>Longest hold</span></div>
+  </div>
+ </main>
+ <div class="dock"><button class="soft" onclick="show('vStats')">See stats</button><button class="go gloss" onclick="show('vHome')">Back to settings</button></div>
+</section>
+
+<section class="view" id="vStats">
+ <header class="top"><button class="pill" onclick="show('vHome')">Back</button><span class="ttl"></span><button class="xbtn pal" aria-label="Colors" aria-expanded="false" aria-controls="palette" onclick="palT()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.9-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button><button class="pill" onclick="show('vData')">My data</button></header>
+ <main id="stB"></main>
+ <div class="dock"><button class="go gloss" onclick="show('vHome')">Back to settings</button></div>
+</section>
+
+<section class="view" id="vData">
+ <header class="top"><button class="pill" onclick="show('vStats')">Back</button><span class="ttl"></span><button class="xbtn pal" aria-label="Colors" aria-expanded="false" aria-controls="palette" onclick="palT()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.9-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button></header>
+ <main id="daB"></main>
+ <div class="dock"><button class="go gloss" onclick="show('vSql')">Query with SQL</button></div>
+</section>
+
+<section class="view" id="vSql">
+ <header class="top"><button class="pill" onclick="show('vData')">Back</button><span class="ttl">SQL</span><button class="xbtn pal" aria-label="Colors" aria-expanded="false" aria-controls="palette" onclick="palT()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.9-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button></header>
+ <main>
+  <div class="card pad"><label class="label" for="sqIn">Your query</label>
+   <textarea id="sqIn" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="SELECT * FROM breath_lab_sessions;"></textarea>
+   <div id="sqOut"></div></div>
+  <div class="label">Examples</div><div class="grid2" id="sqEx"></div>
+  <details class="card"><summary>Tables and columns</summary><div class="body col" id="sqT"></div></details>
+ </main>
+ <div class="dock"><button class="go gloss" id="sqRun" onclick="sqlRun()">Run query</button></div>
+</section>
+
+<div class="palette" id="palette" role="group" aria-label="Colors and light mode" hidden></div>
+</div>
+<div class="sr" id="live" aria-live="polite"></div>
+<script>
+const FLAVORS=[
+ {id:"aqua",name:"Aqua",a:"#6fd3ee",b:"#1aa3c7",c:"#0f86a8",ink:"#ffffff",soft:"#dff3fa",deep:"#0a5f78"},
+ {id:"tangerine",name:"Tangerine",a:"#ffc27a",b:"#ff9a2e",c:"#e57d10",ink:"#4a2400",soft:"#ffefdc",deep:"#9a4a00"},
+ {id:"grape",name:"Grape",a:"#c3a4ea",b:"#8b5cc4",c:"#6d3fa8",ink:"#ffffff",soft:"#efe6fa",deep:"#4d2a80"},
+ {id:"lime",name:"Lime",a:"#b5e58a",b:"#7cc242",c:"#5ea52a",ink:"#1f3d0c",soft:"#eaf7dc",deep:"#2f6b0f"},
+ {id:"strawberry",name:"Strawberry",a:"#f7a0b3",b:"#e44a6c",c:"#c8304f",ink:"#ffffff",soft:"#fde6ec",deep:"#8f1d36"},
+ {id:"blueberry",name:"Blueberry",a:"#94b8f5",b:"#3f7be0",c:"#2a5fc0",ink:"#ffffff",soft:"#e3ecfc",deep:"#1d4590"},
+  {id:"black",name:"Black",a:"#5c5c66",b:"#2b2b31",c:"#111114",ink:"#ffffff",soft:"#ececef",deep:"#18181b"},
+  {id:"slate",name:"Slate",a:"#a3b1bf",b:"#5f6f80",c:"#435160",ink:"#ffffff",soft:"#e8edf2",deep:"#2f3b48"},
+  {id:"matrix",name:"Matrix",a:"#4dff88",b:"#00c853",c:"#00872f",ink:"#001a08",soft:"#0b2414",deep:"#4dff88"}];
+const TK="candy.theme.v1",TKOLD="breath_lab.theme.v1";
+function themeLoad(){let t=null;for(const k of[TK,TKOLD]){try{const v=JSON.parse(localStorage.getItem(k));if(v&&FLAVORS.some(f=>f.id==v.flavor)){t=v;break}}catch(e){}}
+ t=t||{};const saved=t.mode=="dark"||t.mode=="light";
+ return{flavor:t.flavor||"aqua",saved,mode:saved?t.mode:(window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light"}}
+let TH=themeLoad(),palOpen=false;
+function themeSave(){try{localStorage.setItem(TK,JSON.stringify(TH.saved?{flavor:TH.flavor,mode:TH.mode}:{flavor:TH.flavor}))}catch(e){}}
+function applyLook(){const f=FLAVORS.find(x=>x.id==TH.flavor)||FLAVORS[0],r=document.documentElement;
+  r.dataset.theme=TH.mode;r.dataset.flavor=f.id;
+  [["--fa",f.a],["--fb",f.b],["--fc",f.c],["--fink",f.ink],["--fsoft",f.soft],["--fdeep",f.deep]].forEach(([k,v])=>r.style.setProperty(k,v));
+  $("palette").innerHTML=FLAVORS.map(x=>`<button class="dot" aria-label="${x.name} flavor" aria-pressed="${x.id==f.id}" onclick="setFlavor('${x.id}')"><span style="background:linear-gradient(160deg,${x.a},${x.b} 60%,${x.c})"></span></button>`).join("")+
+  `<span class="fname">${f.name}</span><button class="xbtn" id="lights" aria-label="Dark mode" aria-pressed="${TH.mode=="dark"}" onclick="toggleMode()">${TH.mode=="dark"?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>':'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/></svg>'}</button>`}
+function palPlace(){const v=document.querySelector(".view.on");v.querySelector(".top").after($("palette"));$("palette").hidden=!palOpen;
+ document.querySelectorAll(".pal").forEach(b=>b.setAttribute("aria-expanded",palOpen))}
+function palT(){palOpen=!palOpen;palPlace()}
+function setFlavor(id){TH.flavor=id;themeSave();applyLook();$("live").textContent=FLAVORS.find(f=>f.id==id).name}
+function toggleMode(){TH.mode=TH.mode=="dark"?"light":"dark";TH.saved=true;themeSave();applyLook()}
+
+const $=id=>document.getElementById(id),K="breathLab3",F=["pg","min","h0","st","cap","lung","bt","au","sc","nb","bd","ev","orbit","sw","g40"];
+let S={pg:"ramp",min:"15",h0:30,st:10,cap:120,lung:"empty",bt:4,au:"t",sc:"v",nb:30,bd:"off",ev:"off",orbit:"on",sw:"off",g40:"off"};
+try{S={...S,...JSON.parse(localStorage.getItem(K))}}catch(e){}
+F.forEach(k=>$(k).value=S[k]);
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+function show(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==v));armed="";openS=0;palPlace();if(v=="vStats")statsR();if(v=="vData")dataR();if(v=="vSql")sqlR();if(v=="vEx")exR();if(v=="vStep")stepR();window.scrollTo(0,0)}
+function mk(){
+ const T=+S.min*60,h0=+S.h0||30,st=+S.st||0,cap=Math.max(h0,+S.cap||120);
+ const add=(a,t,n,c,r,k,b)=>({a,t,n,c,r,k,b});
+ const pace=(q,r,ti,to,c)=>{const o=[];for(let j=0;j<q;j++)o.push(add("in",ti,"Breathe in",c,r,0,ti<3?j+1:0),add("out",to,"Breathe out",c,r));return o};
+ const bt=+S.bt||4,cy=l=>Math.max(1,Math.round(T/l)),rep=(q,f)=>{const o=[];for(let j=1;j<=q;j++)o.push(...f(j));return o};
+ if(S.pg=="box")return rep(cy(bt*4),j=>[add("in",bt,"Breathe in","Box: in",j),add("hold",bt,"Hold","Box: hold full",j),add("out",bt,"Breathe out","Box: out",j),add("hold",bt,"Hold","Box: hold empty",j)]);
+ if(S.pg=="sigh")return rep(cy(10.5),j=>[add("in",3,"Breathe in","Deep nose inhale",j),add("in",1.5,"Sip more","Second short inhale",j),add("out",6,"Long exhale","Slow, through the mouth",j)]);
+ if(S.pg=="478")return rep(cy(19),j=>[add("in",4,"Breathe in","Through the nose",j),add("hold",7,"Hold","Stay soft",j),add("out",8,"Breathe out","Slowly through the mouth",j)]);
+ if(S.pg=="nadi")return rep(cy(bt*4),j=>[add("in",bt,"Inhale left","Close right nostril",j),add("out",bt,"Exhale right","Close left nostril",j),add("in",bt,"Inhale right","Left stays closed",j),add("out",bt,"Exhale left","Close right nostril",j)]);
+ if(S.pg=="steady")return pace(Math.max(1,Math.round(T/10)),1,5,5,"Easy nose breathing");
+ const rd=r=>{const h=Math.min(h0+st*(r-1),cap),f=S.lung=="full",nb=Math.max(5,Math.min(30,+S.nb||30));
+  if(S.pg=="ramp")return f?[...pace(nb,r,1.5,1.5,"Quick deep breaths"),add("in",4,"Deep breath in","Fill up fully",r),add("hold",h,"Hold, lungs full","Relax. Watch.",r,1),add("out",4,"Release","Exhale slowly, then breathe normally",r)]:[...pace(nb,r,1.5,1.5,"Quick deep breaths"),add("out",3,"Breathe out","Let it go",r),add("hold",h,"Hold, lungs empty","Settle. Watch what arises.",r,1),add("in",4,"Recovery breath","Fill up fully",r),add("out",4,"Release","Exhale, then breathe normally",r)];
+  if(S.pg=="power")return[...pace(nb,r,1.5,1.5,"Deep and relaxed, belly then chest"),add("out",3,"Breathe out","Let it go",r),add("hold",h,"Hold, lungs empty","Settle. Watch what arises.",r,1),add("in",4,"Recovery breath","Fill up fully",r),add("hold",15,"Hold","Soft and still",r),add("out",4,"Release","Exhale, then breathe normally",r)];
+  return[...pace(8,r,4,4,"Breathe-up: easy nose breathing"),f?add("in",5,"Deep breath in","Fill up fully",r):add("out",5,"Breathe out","Empty gently",r),add("hold",h,f?"Hold, lungs full":"Hold, lungs empty","Relax jaw and shoulders. Watch.",r,1),f?add("out",4,"Release","Exhale slowly",r):add("in",4,"Recovery breath","Inhale gently",r),...pace(2,r,5,5,"Recover: normal breaths")]};
+ const O=[];let used=0;
+ for(let r=1;r<=30;r++){const x=rd(r),s=x.reduce((a,p)=>a+p.t,0);if(r>1&&used+s>T)break;O.push(...x);used+=s}
+ return O}
+const PN={"ramp":"Quick Breath Ladder","slow":"Calm Breath Ladder","power":"Deep Breaths + Empty Hold","box":"Box Breathing","sigh":"Double Inhale Sigh","nadi":"Alternate Nostril","478":"4-7-8 Long Exhale","steady":"Even 5-5 Breathing"};
+function upd(){
+ $("au").value="t";/* voice off until there is a better voice package */F.forEach(k=>S[k]=$(k).value);try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
+ $("hf").style.display=S.pg=="ramp"||S.pg=="power"||S.pg=="slow"?"flex":"none";$("lg").style.display=S.pg=="ramp"||S.pg=="slow"?"flex":"none";$("qf").style.display=S.pg=="ramp"||S.pg=="power"?"flex":"none";$("bf").style.display=S.pg=="box"||S.pg=="nadi"?"flex":"none";
+ const P=mk(),h=P.filter(p=>p.a=="hold").map(p=>p.t),tot=P.reduce((a,p)=>a+p.t,0);
+ $("sLen").textContent=Math.max(1,Math.round(tot/60));$("sRnd").textContent=P[P.length-1].r;
+ $("sRndL").textContent=S.pg=="ramp"||S.pg=="power"||S.pg=="slow"?"Rounds":"Cycles";
+ $("sHold").textContent=h.length?fmt(Math.max(...h)):"none";
+ const bk=bedKind();
+ $("bdn").textContent=S.bd=="auto"?"Right now: "+BEDNAME[bk]+". Brighter in the morning, darker and lower at night.":"";if(typeof homeR=="function")homeR()}
+let P,i,end,st0,ls,tm,ac,cum,tot,longest,pos;
+function tst(){pvStop();sndInit();cueP("rIn");
+ const k=bedKind();if(k){const b=getEl("bed_"+k,()=>wav([bedData(k)]));b.loop=false;playEl(b);clearTimeout(tst.t);tst.t=setTimeout(()=>{if(!SC)try{b.pause()}catch(e){}},6000)}}
+function cue(s){const p=P[i],m=S.au;
+ if(p.t<3){if(s==0&&p.b&&m=="n")say(p.b);return}
+ const gen=p.n=="Breathe in"||p.n=="Breathe out"||p.a=="hold",per=p.t<=12;
+ const w=p.a=="hold"?"hold":p.n=="Breathe in"?"in":p.n=="Breathe out"?"out":p.n.toLowerCase();
+ if(m=="t"){if(s>0&&(per||s%10==0))cueP("tick");return}
+ if(s==0){if(m=="w"||!gen||!per)say(w);else say(1);return}
+ if(m=="n"){if(per)say(s+1);else if(s%10==0)say(s)}}
+const CL={}; /* voice clips left out of the web copy; voice is off */
+const A=new Audio(),B=new Audio();B.volume=.85;let q=[];
+function pq(){const k=q.shift();if(!k)return;A.src=CL[k];A.play().catch(()=>{})}
+A.onended=pq;
+function say(x){const t=String(x).toLowerCase().replace(/[.,!]/g," ").split(/\s+/).filter(Boolean);q=[];
+ for(let n=0;n<t.length;){let m=0;for(let l=Math.min(3,t.length-n);l>0;l--){const k=t.slice(n,n+l).join(" ");if(CL[k]){q.push(k);m=l;break}}n+=m||1}
+ pq()}
+// ---- Sound engine. Every sound is made in the page at session start (sound -> WAV blob -> <audio>),
+// so it keeps playing with the screen locked. Loudness is baked in because iPhone ignores volume.
+// Only the breath swell uses the live engine (Web Audio), so it works with the screen on only.
+function sndInit(){try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}}
+sndInit();
+const SR=44100,BL=12,SX={},SD={};let SC=null;
+const BEDNAME={pink:"Pink noise",brown:"Brown noise",rain:"Rain",pad:"Warm pad",night:"Deep brown noise"};
+const BEDLV={pink:.2,brown:.24,rain:.22,pad:.15,night:.16};
+function bedKind(){const b=S.bd;if(b=="off"||!b)return"";if(b!="auto")return b;const h=new Date().getHours();
+ return h>=5&&h<11?"pink":h<17&&h>=11?"rain":h<21&&h>=17?"pad":"night"}
+function rng(seed){let x=seed>>>0||1;return()=>((x=(x*1664525+1013904223)>>>0)/4294967296)}
+function seamless(s,c){const n=s.length-c,o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=s[i];
+ for(let i=0;i<c;i++){const w=i/c;o[i]=s[i]*w+s[n+i]*(1-w)}return o}
+function norm(s,p){let m=0;for(const v of s)m=Math.max(m,Math.abs(v));if(m>0)for(let i=0;i<s.length;i++)s[i]*=p/m;return s}
+function wav(ch){const C=ch.length,n=ch[0].length,h=new DataView(new ArrayBuffer(44)),w=(o,s)=>{for(let i=0;i<s.length;i++)h.setUint8(o+i,s.charCodeAt(i))};
+ w(0,"RIFF");h.setUint32(4,36+n*2*C,true);w(8,"WAVEfmt ");h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,C,true);h.setUint32(24,SR,true);
+ h.setUint32(28,SR*2*C,true);h.setUint16(32,2*C,true);h.setUint16(34,16,true);w(36,"data");h.setUint32(40,n*2*C,true);
+ const d=new Int16Array(n*C);let o=0;for(let i=0;i<n;i++)for(let c=0;c<C;c++){const v=ch[c][i];d[o++]=(v>1?1:v<-1?-1:v)*32767}
+ return new Blob([h.buffer,d.buffer],{type:"audio/wav"})}
+function getEl(k,make){if(!SX[k]){const a=new Audio(URL.createObjectURL(make()));a.preload="auto";SX[k]=a}return SX[k]}
+function playEl(a){a._want=1;a.muted=false;try{a.currentTime=0}catch(e){}const p=a.play();if(p)p.catch(()=>{})}
+function prime(a){if(a._pr)return;a._pr=1;a.muted=true;const p=a.play();
+ const done=()=>{if(!a._want){try{a.pause();a.currentTime=0}catch(e){}}a.muted=false};if(p)p.then(done,done);else done()}
+function pan2(m,p,lv){const L=new Float32Array(m.length),R=new Float32Array(m.length),a=(p+1)*Math.PI/4,gl=Math.cos(a)*Math.SQRT2,gr=Math.sin(a)*Math.SQRT2;
+ for(let i=0;i<m.length;i++){L[i]=m[i]*gl*lv;R[i]=m[i]*gr*lv}return[L,R]}
+// background beds (recipes from the audio test page / CodeKeys AmbientBedFactory), 12 s seamless loops
+function bedData(kind){if(SD[kind])return SD[kind];const cf=Math.floor(1.5*SR),raw=BL*SR+cf,r=rng(kind.length*7+3),s=new Float32Array(raw);
+ if(kind=="brown"||kind=="night"){let l=0,lp=0;for(let i=0;i<raw;i++){l=(l+.02*(r()*2-1))*.998;if(kind=="night"){lp+=(l-lp)*.04;s[i]=lp}else s[i]=l}}
+ else if(kind=="pink"){let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;for(let i=0;i<raw;i++){const w=r()*2-1;
+  b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;
+  s[i]=b0+b1+b2+b3+b4+b5+b6+w*.5362;b6=w*.115926}}
+ else if(kind=="rain"){let pw=0,env=.3;for(let i=0;i<raw;i++){const w=r()*2-1,hp=w-pw;pw=w;if(r()<.0008)env=.6+r()*.4;env+=(.3-env)*.0006;s[i]=hp*env*.5}}
+ else{const P=[1,1.5,2,2.997,3.003],W=[1,.6,.5,.35,.35],f0=110;for(let i=0;i<raw;i++){const t=i/SR,tr=.85+.15*Math.sin(2*Math.PI*t/6);let v=0;
+  for(let k=0;k<5;k++)v+=W[k]*Math.sin(2*Math.PI*f0*P[k]*t);s[i]=v*tr}}
+ return SD[kind]=norm(seamless(s,cf),BEDLV[kind])}
+// the same bed with one slow circle around the head baked in (one orbit per loop, starts in front)
+function circleData(m){const n=m.length,L=new Float32Array(n),R=new Float32Array(n);let lp=m[0];
+ for(let i=0;i<n;i++){const a=2*Math.PI*i/n,p=Math.sin(a)*.9,q=(p+1)*Math.PI/4,back=(1-Math.cos(a))/2;
+  lp+=(m[i]-lp)*.15;const v=(m[i]*(1-back*.6)+lp*back*.6)*(1-back*.3);L[i]=v*Math.cos(q)*Math.SQRT2;R[i]=v*Math.sin(q)*Math.SQRT2}return[L,R]}
+// singing bowl (CodeKeys InstrumentFactory recipe)
+function bowlData(freq,dur=3.5){const bk="b"+freq;if(SD[bk])return SD[bk].slice();const n=Math.ceil(dur*SR),s=new Float32Array(n),Rt=[1,2.76,5.4,8.93],A=[1,.27,.14,.07],D=[1,1.5,2.3,3.2],at=.06,rr=3/(dur-at);
+ for(let i=0;i<n;i++){const t=i/SR;let e;if(t<at){const p=t/at;e=p*p*(3-2*p)}else e=Math.exp(-(t-at)*rr);let v=0;
+  for(let k=0;k<4;k++){const f=freq*Rt[k];v+=A[k]*Math.exp(-t*D[k]*.04)*(.9*Math.sin(2*Math.PI*f*t)+.1*Math.sin(2*Math.PI*(f+.08)*t))}s[i]=e*v}
+ norm(s,1);const ft=Math.floor(.3*SR);for(let i=0;i<ft;i++)s[n-1-i]*=i/ft;SD[bk]=s;return s.slice()}
+// soft Rhodes-style note pair: rising for in, falling for out
+function rhodes(f1,f2,lv){const n=Math.ceil(1.7*SR),s=new Float32Array(n),off=Math.floor(.14*SR);
+ const note=(f,st,g)=>{for(let i=st;i<n;i++){const t=(i-st)/SR,e=Math.min(1,t/.006)*Math.exp(-t*2.4);
+  s[i]+=g*e*(Math.sin(2*Math.PI*f*t+.9*Math.exp(-t*5)*Math.sin(2*Math.PI*f*t))+.12*Math.exp(-t*9)*Math.sin(2*Math.PI*4*f*t))}};
+ note(f1,0,.8);note(f2,off,1);norm(s,lv);const ft=Math.floor(.2*SR);for(let i=0;i<ft;i++)s[n-1-i]*=i/ft;return s}
+// short marimba tone for quick breaths, and a soft wood tick
+function marimba(f,lv,dur=.45,dk=14){const n=Math.ceil(dur*SR),s=new Float32Array(n);
+ for(let i=0;i<n;i++){const t=i/SR,a=Math.min(1,t/.002);s[i]=a*(Math.exp(-t*dk)*Math.sin(2*Math.PI*f*t)+.35*Math.exp(-t*dk*3)*Math.sin(2*Math.PI*3.93*f*t))}
+ norm(s,lv);const ft=Math.floor(.03*SR);for(let i=0;i<ft;i++)s[n-1-i]*=i/ft;return s}
+// 40 Hz pulsing tone: a soft 220 Hz tone pulsed 40 times a second, 2 s seamless loop
+function g40Data(){const n=2*SR,s=new Float32Array(n);for(let i=0;i<n;i++){const t=i/SR;s[i]=.1*(1-Math.cos(2*Math.PI*40*t))/2*Math.sin(2*Math.PI*220*t)}return s}
+const CUE={rIn:()=>[rhodes(440,659.25,.42)],rOut:()=>[rhodes(659.25,440,.42)],
+ qIn:()=>[marimba(659.25,.32)],qOut:()=>[marimba(523.25,.3)],tick:()=>[marimba(1800,.14,.06,80)],
+ bowlS:()=>[norm(bowlData(220),.5)],bowlE:()=>[norm(bowlData(329.63),.45)]};
+[["rInL",-.9],["rInR",.9]].forEach(([k,p])=>CUE[k]=()=>pan2(rhodes(440,659.25,.42),p,1));
+[["rOutL",-.9],["rOutR",.9]].forEach(([k,p])=>CUE[k]=()=>pan2(rhodes(659.25,440,.42),p,1));
+const cueEl=k=>getEl("cue_"+k,()=>wav(CUE[k]()));
+function cueP(k){if(CUE[k])playEl(cueEl(k))}
+function cueBreath(p){if(p.t<3)return cueP(p.a=="in"?"qIn":"qOut");
+ const side=S.pg=="nadi"?(/left/i.test(p.n)?"L":/right/i.test(p.n)?"R":""):"";cueP((p.a=="in"?"rIn":"rOut")+side)}
+const EVN=[220,261.63,293.66,329.63,392],EVP=[-.5,0,.5];
+function evEl(f,p){return getEl("ev_"+f+"_"+p,()=>wav(p?pan2(bowlData(f),p,.2):[norm(bowlData(f),.2)]))}
+function evNext(){SC.evT=setTimeout(()=>{if(!SC)return;playEl(evEl(EVN[Math.floor(Math.random()*5)],EVP[Math.floor(Math.random()*3)]));evNext()},4000+Math.random()*5000)}
+function sndStart(){sndStop();sndInit();const k=bedKind();SC={k};
+ Object.keys(CUE).forEach(c=>{if(S.pg=="nadi"||!/[LR]$/.test(c))prime(cueEl(c))});
+ if(k){SC.bed=getEl("bed_"+k,()=>wav([bedData(k)]));SC.bed.loop=true;playEl(SC.bed);
+  if(S.orbit=="on"){SC.circ=getEl("circ_"+k,()=>wav(circleData(bedData(k))));SC.circ.loop=true;prime(SC.circ)}
+  if(S.sw=="on")try{const C=window.AudioContext||window.webkitAudioContext,x=new C(),m=bedData(k),b=x.createBuffer(1,m.length,SR);b.copyToChannel(m,0);
+   const s=x.createBufferSource(),g=x.createGain();s.buffer=b;s.loop=true;g.gain.value=0;s.connect(g);g.connect(x.destination);s.start(0,BL/3);
+   x.resume();SC.x=x;SC.sg=g}catch(e){}}
+ if(S.ev=="on"){EVN.forEach(f=>EVP.forEach(p=>prime(evEl(f,p))));evNext()}
+ if(S.g40=="on"){SC.g=getEl("g40",()=>wav([g40Data()]));SC.g.loop=true;playEl(SC.g)}}
+function sndStop(){if(!SC)return;clearTimeout(SC.evT);
+ Object.keys(SX).forEach(k=>{if(!k.startsWith("cue_"))try{SX[k].pause()}catch(e){}});
+ try{SC.x&&SC.x.close()}catch(e){}SC=null}
+function sndStep(p,prev){if(!SC)return;
+ if(SC.circ){const want=p.a=="hold"&&p.t>=10;
+  if(want&&!SC.inC){playEl(SC.circ);try{SC.bed.pause()}catch(e){}SC.inC=1}
+  else if(!want&&SC.inC){SC.bed.play().catch(()=>{});try{SC.circ.pause()}catch(e){}SC.inC=0}}
+ if(SC.sg){const g=SC.sg.gain,t=SC.x.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);
+  if(p.a=="in")g.linearRampToValueAtTime(1,t+p.t);else if(p.a=="out")g.linearRampToValueAtTime(0,t+p.t)}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&SC&&SC.x)try{SC.x.resume()}catch(e){}});
+function go(){recEnd("quit");P=mk();i=-1;longest=0;pos=0;tot=P.reduce((a,p)=>a+p.t,0);cum=[];P.reduce((a,p,k)=>(cum[k]=a,a+p.t),0);
+ show("vRun");$("pgn").textContent=PN[S.pg];$("sk").style.display="flex";
+ const o=$("orb");o.style.transition="none";o.style.transform="scale(.45)";void o.offsetWidth;
+ try{navigator.wakeLock.request("screen")}catch(e){}
+ document.documentElement.classList.toggle("dk",S.sc=="d");pvStop();recStart();sndStart();cueP("bowlE");nx();clearInterval(tm);tm=setInterval(tk,100)}
+function nx(){if(i>=P.length)return;recStep();if(i>=0&&P[i].a=="hold")longest=Math.max(longest,Math.min(P[i].t,Math.round((Date.now()-st0)/1000)));
+ i++;if(i>=P.length)return fin();const p=P[i],o=$("orb");
+ if(p.a!="hold"){o.style.transition="transform "+p.t+"s ease-in-out";o.style.transform=p.a=="in"?"scale(1)":"scale(.45)"}
+ o.className=p.a=="hold"?"hd":"";st0=Date.now();ls=-1;end=st0+p.t*1000;
+ $("pn").textContent=p.n;$("pi").innerHTML=art(phaseArt(p));$("pc").textContent=p.c;$("tip").textContent=tipFor(p);$("live").textContent=p.n;
+ $("rl").textContent=S.pg=="steady"?"":"Round "+p.r+" of "+P[P.length-1].r;
+ $("sk").textContent=p.a=="hold"?"End hold early":"Skip step";
+ sndStep(p);if(p.a=="hold")cueP("bowlS");else if(i&&P[i-1].k)cueP("bowlE");else cueBreath(p)}
+function tk(){const l=(end-Date.now())/1000;if(l<=0)return nx();const s=Math.floor((Date.now()-st0)/1000);if(s!=ls){ls=s;cue(s)}
+ $("ct").textContent=P[i].t<3?"":Math.ceil(l);$("bar").style.width=Math.min(100,(cum[i]+(Date.now()-st0)/1000)/tot*100)+"%"}
+function fin(){clearInterval(tm);const R=recEnd("done");document.documentElement.classList.remove("dk");sndStop();cueP("bowlS");if(S.au!="t")say("Session complete");
+ $("dLen").textContent=R?mins(R.time_spent_seconds):Math.max(1,Math.round(tot/60));$("dRnd").textContent=R?R.round_count:P[P.length-1].r;$("dLong").textContent=longest?fmt(longest):"none";
+ $("live").textContent="Session complete";show("vDone")}
+function stop(){clearInterval(tm);recEnd("quit");q=[];try{A.pause()}catch(e){}sndStop();document.documentElement.classList.remove("dk");show("vHome")}
+let tipOn=false;try{tipOn=localStorage.getItem("breath_lab.tip")=="1"}catch(e){}
+function tipSet(){$("tip").hidden=!tipOn;$("tipBtn").setAttribute("aria-pressed",tipOn)}
+function tipT(){tipOn=!tipOn;try{localStorage.setItem("breath_lab.tip",tipOn?"1":"0")}catch(e){}tipSet()}
+function tipFor(p){
+ if(p.a=="hold"){if(/full/i.test(p.n))return"Warmth is common on full-lung holds. Don't strain; keep throat and face soft.";
+  if(/empty/i.test(p.n))return"The urge to breathe is CO₂ rising. End early anytime.";return"Stay soft. No straining."}
+ if(p.t<3)return"Tingling is low CO₂, normal. Cramping hands or dizzy? Stop and breathe normally.";
+ if(p.a=="in")return"Widen the ribs sideways and back. Neck stays quiet.";
+ return"Let the exhale fall. Check jaw, brow, shoulders."}
+tipSet();
+const KB=[
+{t:"Belly breathing is overstated",topic:"Body",tag:"v",s:"The evidence for belly (diaphragmatic) breathing is weaker than its reputation.",why:"Reviews rate much of the research low quality or too mixed to combine into one result.",src:"Hamasaki 2020, Medicines; JBI systematic review 2019"},
+{t:"Chest breathing and the neck",topic:"Body",tag:"v",s:"Chest breathing can recruit neck muscles: scalenes, SCM, and upper traps.",why:"With neck pain, weak deep neck flexors are often offset by these muscles overworking, and breathing patterns change.",ben:"Expanding the rib cage and upper back, not lifting with the neck, can make breathing feel fuller.",tr:"Widen the ribs sideways and into the back. Shoulders and neck stay quiet. A hand on your side ribs helps you feel it.",warn:"If your neck tightens or pain rises, ease off the depth.",src:"Dareh-deh et al. 2022, Sci Rep; breathing exercises for neck pain review 2025, J Clin Med"},
+{t:"Stiff ribs limit breathing",topic:"Body",tag:"v",s:"A rounded, stiff upper back reduces how far the ribs can move.",ben:"Opening the chest and upper back may be part of why chest expansion feels good.",tr:"Do a few Tai Chi or yoga chest openers before a session.",src:"Thoracic mobilization study, J Back Musculoskelet Rehabil"},
+{t:"Why tingling happens",topic:"Body",tag:"v",s:"Fast, deep breathing lowers CO₂ in the blood.",why:"Blood turns slightly alkaline and nerves get more excitable, so hands, lips, and face tingle. Lightheadedness is common.",warn:"Cramping or curling hands, strong dizziness, or narrowing vision: stop and breathe slowly and normally.",src:"Macefield & Burke 1991, Brain"},
+{t:"Fast breathing and pain relief",topic:"Body",tag:"v",s:"A fast-breathing exercise raised pain thresholds during the exercise and for hours afterward.",ben:"The warm, eased-pain feeling after quick breaths is a measured effect.",src:"Zwaag et al. 2023, J Pain Res"},
+{t:"Breathwork and the body's opioids",topic:"Body",tag:"u",s:"Claim: breathwork releases endorphins or other natural opioids.",why:"The best-known brain study paired breathing with sudden cold, so breathing alone hasn't been shown to do this.",src:"Muzik et al. 2018, NeuroImage"},
+{t:"Vase breath: inhale holds and heat",topic:"Body",tag:"v",s:"Small study. Tibetan g-tummo “vase breath” is a hold on the inhale.",why:"Western non-meditators using it raised core temperature within the normal range. Bigger rises, up to 38.3°C (100.9°F), came only in experienced meditators who added visualization.",tr:"Quick Breath Ladder or Calm Breath Ladder with Hold with: Full lungs.",warn:"Full lungs raise chest pressure. Don't push or strain.",src:"Kozhevnikov et al. 2013, PLoS ONE"},
+{t:"Lung volume changes the hold",topic:"Body",tag:"v",s:"Your heart responds differently depending on how full your lungs are during a hold.",why:"Full-lung holds start with more stored oxygen. Empty-lung holds after quick breaths use it up faster.",src:"Breath-hold and diving response research"},
+{t:"Inhale holds and mental clarity",topic:"Mind",tag:"n",s:"Whether inhale holds clear the mind more than exhale holds hasn't been compared in studies.",why:"Your own experience counts. Treat it as your result and keep noting it."},
+{t:"Face of effort",topic:"Mind",tag:"v",s:"Small study. Runners were about 2.8% more economical smiling than frowning.",why:"A strained face made the same work feel harder.",tr:"On each exhale, check jaw, brow, tongue, and shoulders. Let one soften.",src:"Brick et al. 2018, Psych Sport Exerc"},
+{t:"A tight face signals a tight neck",topic:"Mind",tag:"v",s:"Forehead tension mostly reflects head and neck tension, not the whole body.",ben:"Noticing face tension is an early warning for your neck.",src:"Frontalis EMG study, Biofeedback and Self-Regulation"},
+{t:"Active inhale, passive exhale",topic:"Mind",tag:"p",s:"Breathwork teachers cue “fully in, let go”: work on the inhale, release on the exhale.",why:"Tai Chi calls this song: effort without strain."},
+{t:"Rehearse softness, not tension",topic:"Mind",tag:"p",s:"Breathing hard while tense may rehearse tension. Breathing hard while soft rehearses the pattern you want in daily life.",why:"Musashi teaches a relaxed body with a calm, intent mind."},
+{t:"Ramped holds (CO₂ tables)",topic:"Techniques",tag:"v",s:"Calm breathe-up, repeated holds, and short rests are standard freediving training.",ben:"Builds tolerance to the urge to breathe.",why:"Evidence in non-divers is mostly small studies."},
+{t:"Cyclic sighing",topic:"Techniques",tag:"v",s:"In a 2023 randomized trial, 5 minutes a day gave the biggest mood gain of the methods tested.",warn:"Exhale-weighted. Skip it if long exhales don't suit you.",src:"Balban et al. 2023, Cell Rep Med"},
+{t:"Box breathing",topic:"Techniques",tag:"v",s:"Tested in the same 2023 trial. Mood improved, though less than with cyclic sighing.",src:"Balban et al. 2023, Cell Rep Med"},
+{t:"Quick breaths with holds",topic:"Techniques",tag:"v",s:"In the 2023 trial, hyperventilation with retention was more alerting than calming.",warn:"See Safety. Never in water, while driving, or standing.",src:"Balban et al. 2023, Cell Rep Med"},
+{t:"Alternate nostril and 4-7-8",topic:"Techniques",tag:"p",s:"Traditional techniques with limited research, included for variety."},
+{t:"Holds for focus and resilience",topic:"Techniques",tag:"u",s:"Using ramped holds for focus or stress resilience, beyond breath-hold tolerance.",why:"Treat it as an experiment."},
+{t:"Wearable-guided pacing",topic:"Techniques",tag:"u",s:"Breath pacing guided by heart rate variability (HRV biofeedback).",why:"Treat it as an experiment."},
+{t:"Where to practice",topic:"Safety",tag:"s",s:"Sit or lie down. Never in water, while driving, standing, or near stairs.",why:"Low CO₂ can blunt the urge to breathe, which is how shallow-water blackout happens."},
+{t:"When to stop",topic:"Safety",tag:"s",s:"Stop and breathe slowly and normally if your hands cramp or curl, dizziness is strong, vision narrows, or your neck or chest hurts."},
+{t:"Who should skip holds",topic:"Safety",tag:"s",s:"Skip holds if pregnant or if you have epilepsy, a heart or blood pressure condition, or lung disease, unless your doctor agrees.",why:"Educational only, not medical advice."},
+{t:"Full-lung holds",topic:"Safety",tag:"s",s:"Don't bear down or strain. Keep throat, face, and belly soft."},
+{t:"Endel soundscapes and focus",topic:"Sound",tag:"u",s:"A 2022 study found Endel's personalized soundscapes raised focus during work above silence. Focus music playlists did not.",why:"One study, run by Arctop, a brain-decoding company, and promoted by Endel as its proof. It hasn't been repeated by independent researchers.",tr:"Background sound: Auto changes with the time of day, a simple version of the same idea.",src:"Haruvi et al. 2022, Front Comput Neurosci (Arctop)"},
+{t:"40 Hz sound",topic:"Sound",tag:"u",s:"In mice, sound pulsing 40 times a second reduced Alzheimer's-related brain changes.",why:"Human studies are small and early. Claims that 40 Hz tones boost focus aren't established.",tr:"40 Hz pulsing tone in the sound settings. Keep it quiet.",src:"Martorell et al. 2019, Cell; Chan et al. 2022, PLoS ONE"}];
+const TG={v:["Verified","tv"],u:["Unproven but promising","tu"],p:["Popular feedback","tp"],n:["Not yet studied","tp"],s:["Safety rule","tu"]},TPS=["Body","Mind","Techniques","Sound","Safety"];
+let kbT="all",kbP="all";
+const kf=(h,x)=>x?`<h3>${h}</h3><p>${x}</p>`:"";
+function kbSet(w,v){if(w=="t")kbT=v;else kbP=v;kb()}
+function kb(){
+ $("kbt").innerHTML=[["all","All"],...Object.keys(TG).map(k=>[k,TG[k][0]])].map(([k,l])=>`<button class="chip" aria-pressed="${kbT==k}" onclick="kbSet('t','${k}')">${l}</button>`).join("");
+ $("kbp").innerHTML=["all",...TPS].map(k=>`<button class="chip" aria-pressed="${kbP==k}" onclick="kbSet('p','${k}')">${k=="all"?"All":k}</button>`).join("");
+ const q=$("q").value.trim().toLowerCase(),r=KB.filter(e=>(kbT=="all"||e.tag==kbT)&&(kbP=="all"||e.topic==kbP)&&(!q||Object.values(e).join(" ").toLowerCase().includes(q)));
+ $("kbn").textContent=r.length+" of "+KB.length+" entries";
+ $("kbl").innerHTML=r.length?r.map(e=>`<details class="card"><summary><span class="kbt"><span class="tag ${TG[e.tag][1]}">${TG[e.tag][0]}</span>${e.t}<span class="meta">${e.topic}</span></span></summary><div class="body">${kf("What it says",e.s)}${kf("Why",e.why)}${kf("Benefit",e.ben)}${kf("Try",e.tr)}${kf("Warning",e.warn)}${e.src?`<p class="src">Source: ${e.src}</p>`:""}</div></details>`).join(""):`<div class="card pad sum">No entries match. Clear the search or tap All.</div>`}
+
+// ---- Home v2: program tiles, length chips, sound tiles with 5 s previews, presets ----
+const PGI=[["ramp","Quick Breath Ladder","Fast breaths, then holds that grow"],["slow","Calm Breath Ladder","Slow breaths, then holds that grow"],["power","Deep Breaths + Empty Hold","Big breaths, hold empty, refill"],["box","Box Breathing","In, hold, out, hold. All equal"],["sigh","Double Inhale Sigh","Two sips in, one long breath out"],["nadi","Alternate Nostril","One side in, the other side out"],["478","4-7-8 Long Exhale","In 4, hold 7, out 8"],["steady","Even 5-5 Breathing","In 5, out 5. No holds"]];
+const BDI=[["off","Off"],["pink","Pink noise"],["brown","Brown noise"],["rain","Rain"],["pad","Warm pad"],["auto","Auto"]];
+const PLAY='<svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M3 1.8v10.4L12 7z"/></svg>',
+ STOPI='<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><rect x="1" y="1" width="10" height="10" rx="2"/></svg>';
+function setv(id,v){$(id).value=v;upd()}
+function pvBtn(k,lbl){const on=PV&&PV.k==k;return`<button class="pvb" aria-label="${on?"Stop":"Preview"} ${lbl}" aria-pressed="${on}" onclick="pv('${k}')">${on?STOPI:PLAY}</button>`}
+function swBtn(id,lbl){return`<button class="swt" role="switch" aria-label="${lbl}" aria-pressed="${S[id]=="on"}" aria-checked="${S[id]=="on"}" onclick="setv('${id}','${S[id]=="on"?"off":"on"}')"></button>`}
+function homeR(){
+ $("pgT").innerHTML=PGI.map(([k,n,d])=>`<div class="ptile" data-on="${S.pg==k?1:0}"><button class="psel" aria-pressed="${S.pg==k}" onclick="setv('pg','${k}')">${art(k)}<b>${n}</b><span class="d">${d}</span></button><button class="how" aria-label="How to do ${n}" onclick="exOpen('${k}')">How to do it ${CHEV}</button></div>`).join("");
+ $("minT").innerHTML=["5","10","15","20","30"].map(m=>`<button class="chip" aria-pressed="${S.min==m}" onclick="setv('min','${m}')">${m}</button>`).join("");
+ const bk=bedKind();
+ $("bdT").innerHTML=BDI.map(([k,n])=>`<div class="sopt" data-on="${S.bd==k?1:0}"><button class="nm" aria-pressed="${S.bd==k}" onclick="setv('bd','${k}')">${n}</button>${k=="off"?"":pvBtn("bed:"+k,n)}</div>`).join("");
+ const X=[["ev","Evolving bowls","Soft bowl notes every 4 to 9 seconds",1],["cues","Breath cues","Rising in, falling out, quick notes, bowls",0],
+  ["orbit","Circling during holds","Background circles your head on longer holds",1,1],["sw","Breath swell","Background rises on the inhale. Screen on only.",1,1],
+  ["g40","40 Hz pulsing tone",'A soft tone pulsing 40 times a second<br><span class="tag tu">Unproven but promising</span>',1]];
+ $("exT").innerHTML=X.filter(x=>!x[4]||bk).map(([k,n,d,sw])=>`<div class="xrow"><div class="t"><b>${n}</b><span>${d}</span></div>${pvBtn(k,n.replace(/<span.*<\/span>/,""))}${sw?swBtn(k,n.replace(/<span.*<\/span>/,"")):""}</div>`).join("");
+ const hp=S.pg=="ramp"||S.pg=="power"||S.pg=="slow",bp=S.pg=="box"||S.pg=="nadi";
+ $("noHold").style.display=hp||bp?"none":"block";
+ $("sumHold").textContent=hp?(S.pg!="slow"?S.nb+" breaths · ":"")+"hold "+fmt(+S.h0)+", +"+S.st+" s, up to "+fmt(+S.cap)+(S.pg=="power"?" · empty lungs":" · "+(S.lung=="full"?"full":"empty")+" lungs"):bp?S.bt+" s per count":"Fixed timing";
+ $("sumSnd").textContent=[bk?(S.bd=="auto"?"Auto: ":"")+BEDNAME[bk]:"No background",S.ev=="on"?"bowls":"",bk&&S.orbit=="on"?"circling":"",bk&&S.sw=="on"?"swell":"",S.g40=="on"?"40 Hz":""].filter(Boolean).join(" · ");
+ $("sumVoice").textContent=S.sc=="d"?"Dark screen":"Visuals";
+ prR();$("tstB").textContent=PV?"Stop preview":"Test audio";$("tstB").setAttribute("aria-pressed",!!PV)}
+// previews: 5 seconds, one at a time, Stop in the dock
+let PV=null;
+function pvStop(){if(!PV)return;PV.tt.forEach(clearTimeout);PV.els.forEach(a=>{try{a.pause()}catch(e){}});try{PV.x&&PV.x.close()}catch(e){}PV=null;homeR()}
+function tstOrStop(){if(PV)pvStop();else tst()}
+function pv(key){const same=PV&&PV.k==key;pvStop();if(same||SC)return;sndInit();
+ PV={k:key,els:[],tt:[]};const at=(f,ms)=>PV.tt.push(setTimeout(f,ms)),add=a=>{PV.els.push(a);playEl(a)};
+ const bk=key.startsWith("bed:")?(key=="bed:auto"?bedKind()||"pink":key.slice(4)):bedKind()||"pad";
+ if(key.startsWith("bed:")){const b=getEl("bed_"+bk,()=>wav([bedData(bk)]));b.loop=true;add(b)}
+ else if(key=="ev"){[0,1700,3400].forEach(ms=>at(()=>add(evEl(EVN[Math.floor(Math.random()*5)],EVP[Math.floor(Math.random()*3)])),ms))}
+ else if(key=="cues"){const side=S.pg=="nadi";[[side?"rInL":"rIn",0],[side?"rOutR":"rOut",1300],["qIn",2600],["qOut",3000],["bowlS",3500]].forEach(([c,ms])=>at(()=>add(cueEl(c)),ms))}
+ else if(key=="orbit"){const c=getEl("circ_"+bk,()=>wav(circleData(bedData(bk))));c.loop=true;add(c)}
+ else if(key=="sw"){const b=getEl("bed_"+bk,()=>wav([bedData(bk)]));b.loop=true;add(b);
+  try{const C=window.AudioContext||window.webkitAudioContext,x=new C(),m=bedData(bk),ab=x.createBuffer(1,m.length,SR);ab.copyToChannel(m,0);
+   const s=x.createBufferSource(),g=x.createGain();s.buffer=ab;s.loop=true;s.connect(g);g.connect(x.destination);s.start(0,BL/3);x.resume();
+   const t=x.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+2.5);g.gain.linearRampToValueAtTime(0,t+5);PV.x=x}catch(e){}}
+ else if(key=="g40"){const g=getEl("g40",()=>wav([g40Data()]));g.loop=true;add(g)}
+ at(pvStop,5000);homeR()}
+// presets: built-in plus your own (saved on this device)
+const PRB=[{n:"Morning energize",v:{pg:"power",min:"10",bd:"pink",ev:"off",orbit:"on",sw:"on",g40:"off",au:"n",sc:"v"}},
+ {n:"Calm reset",v:{pg:"sigh",min:"5",bd:"pad",ev:"on",sw:"off",g40:"off",au:"n",sc:"v"}},
+ {n:"Focus",v:{pg:"box",min:"10",bd:"rain",ev:"off",sw:"off",g40:"off",au:"n",sc:"v"}},
+ {n:"Wind down",v:{pg:"478",min:"10",bd:"brown",ev:"on",orbit:"on",sw:"off",g40:"off",au:"w",sc:"d"}}];
+const PK="breath_lab.presets.v1";let PRU=[];try{PRU=JSON.parse(localStorage.getItem(PK))||[]}catch(e){}
+const prMatch=p=>Object.keys(p.v).every(k=>k=="au"||String(S[k])==String(p.v[k]));
+function prApply(j){const p=j<PRB.length?PRB[j]:PRU[j-PRB.length];Object.entries(p.v).forEach(([k,v])=>{if($(k))$(k).value=v});pvStop();upd();
+ $("live").textContent=p.n+" preset applied"}
+function prR(){const all=[...PRB,...PRU];
+ $("prs").innerHTML=all.map((p,j)=>`<button class="chip" aria-pressed="${prMatch(p)}" onclick="prApply(${j})">${p.n.replace(/</g,"&lt;")}</button>`).join("")+
+  `<button class="chip mine" aria-expanded="${!$("prSave").hidden}" onclick="$('prSave').hidden=!$('prSave').hidden;prR()">${$("prSave").hidden?"+ Save current":"Close"}</button>`;
+ $("prMine").innerHTML=PRU.map((p,j)=>`<button class="chip" aria-label="Delete preset ${p.n.replace(/"/g,"")}" onclick="prDel(${j})">${p.n.replace(/</g,"&lt;")} &times;</button>`).join("")}
+function prSaveU(){try{localStorage.setItem(PK,JSON.stringify(PRU))}catch(e){}}
+function prAdd(){const n=$("prName").value.trim();if(!n)return $("prName").focus();const v={};F.forEach(k=>v[k]=S[k]);
+ const i=PRU.findIndex(p=>p.n.toLowerCase()==n.toLowerCase());if(i>=0)PRU[i]={n,v};else PRU.push({n,v});prSaveU();$("prName").value="";$("live").textContent=n+" saved";prR()}
+function prDel(j){const n=PRU[j].n;PRU.splice(j,1);prSaveU();$("live").textContent=n+" deleted";prR()}
+// ---- v1.1.0: session log, stats, My data, SQL ----
+// Tables (shared naming for every app: app prefix + table; query them together later):
+//   breath_lab_programs, breath_lab_sessions, breath_lab_holds
+const VERSION="1.3.0",SKEY="breath_lab.sessions.v1",CAP=2000,APP_ID="breath_lab";
+const PCOLS=[["program_id","TEXT"],["program_name","TEXT"],["has_holds","INTEGER"]];
+const SCOLS=[["session_id","INTEGER"],["program_id","TEXT"],["session_date","TEXT"],["started_at","TEXT"],["ended_at","TEXT"],
+ ["planned_time_seconds","INTEGER"],["time_spent_seconds","INTEGER"],["planned_round_count","INTEGER"],["round_count","INTEGER"],
+ ["hold_count","INTEGER"],["longest_hold_seconds","INTEGER"],["is_ended_early","INTEGER"],["preset_name","TEXT"],
+ ["background_name","TEXT"],["background_played_name","TEXT"],["has_evolving_bowls","INTEGER"],["has_circling","INTEGER"],
+ ["has_breath_swell","INTEGER"],["has_40_hz_tone","INTEGER"],["audio_mode","TEXT"],["screen_mode","TEXT"],["lung_state","TEXT"],
+ ["quick_breath_count","INTEGER"],["first_hold_seconds","INTEGER"],["hold_step_seconds","INTEGER"],["hold_cap_seconds","INTEGER"],["count_time_seconds","INTEGER"]];
+const HCOLS=[["hold_id","INTEGER"],["session_id","INTEGER"],["round_number","INTEGER"],["hold_number","INTEGER"],["started_at","TEXT"],
+ ["planned_time_seconds","INTEGER"],["time_spent_seconds","INTEGER"],["lung_state","TEXT"],["is_ended_early","INTEGER"]];
+const cols=c=>c.map(x=>x[0]);
+const programRows=()=>PGI.map(([k,n])=>({program_id:k,program_name:n,has_holds:["ramp","slow","power","box","478"].includes(k)?1:0}));
+const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const p2=n=>String(n).padStart(2,"0");
+const dstr=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
+const tstr=d=>dstr(d)+" "+p2(d.getHours())+":"+p2(d.getMinutes())+":"+p2(d.getSeconds());
+const blank=()=>({version:1,next_session_id:1,next_hold_id:1,sessions:[],holds:[]});
+function cleanRow(r,c){if(!r||typeof r!="object")return null;const o={};
+ c.forEach(([k,t])=>{let v=r[k];if(v===undefined||v===null||v==="")v=null;else if(t=="INTEGER"){v=Number(v);v=Number.isFinite(v)?Math.round(v):null}else v=String(v).slice(0,80);o[k]=v});return o}
+let MEM=null,saveBad=false;
+function logLoad(){
+ let raw=null;try{raw=localStorage.getItem(SKEY)}catch(e){return MEM||(MEM=blank())}
+ if(saveBad&&MEM)return MEM;
+ if(!raw)return blank();
+ try{const d=JSON.parse(raw);if(!d||!Array.isArray(d.sessions)||!Array.isArray(d.holds))throw 0;
+  const s=d.sessions.map(r=>cleanRow(r,SCOLS)).filter(r=>r&&r.session_id&&/^\d{4}-\d\d-\d\d$/.test(r.session_date));
+  const ids=new Set(s.map(r=>r.session_id)),h=d.holds.map(r=>cleanRow(r,HCOLS)).filter(r=>r&&r.hold_id&&ids.has(r.session_id));
+  const mx=(a,k)=>a.reduce((m,r)=>Math.max(m,r[k]),0);
+  return{version:1,next_session_id:Math.max(+d.next_session_id||1,mx(s,"session_id")+1),next_hold_id:Math.max(+d.next_hold_id||1,mx(h,"hold_id")+1),sessions:s,holds:h}
+ }catch(e){try{localStorage.setItem(SKEY+".unreadable",raw)}catch(x){}return blank()}}
+function logSave(d){
+ if(d.sessions.length>CAP){d.sessions=d.sessions.slice(-CAP);const ids=new Set(d.sessions.map(r=>r.session_id));d.holds=d.holds.filter(h=>ids.has(h.session_id))}
+ MEM=d;try{localStorage.setItem(SKEY,JSON.stringify(d));saveBad=false}catch(e){saveBad=true}}
+
+// recorder: the row is written at Start and updated after every step, so a closed app keeps what happened
+let CUR=null;
+function recStart(){
+ const d=logLoad(),now=new Date(),pg=S.pg,hp=pg=="ramp"||pg=="power"||pg=="slow",qk=pg=="ramp"||pg=="power",ct=pg=="box"||pg=="nadi",bk=bedKind(),on=b=>b?1:0;
+ const pr=[...PRB,...PRU].find(prMatch),h0=+S.h0||30;
+ const row={session_id:d.next_session_id++,program_id:pg,session_date:dstr(now),started_at:tstr(now),ended_at:null,
+  planned_time_seconds:Math.round(tot),time_spent_seconds:0,planned_round_count:P[P.length-1].r,round_count:0,hold_count:0,longest_hold_seconds:null,is_ended_early:1,
+  preset_name:pr?pr.n:null,background_name:S.bd,background_played_name:bk||"off",has_evolving_bowls:on(S.ev=="on"),has_circling:on(bk&&S.orbit=="on"),
+  has_breath_swell:on(bk&&S.sw=="on"),has_40_hz_tone:on(S.g40=="on"),audio_mode:{n:"counts_and_tones",w:"spoken_cues",t:"tones_only"}[S.au]||S.au,screen_mode:S.sc=="d"?"dark":"visual",
+  lung_state:pg=="power"?"empty":pg=="ramp"||pg=="slow"?S.lung:null,quick_breath_count:qk?Math.max(5,Math.min(30,+S.nb||30)):null,
+  first_hold_seconds:hp?h0:null,hold_step_seconds:hp?+S.st||0:null,hold_cap_seconds:hp?Math.max(h0,+S.cap||120):null,count_time_seconds:ct?+S.bt||4:null};
+ d.sessions.push(row);logSave(d);CUR={row,holds:[],spent:0}}
+function stepNow(){const p=P[i],el=Math.max(0,Math.min(p.t,(Date.now()-st0)/1000)),last=!P[i+1]||P[i+1].r!=p.r;
+ let h=null;if(p.a=="hold"&&el>=1)h={round_number:p.r,started_at:tstr(new Date(st0)),planned_time_seconds:Math.round(p.t),time_spent_seconds:Math.round(Math.min(el,p.t)),
+  lung_state:i&&P[i-1].a=="in"?"full":"empty",is_ended_early:el<p.t-.5?1:0};
+ return{el,h,doneRound:last&&el>=p.t-.5?p.r:0,lastRound:last?p.r:0}}
+function recWrite(extra,fin){
+ if(!CUR)return;const d=logLoad(),r=CUR.row,k=d.sessions.findIndex(x=>x.session_id==r.session_id);
+ if(k<0){CUR=null;return}// deleted while running
+ const hs=[...CUR.holds,...(extra&&extra.h?[extra.h]:[])];
+ r.time_spent_seconds=Math.round(CUR.spent+(extra?extra.el:0));r.hold_count=hs.length;
+ r.longest_hold_seconds=hs.length?Math.max(...hs.map(h=>h.time_spent_seconds)):null;
+ if(fin){r.ended_at=tstr(new Date());r.is_ended_early=fin=="done"?0:1}
+ d.sessions[k]=r;
+ d.holds=d.holds.filter(h=>h.session_id!=r.session_id);
+ hs.forEach((h,n)=>{if(!h.hold_id)h.hold_id=d.next_hold_id++;d.holds.push({hold_id:h.hold_id,session_id:r.session_id,round_number:h.round_number,hold_number:n+1,started_at:h.started_at,planned_time_seconds:h.planned_time_seconds,time_spent_seconds:h.time_spent_seconds,lung_state:h.lung_state,is_ended_early:h.is_ended_early})});
+ logSave(d)}
+function recStep(){if(!CUR||i<0||i>=P.length)return;const s=stepNow();CUR.spent+=s.el;if(s.h)CUR.holds.push(s.h);if(s.lastRound)CUR.row.round_count=s.lastRound;recWrite()}
+function recEnd(kind){if(!CUR)return null;if(kind=="quit"&&i>=0&&i<P.length){const s=stepNow();CUR.spent+=s.el;if(s.h)CUR.holds.push(s.h);if(s.doneRound)CUR.row.round_count=s.doneRound}
+ recWrite(null,kind);const r=CUR&&CUR.row;CUR=null;return r}
+function recSnap(){if(CUR&&i>=0&&i<P.length)recWrite(stepNow())}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)recSnap()});
+window.addEventListener("pagehide",recSnap);
+
+// ---- numbers ----
+const dayAdd=(s,n)=>{const[y,m,d]=s.split("-").map(Number);return dstr(new Date(y,m-1,d+n,12))};
+function dayTotals(ss){const m={};ss.forEach(s=>m[s.session_date]=(m[s.session_date]||0)+(s.time_spent_seconds||0));return m}
+function streaks(m){const days=Object.keys(m).filter(k=>m[k]>=60).sort();let best=0,run=0,prev=null;
+ days.forEach(k=>{run=prev&&dayAdd(prev,1)==k?run+1:1;best=Math.max(best,run);prev=k});
+ const set=new Set(days),today=dstr(new Date());let k=set.has(today)?today:dayAdd(today,-1),cur=0;while(set.has(k)){cur++;k=dayAdd(k,-1)}
+ return{cur,best}}
+const mins=s=>{const v=s/60;return v>0&&v<10?String(Math.round(v*10)/10):String(Math.round(v))};
+const short=k=>{const[y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-US",{month:"short",day:"numeric"})};
+const progName=id=>{const p=PGI.find(x=>x[0]==id);return p?p[1]:id};
+const tile=(v,l,id)=>`<div class="stat"><b${id?` id="${id}"`:""}>${esc(v)}</b><span>${l}</span></div>`;
+// single-series bar chart: neutral gray, tap or hover a bar to read it, numbers also in a table
+function bars(id,data,unit){
+ const max=Math.max(1,...data.map(d=>d.v)),last=[...data].reverse().find(d=>d.v>0)||data[data.length-1];
+ return`<div class="readout" id="${id}R" aria-live="polite">${esc(last.l)}: ${esc(last.t)}</div>
+ <div class="bars${data.length>14?" tight":""}" id="${id}">${data.map(d=>`<button class="bar" aria-label="${esc(d.l+": "+d.t)}" data-r="${esc(d.l+": "+d.t)}"><i style="height:${d.v?Math.max(3,d.v/max*100):0}%"></i></button>`).join("")}</div>
+ <div class="axis"><span>${esc(data[0].x||data[0].l)}</span><span>${unit}</span><span>${esc(data[data.length-1].x||data[data.length-1].l)}</span></div>
+ <details class="nums"><summary>Show numbers</summary><div class="scroll"><table><tr><th>When</th><th>${unit}</th></tr>${data.filter(d=>d.v>0).map(d=>`<tr><td>${esc(d.l)}</td><td>${esc(d.t)}</td></tr>`).join("")||'<tr><td colspan="2">Nothing in this range</td></tr>'}</table></div></details>`}
+function barTap(e){const b=e.target.closest&&e.target.closest(".bar");if(!b)return;const box=b.parentElement,r=$(box.id+"R");if(r)r.textContent=b.dataset.r;box.querySelectorAll(".bar").forEach(x=>x.classList.toggle("sel",x==b))}
+document.addEventListener("click",barTap);document.addEventListener("pointerover",barTap);
+const face=(m,s)=>`<span class="peep" aria-hidden="true" style="width:${s}px;height:${s}px">${PEEPS[m]}</span>`;
+const head=t=>`<div class="facehead">${face("calm",52)}<h1>${t}</h1></div>${saveBad?'<div class="warmnote">This browser is not saving data. Sessions will be lost when the page closes.</div>':""}`;
+
+// ---- Stats ----
+let trendN=7,holdK="best",armed="",openS=0;
+function statsR(){
+ const d=logLoad(),ss=d.sessions,H=d.holds;
+ if(!ss.length){$("stB").innerHTML=head("Stats")+`<div class="card pad"><b>No sessions yet</b><div class="sum">Finish or quit a session and it shows up here.</div></div>`;return}
+ const m=dayTotals(ss),st=streaks(m),total=ss.reduce((a,s)=>a+(s.time_spent_seconds||0),0),long=H.length?Math.max(...H.map(h=>h.time_spent_seconds)):0,today=dstr(new Date());
+ const trend=Array.from({length:trendN},(_,k)=>{const day=dayAdd(today,k-trendN+1),v=m[day]||0;return{l:short(day),v:v/60,t:mins(v)+" min"}});
+ const bySes=ss.map(s=>({s,h:H.filter(h=>h.session_id==s.session_id).map(h=>h.time_spent_seconds)})).filter(x=>x.h.length);
+ const ht=bySes.slice(-20).map(x=>{const v=holdK=="best"?Math.max(...x.h):Math.round(x.h.reduce((a,b)=>a+b,0)/x.h.length);return{l:short(x.s.session_date)+" "+x.s.started_at.slice(11,16),x:short(x.s.session_date),v,t:fmt(v)}});
+ const rb={};H.forEach(h=>{const k=h.session_id+"|"+h.round_number;rb[k]=Math.max(rb[k]||0,h.time_spent_seconds)});
+ // box breathing and 4-7-8 count every cycle as a round, so the round table covers the round-based programs
+ const rp=new Set(ss.filter(s=>["ramp","slow","power"].includes(s.program_id)).map(s=>s.session_id));
+ const RR={};Object.entries(rb).forEach(([k,v])=>{const[sid,r]=k.split("|").map(Number);if(rp.has(sid))(RR[r]=RR[r]||[]).push(v)});
+ const rk=Object.keys(RR).map(Number).sort((a,b)=>a-b),rmax=Math.max(1,...rk.map(r=>Math.max(...RR[r])));
+ const progs=PGI.map(([k,n])=>{const x=ss.filter(s=>s.program_id==k);if(!x.length)return null;const ids=new Set(x.map(s=>s.session_id)),h=H.filter(h=>ids.has(h.session_id)).map(h=>h.time_spent_seconds);
+  return{n,c:x.length,t:x.reduce((a,s)=>a+(s.time_spent_seconds||0),0),b:h.length?Math.max(...h):0}}).filter(Boolean);
+ const dow=new Date().getDay(),start=dayAdd(today,-dow-35);
+ const cal=Array.from({length:42},(_,k)=>{const day=dayAdd(start,k),v=m[day]||0,fut=day>today,lab=short(day)+(v>=60?": "+mins(v)+" min":": no practice");
+  return`<span class="day${v>=60?" on":""}${day==today?" today":""}${fut?" fut":""}"${fut?' aria-hidden="true"':` role="img" aria-label="${lab}" title="${lab}"`}>${+day.slice(8)}</span>`}).join("");
+ const hist=ss.slice(-15).reverse().map(s=>{const open=openS==s.session_id,h=H.filter(h=>h.session_id==s.session_id);
+  return`<div class="hrow"><button class="rowbtn" aria-expanded="${open}" onclick="histOpen(${s.session_id})"><span class="rowtext"><span>${esc(progName(s.program_id))}</span><small>${short(s.session_date)} ${esc(s.started_at.slice(11,16))} · ${mins(s.time_spent_seconds)} min${s.longest_hold_seconds?" · hold "+fmt(s.longest_hold_seconds):""}${s.is_ended_early?" · ended early":""}</small></span>${CHEV}</button>
+  ${open?`<div class="rowbody"><div class="sum">${s.round_count} of ${s.planned_round_count} ${["ramp","slow","power"].includes(s.program_id)?"rounds":"cycles"}${s.preset_name?" · preset "+esc(s.preset_name):""} · background ${esc(s.background_played_name)}</div>
+  ${h.length?`<div class="sum">Holds: ${h.map(x=>fmt(x.time_spent_seconds)+(x.is_ended_early?" (early)":"")).join(", ")}</div>`:""}
+  <button class="pill" onclick="delOne(${s.session_id})">${armed=="s"+s.session_id?"Tap again to delete":"Delete session"}</button></div>`:""}</div>`}).join("");
+ $("stB").innerHTML=head("Stats")+`
+ <div class="tiles3">${tile(ss.length,"Sessions","tSes")}${tile(mins(total),"Minutes","tMin")}${tile(long?fmt(long):"none","Longest hold","tHold")}</div>
+ <div class="grid2">${tile(st.cur+(st.cur==1?" day":" days"),"Current streak","tCur")}${tile(st.best+(st.best==1?" day":" days"),"Best streak","tBest")}</div>
+ <div class="sum">A day counts toward a streak after 1 minute of practice.</div>
+ <div class="card pad"><div class="label">Minutes per day</div><div class="chips">${[7,30].map(n=>`<button class="chip" aria-pressed="${trendN==n}" onclick="trendN=${n};statsR()">${n} days</button>`).join("")}</div>${bars("cT",trend,"Minutes")}</div>
+ <div class="card pad"><div class="label">Hold trend (last 20 sessions with holds)</div>${ht.length?`<div class="chips">${[["best","Best hold"],["avg","Average hold"]].map(([k,l])=>`<button class="chip" aria-pressed="${holdK==k}" onclick="holdK='${k}';statsR()">${l}</button>`).join("")}</div>${bars("cH",ht,holdK=="best"?"Best hold":"Average hold")}`:'<div class="sum">No holds recorded yet.</div>'}</div>
+ ${rk.length?`<div class="card pad"><div class="label">Holds by round (ladders and empty hold)</div>${rk.map(r=>{const a=RR[r],av=Math.round(a.reduce((x,y)=>x+y,0)/a.length),b=Math.max(...a);return`<div class="rrow"><div class="rtop"><b>Round ${r}</b><span>average ${fmt(av)} · best ${fmt(b)}</span></div><span class="mini" aria-hidden="true"><i style="width:${av/rmax*100}%"></i></span></div>`}).join("")}</div>`:""}
+ <div class="card pad"><div class="label">By program</div>${progs.map(p=>`<div class="rrow"><div class="rtop"><b>${esc(p.n)}</b><span>${p.b?"best "+fmt(p.b)+" · ":""}${p.c} session${p.c==1?"":"s"} · ${mins(p.t)} min</span></div></div>`).join("")}</div>
+ <div class="card pad"><div class="label">Practice calendar (6 weeks)</div><div class="cal">${["S","M","T","W","T","F","S"].map(x=>`<span class="dow" aria-hidden="true">${x}</span>`).join("")}${cal}</div></div>
+ <div class="card pad"><div class="label">Recent sessions</div><div>${hist}</div></div>`}
+function histOpen(id){openS=openS==id?0:id;armed="";statsR()}
+function delOne(id){if(armed!="s"+id){armed="s"+id;return statsR()}armed="";openS=0;const d=logLoad();d.sessions=d.sessions.filter(s=>s.session_id!=id);d.holds=d.holds.filter(h=>h.session_id!=id);logSave(d);$("live").textContent="Session deleted";statsR()}
+
+// ---- My data ----
+function tables(){const d=logLoad();return[["breath_lab_sessions",SCOLS,d.sessions],["breath_lab_holds",HCOLS,d.holds],["breath_lab_programs",PCOLS,programRows()]]}
+const csvCell=v=>{if(v===null||v===undefined)return"";let s=String(v);if(typeof v=="string"&&/^[=+\-@\t\r]/.test(s))s="'"+s;return/[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+const toCsv=(c,rows)=>[c.join(","),...rows.map(r=>c.map(k=>csvCell(r[k])).join(","))].join("\n");
+const backup=()=>JSON.stringify({app_id:APP_ID,schema_version:1,exported_at:tstr(new Date()),tables:Object.fromEntries(tables().map(([n,c,r])=>[n,{columns:cols(c),rows:r}]))});
+const gridHtml=(c,rows)=>`<div class="scroll"><table><tr>${c.map(h=>`<th>${esc(h)}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(v=>`<td>${v===null?'<span class="nul">NULL</span>':esc(v)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+let DL=null;
+if(window.claude&&window.claude.use)window.claude.use("downloads").then(x=>{DL=x;if(DL&&$("vData").classList.contains("on"))dataR()}).catch(()=>{});
+function dataR(){
+ $("daB").innerHTML=head("My data")+`<div class="sum">Saved only on this device, in this browser. Copy or save a backup now and then.</div>`+
+ tables().map(([n,c,r])=>{const k=cols(c);return`<div class="card pad"><div><b class="tname">${n}</b><div class="sum">${r.length} row${r.length==1?"":"s"}</div></div><div class="colsum">${k.join(", ")}</div>
+ <details class="nums"><summary>Show last 10 rows</summary>${r.length?gridHtml(k,r.slice(-10).map(x=>k.map(h=>x[h]))):'<div class="sum">No rows yet.</div>'}</details>
+ <div class="row wrap"><button class="pill" onclick="expo('${n}','copy')">Copy CSV</button>${DL?`<button class="pill" onclick="expo('${n}','save')">Save CSV file</button>`:""}</div><div id="ex_${n}"></div></div>`}).join("")+
+ `<div class="card pad"><div class="label">Everything</div><div class="row wrap"><button class="pill" onclick="expo('all','copy')">Copy backup</button>${DL?`<button class="pill" onclick="expo('all','save')">Save backup file</button>`:""}</div><div id="ex_all"></div><label class="label" for="imT">Restore a backup</label><textarea id="imT" rows="4" placeholder="Paste backup text here"></textarea><div class="row wrap"><button class="pill" onclick="impo()">Restore backup</button></div><div id="imMsg" class="sum" role="status"></div></div>
+ <div class="card pad"><div class="label">Delete</div><div class="sum">Removes every saved session and hold. Presets and settings stay. This can't be undone.</div><div class="row wrap"><button class="pill danger" id="delAll" onclick="delData()">${armed=="all"?"Tap again to delete all":"Delete all sessions"}</button>${armed=="all"?`<button class="pill" onclick="armed='';dataR()">Keep them</button>`:""}</div></div>`}
+function expo(n,how){
+ const all=n=="all",t=all?null:tables().find(x=>x[0]==n),text=all?backup():toCsv(cols(t[1]),t[2]),file=all?"breath-lab-backup_"+dstr(new Date())+".json":n+".csv",box=$("ex_"+n);
+ const show=msg=>{box.innerHTML=`<div class="sum" role="status">${esc(msg)}</div><textarea readonly rows="5" aria-label="${esc(file)}"></textarea>`;box.querySelector("textarea").value=text};
+ if(how=="save"&&DL){Promise.resolve(DL.save({filename:file,data:text})).then(()=>{box.innerHTML=`<div class="sum" role="status">Saved ${esc(file)}</div>`}).catch(()=>show("The file wasn't saved. Copy the text below instead."));return}
+ show("Selected below. If it didn't copy, press and hold the text.");const ta=box.querySelector("textarea");ta.select();
+ const ok=()=>{box.firstChild.textContent="Copied "+file};
+ try{if(document.execCommand("copy"))ok()}catch(e){}
+ try{navigator.clipboard.writeText(text).then(ok,()=>{})}catch(e){}}
+function impo(){
+ const msg=m=>{$("imMsg").textContent=m};
+ let b,s,h;try{b=JSON.parse($("imT").value.trim());if(b.app_id!==APP_ID||b.schema_version!==1)throw 0;
+  s=b.tables.breath_lab_sessions.rows;h=b.tables.breath_lab_holds.rows;if(!Array.isArray(s)||!Array.isArray(h))throw 0}catch(e){return msg("That isn't a Breath Lab backup. Paste the whole backup text.")}
+ const d=logLoad(),key=r=>r.started_at+"|"+r.program_id,have=new Set(d.sessions.map(key));let n=0;
+ s.forEach(x=>{const r=cleanRow(x,SCOLS);if(!r||!r.session_id||!/^\d{4}-\d\d-\d\d$/.test(r.session_date)||have.has(key(r)))return;
+  const old=r.session_id;r.session_id=d.next_session_id++;have.add(key(r));d.sessions.push(r);n++;
+  h.forEach(y=>{const q=cleanRow(y,HCOLS);if(q&&q.session_id===old){q.session_id=r.session_id;q.hold_id=d.next_hold_id++;d.holds.push(q)}})});
+ d.sessions.sort((a,b)=>String(a.started_at).localeCompare(String(b.started_at)));
+ logSave(d);dataR();msg("Restored "+n+" session"+(n==1?"":"s")+". Ones already here were skipped.")}
+function delData(){if(armed!="all"){armed="all";return dataR()}armed="";const d=logLoad();d.sessions=[];d.holds=[];logSave(d);// id counters stay, so ids are never reused
+ dataR();$("live").textContent="All sessions deleted"}
+
+// ---- SQL (SQL Hero's engine: SQLite through sql.js 1.12.0, asm build) ----
+const SQLJS=window.__SQLJS_URL||"https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.12.0/sql-asm.js";
+let SQL=null,sqlState="";
+const QS=[["SELECT","Recent sessions","SELECT session_date, program_id, time_spent_seconds, longest_hold_seconds\nFROM breath_lab_sessions\nORDER BY session_id DESC\nLIMIT 10;"],
+ ["WHERE","Holds of 30 s or more","SELECT session_id, round_number, time_spent_seconds\nFROM breath_lab_holds\nWHERE time_spent_seconds >= 30;"],
+ ["ORDER BY","Longest holds","SELECT started_at, time_spent_seconds, lung_state\nFROM breath_lab_holds\nORDER BY time_spent_seconds DESC\nLIMIT 10;"],
+ ["JOIN","Holds with program","SELECT p.program_name, s.session_date, h.round_number, h.time_spent_seconds\nFROM breath_lab_holds AS h\nJOIN breath_lab_sessions AS s ON s.session_id = h.session_id\nJOIN breath_lab_programs AS p ON p.program_id = s.program_id\nORDER BY h.hold_id DESC\nLIMIT 20;"],
+ ["GROUP BY","Minutes by program","SELECT program_id, COUNT(*) AS session_count,\n  ROUND(SUM(time_spent_seconds) / 60.0, 1) AS time_spent_minutes\nFROM breath_lab_sessions\nGROUP BY program_id;"],
+ ["HAVING","Days with 10+ minutes","SELECT session_date,\n  ROUND(SUM(time_spent_seconds) / 60.0, 1) AS time_spent_minutes\nFROM breath_lab_sessions\nGROUP BY session_date\nHAVING SUM(time_spent_seconds) >= 600;"]];
+function sqlLoad(){if(SQL||sqlState=="loading")return;sqlState="loading";sqlUi();
+ const fail=()=>{sqlState="fail";sqlUi()},init=()=>{try{window.initSqlJs().then(x=>{SQL=x;sqlState="ready";sqlUi()}).catch(fail)}catch(e){fail()}};
+ if(window.initSqlJs)return init();const s=document.createElement("script");s.src=SQLJS;s.async=true;s.onload=init;s.onerror=()=>{s.remove();fail()};document.head.appendChild(s)}
+function sqlUi(){const b=$("sqRun");if(!b)return;b.disabled=sqlState=="loading";b.textContent=sqlState=="loading"?"Loading SQL…":sqlState=="fail"?"Retry loading SQL":"Run query";
+ if(sqlState=="fail")$("sqOut").innerHTML='<div class="warmnote">The SQL engine didn\'t load. Check the connection, then retry. Your sessions are safe.</div>'
+ else if(sqlState=="ready"&&$("sqOut").querySelector(".warmnote"))$("sqOut").innerHTML=""}
+function buildDb(){const db=new SQL.Database();
+ db.run("CREATE TABLE breath_lab_programs(program_id TEXT PRIMARY KEY,program_name TEXT,has_holds INTEGER);");
+ const mk=(n,c,ref)=>db.run(`CREATE TABLE ${n}(${c.map(([k,t],j)=>k+" "+t+(j==0?" PRIMARY KEY":"")).join(",")}${ref});`);
+ mk("breath_lab_sessions",SCOLS,",FOREIGN KEY(program_id) REFERENCES breath_lab_programs(program_id)");
+ mk("breath_lab_holds",HCOLS,",FOREIGN KEY(session_id) REFERENCES breath_lab_sessions(session_id)");
+ tables().forEach(([n,c,rows])=>{const k=cols(c),st=db.prepare(`INSERT INTO ${n}(${k.join(",")}) VALUES(${k.map(()=>"?").join(",")})`);db.run("BEGIN");rows.forEach(r=>st.run(k.map(h=>r[h])));db.run("COMMIT");st.free()});
+ return db}
+function sqlRun(){
+ if(!SQL){sqlLoad();return}const q=$("sqIn").value.trim(),out=$("sqOut");if(!q){out.innerHTML='<div class="sum">Type a query or tap an example.</div>';return}
+ let db;try{db=buildDb();const r=db.exec(q),x=r[r.length-1];
+  out.innerHTML=x?`<div class="sum" role="status">${x.values.length} row${x.values.length==1?"":"s"}${x.values.length>200?", first 200 shown":""}</div>`+gridHtml(x.columns,x.values.slice(0,200)):'<div class="sum" role="status">No rows returned. Queries run on a copy, so saved sessions never change.</div>'
+ }catch(e){out.innerHTML=`<div class="warmnote" role="alert">SQL error: ${esc(e&&e.message||e)}</div>`}finally{if(db)db.close()}}
+function sqlR(){const t=tables();$("sqEx").innerHTML=QS.map((q,j)=>`<button class="tilebtn" onclick="sqlPick(${j})"><b>${q[0]}</b><span>${q[1]}</span></button>`).join("");
+ $("sqT").innerHTML=t.map(([n,c,r])=>`<div><b class="tname">${n}</b> <span class="sum">${r.length} rows</span><div class="colsum">${cols(c).join(", ")}</div></div>`).join("");sqlLoad();sqlUi()}
+function sqlPick(j){$("sqIn").value=QS[j][2];if(SQL)sqlRun();$("sqIn").scrollIntoView({block:"start"})}
+const CHEV='<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+function rowT(b){const o=b.getAttribute("aria-expanded")!="true";b.setAttribute("aria-expanded",o);$(b.getAttribute("aria-controls")).hidden=!o}
+const PEEPS={"calm": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 704 704\" fill=\"none\" shape-rendering=\"auto\"><g><g fill-rule=\"evenodd\" clip-rule=\"evenodd\"><path d=\"M705.3 1074a2351.1 2351.1 0 0 1-15.6-101c-1-7.7-2.5-16.4 2.7-22 7.3-8 14-14.8 14.8-26.2.8-10.7-2.8-22.4-5-32.8a809.4 809.4 0 0 0-17.3-64.7c-6.6-21.7-13.9-43.2-21.3-64.6-6.9-20-13.5-40.3-22.5-59.5-17-36.5-46-63.5-81.6-81.6-9-4.5-27-20.5-36.3-24-8.5-3.4-8.5 6.3-16.9 2.6-6.7-2.9-13-6.7-16.7-13.2-4-7-14.3-16.9-15.9-25-3.3-17.4.3-32.2-12-45.3a90 90 0 0 0-41.1-23.8c-33.7-9.3-78.5-2.8-98.8 28.5-9.7 14.9-13 33-26.2 45.1-11.4 10.7-8.8 18-23.6 23.4-.9.3-23.6-4.5-24.4-4.2-16.2-3.5-31.7 6.2-46.5 11.8a325.4 325.4 0 0 0-63 32.3 399.2 399.2 0 0 0-102.3 98.5 482.5 482.5 0 0 0-76.4 161c-1.7 6.4-3.5 13-1.5 19.4 1.7 5.3 5.4 9.2 9.8 12.4 6 4.3 18 7 17.7 15.7-.1 6.6-2.4 13.5-3.5 20-1.3 7.7-2.3 15.5-3.4 23.2-4.8 35.4-8.6 71-10.3 106.6a920 920 0 0 0-.5 106c.1 2.3.8 4.5 2 6.2-1 .4-1.2 2.4.1 2.7l2.7.5a12 12 0 0 0 7 2.4l5.5.2c19.3 4 38.6 7.9 58.1 10.8 23.8 3.5 47.6 6.3 71.5 8.7 49.2 4.8 98 3.2 147.1.6a1877 1877 0 0 1 147.4-2c49.2 1.4 98.4 3.5 147.6 4.4 55 1 110-.5 164.8-5 7.5-.5 12.2-6.5 10.7-14-8.9-44.7-19-89.1-27-134Z\" fill=\"#ae5d29\"/><path d=\"m201 597.5 1.2-.4c14.5-5.7 29.6-14.8 45.4-11.4.5-.2 10.8 1.9 17.9 3.2l-6.7 7L247 598c40.7 67.1 88.8 100.7 144.3 100.7 55.5 0 97.7-33.6 126.4-100.7l4-1c.4 0 1 .2 1.5.4 9.3 3.6 27.4 19.6 36.3 24.1 35.6 18 64.5 45 81.6 81.6 8.7 18.6 15.2 38 21.8 57.5l.7 2c7.4 21.4 14.7 43 21.3 64.6 6.3 20.4 12 41 16.6 61.8l.7 2.9c2.2 10.4 5.8 22 5 32.8a29 29 0 0 1-3 10.7l-80.4 29 38.4 261.3c-35.1 1.5-70.3 2-105.5 1.3-49.2-.9-98.4-3-147.6-4.3-47.7-1.2-95.3-.7-143 1.7l-12 .6a946.3 946.3 0 0 1-139.5-1l-3.1-.3v-38.3l16.3-212.9-83-15.6-81.3-39.5a21.7 21.7 0 0 1-5.6-8.8c-1.9-6-.5-12 1-18l.5-1.3a492.8 492.8 0 0 1 76.4-161A399.3 399.3 0 0 1 138 629.7c19.8-13 40.9-23.9 63-32.3Z\" style=\"fill:var(--fb)\"/><path d=\"M232.2 584.6c5.1-.3 10.3.6 15.4 1 .4.1.6.8 0 .9-9 1.9-18 4.5-26.9 7.1l-3.8 1.2c-10 3-19.8 6-29.6 10-19.4 7.9-37.8 18.5-54.8 30.8C67.2 682.8 20 754.3-9.9 828.3a526 526 0 0 0-24.3 77c-.4 1.6-2 5.4-1 7 .7 1.3 3.6 2.1 5 2.9l4.5 2.3 25.2 12.9 2.3 1.1c38 18.6 78.4 34.4 121 35.5l.4-3.7a342 342 0 0 1 9.9-60c.3-1 1.6-.6 1.7.3 3 23.1 2 46.4 1 69.7-1.8 41-4.3 82.2-6.5 123.3-1.2 20.6-2.6 41-3.9 61.7-1.3 20.5-1.7 41.6-4.7 62-.6 4.6-6 7-10 6.6-4.4-.5-7.9-4.5-8-9 0-11.9 1.5-24 2.4-35.8l2.5-33.8c3.1-41.1 6.8-82.2 10.2-123.3a4771 4771 0 0 1 3.8-43.7C76.4 979.8 34.2 963-6.1 943.5c-.6 13.2-2 26.5-3.4 39.6-3.8 36.8-7.1 73.6-9.6 110.5a2254.2 2254.2 0 0 0-4.2 92.7l-.2 7c0 4.4-.5 8.5-4.3 11.7-3.7 3.3-8.9 3.5-12.6 0-5-4.6-4.2-10.9-4-17.1a1675.6 1675.6 0 0 1 1.8-47.2 1321 1321 0 0 1 10.5-109.5l2-14c3.5-26 7.5-52.7 15.5-77.9-3.1-1.5-6.2-3-9.3-4.7-5.5-2.7-11.2-5.4-16.6-8.4-4.2-2.5-7.9-5.8-9-10.8-1.4-5.5.6-11.5 2-16.9v-.4a502 502 0 0 1 26.6-80 523.2 523.2 0 0 1 67.8-117 353.8 353.8 0 0 1 88.7-83.3 239 239 0 0 1 53.8-25.7 142.6 142.6 0 0 1 42.8-7.5Zm90.1-66c6-6.5 18.1.2 15.2 8.8a108.2 108.2 0 0 1-34.7 52A79.4 79.4 0 0 1 247 598l1.7 2.4a321.1 321.1 0 0 0 46.1 52.6c36 31.2 84.8 48 132 36 37.1-9.4 69.8-38.8 79.4-76.2-1.3.6-3 .9-4.8.5-7.7-1.7-15.3-9.8-20.3-15.6-5.3-6.3-9.5-13-12.6-20.7-5.6-14-7.4-32.1.3-45.7 1-1.7 3-.7 3.3 1l.3 2.5c1.5 12.7 3.3 25 9.3 36.6a76 76 0 0 0 18.2 23.1c2.6 2 5.8 3.6 8.1 6l.5.4c.6-5 4.1-7.3 7.6-7.2 3.3.2 7.3 1.6 8.8 2.3l.1.1a341 341 0 0 1 65.1 42 259 259 0 0 1 88.4 129c7.5 25.3 11.8 51.4 16.3 77.4l2.8 16c4.2 23.9 8.9 48.4 18.4 70.7 2.5 5.7.6 11.1-5.5 13.4A1493 1493 0 0 1 688 953c3.7 16 6 32.5 8.7 48.5 6 34.1 13.2 68 19.4 102 3.2 17.5 6.1 35 9.3 52.3l4.7 25.2 2.4 13.6.1.7c.5 2.4 1 4.9.4 7.3-.8 2.7-2.9 4.6-4.8 6.6-1.6 1.6-3.8 1.6-5.7.7l-.7-.3c-3.4-1.6-6-3.2-7.3-7-.7-2.5-1-5.2-1.5-7.7a3535.6 3535.6 0 0 1-7.8-43.6l-1.6-9.1c-5.2-31.4-10.2-62.9-12.8-94.5-1-14-2.3-28.1-3.5-42.2l-.9-10.5c-1.1-13.3-2.5-27-2.7-40.5l-4.5 1.6L657 964c-5.5 2-12.5 6-18.4 5.2-2.9-.3-5-1.2-6.8-2.9 2 28.8 4.8 57.4 8.5 86a1965.7 1965.7 0 0 0 22 135c.6 3.2 1.4 6.4 1.9 9.6.5 3.7-.5 5.9-2.5 9-1.7 2.4-5 3.7-7.8 2-3.6-2.3-5.5-4.3-6.5-8.4-1-3.7-1.6-7.6-2.3-11.4a1654.2 1654.2 0 0 1-11.4-65.2c-7.8-52-12.7-104.4-15.2-156.8a1388 1388 0 0 1-1.4-77.8c0-13.3.5-26.6 1.4-39.9 1-13.4 3-26.5 4.8-39.8 0-.5.7-.5.7 0 .8 14.9 2.1 29.8 2.8 44.7.6 14.3.9 28.5 1.4 42.8.6 18.7 1.5 37.5 2.7 56.2a9.6 9.6 0 0 1 8.5-3.1c4.7-1 9.7-3.4 14.1-5l16.8-5.5 26.4-8.7a679 679 0 0 1-18-80.8l-2-12.3c-4-24.2-8.5-48.5-15.8-72a229.8 229.8 0 0 0-34.8-68.2 370.2 370.2 0 0 0-52.7-55.3C557 627 539.7 614 523 600c.1.9.2 2 0 3-3.5 25.9-17 50-35.8 67.9-37.7 36-93.6 43.4-142 26.5-46.7-16.3-88-55-102.6-102.8-.3-.8.8-1 1.3-.5l2.4 3.3c0-.4.2-.9.7-1a129 129 0 0 0 46.6-29.2 100.2 100.2 0 0 0 21.3-33.3l.4-1c1.7-5 3.2-10.2 7-14.2Z\" fill=\"#000\"/><\/g><g transform=\"matrix(.99789 0 0 1 156 62)\"><g fill-rule=\"evenodd\" clip-rule=\"evenodd\"><path d=\"M120.4 26.5c63-3.4 118.9-21.1 163.2 18.5 0 0 71.8-53.6 83.8-33.2 8 13.7-3.1 32-.2 49 19.5 33 18.4 89.2 19.5 102.4 2.8 33.1 20.2 157.9 20.2 187.5 0 15.1-12.4 54.7-20.2 76.8-17.3 49-50.3 74-104.4 74-54 0-142.4-45.2-170.7-85.3-2.5-3.5-18.5 6.7-35.3-11C58 385.7 48 349 48 327c0-27.8-18-47.1-15.9-82.8 4.7-79.5 21-214 88.3-217.8Z\" fill=\"#ae5d29\"/><path d=\"M367.4 11.6c8 13.7-3 32 0 49 7.4 12.7 11.9 29 14.6 44.8l-14.8 7.8-5.4.8c-88.2 13-144.6 24.7-169 35.1-24.6 10.5-54.5 47.5-89.7 110.8l-1 2-7 47.2-32 9.8-15 7.1c-.4-27.3-18-46.6-16-81.9 4.7-79.5 21-214 88.4-217.8 63-3.4 118.8-21.1 163.2 18.5C331.5 9.1 359.4-2 367.4 11.6Z\" style=\"fill:var(--fb)\"/><path d=\"M113.4-66h2.5l2.7.4a22 22 0 0 1 12 6.8l.2.3a31 31 0 0 1 4.1 3.7l.7-.6 2-1.6c3-2.6 6.6-4.5 10.4-5.6l.5-.1h.3c2.7-1 5.6-1.4 8.4-1.4 3.5-.1 6.9.4 10 1.7 3.9 1.6 7.2 4 10 7 1.8 1.6 3.4 3.2 5 5a37.5 37.5 0 0 1 8.6 14.9 170.7 170.7 0 0 1 27-1.3 132.3 132.3 0 0 1 45.9 9.9c3.6 1.4 7.1 3.3 10.4 5.5l2.8 1.7 4.1 2.5c3.2 2 6.3 4.4 9.2 7A99.8 99.8 0 0 1 301.1 0c6.3 3.4 12 7.8 17.2 13a128.4 128.4 0 0 1 28.2-11.9 98.6 98.6 0 0 1 18.8-3.5l4.1-.3 1.8-.2h1.5c.4-.1 1 .9 1 1.3l.1.3.9 1h.8c.7 0 1.6 1.3 2.1 1.9l.4.4a4 4 0 0 1 1 2c.6 4.1 1 8.3 1.5 12.5.1 3.1 0 6.2-.5 9.3l-1.2 9-2 6.3-.7 2.4c-1.6 5.3-3.5 10.4-5.7 15.4 1.6 1.8 3.1 3.6 4.5 5.6l1 1 .4-.3c.5-.2.8 0 1.1.4 3.2 3 5.4 6.6 6.9 10.6l.8 2 .5 1.1a73.7 73.7 0 0 1 4.1 16.9 312 312 0 0 1 5.5 22 5 5 0 0 1-.2 3l.9 1 1.6 1.5c2.7 2.7 5.5 5.6 7.5 8.8 2 3.3 3.6 6.9 5.3 10.4l.3.8.8 1.5a37 37 0 0 1 4 14.6 30.3 30.3 0 0 1-1.9 15.6c-1 4.6-3.5 8.8-7.3 11.5-.9.8-1.7 1.5-2.7 2a8.4 8.4 0 0 1-6.8.9h-.3l-.8-.3c.4.3.6.7 0 1a5 5 0 0 1-1.6.5c.2.3.2.6-.2.8-1 .5-1.8.7-2.6.5l.2 1.4c1.3 10.5 2.5 12.6 3.5 24 .7 11.5 1.8 23 3.3 34.5l.5 4.2a444.4 444.4 0 0 0 10 56.8c1.5 4.4 2.5 8.8 3 13.4a133 133 0 0 1 1.8 14.1c1.1 3 1.7 6.1 1.7 9.3.1 4.2 0 8.4-.5 12.6-.2 4.4-.8 8.7-1.8 13a73.5 73.5 0 0 1-4.6 17 164.8 164.8 0 0 1-20.2 44c-5 7.8-10.3 15.4-16.4 22.4A153.4 153.4 0 0 1 304 504a99.8 99.8 0 0 1-47 2.8 96 96 0 0 1-19.5-4.7c-5.2-1.8-10-4-15-6.3a80 80 0 0 1-21.4-15.7c-.5-.4-.2-1 .4-1.2h.2l-.7-.7-.2-.1-.3-.3c-.4-.4 0-1.1.3-1.3h.5v-.2l-.1-.2h-.2c-.5-.5-.2-1.2.4-1.4h1.3l.2.1-.4-.3c-.6-.5-.4-1 .3-1.3.6 0 1.1.2 1.7.3h.4l.6.3-1-1c-.4-.2 0-1 .3-1.2.4-.3 1.2 0 1.6.3.9.1 2 .5 2.5.9l3.7 3.3c.8.3 1.5.6 2.1 1 1.4 1.5 3 2.8 4.5 4l1.1.8.6.4 6.6 3.9 24 8.1 1.2.3 7.7 1c5.2.5 10.3.5 15.4 0a106 106 0 0 0 30.1-6 141.3 141.3 0 0 0 29.3-15.4 181.4 181.4 0 0 0 19.8-17.5l.9-.8 5.3-6.3 1.6-1.9c6.6-8.1 12.5-17 17.7-26 5.2-9 9.5-18.5 13-28.3 1-3.5 2-7 2.8-10.6a58.3 58.3 0 0 0 3.3-15.8v-1.4l.1-.7a85.7 85.7 0 0 0 .6-8.4v-8.7l-.1-.8-.3-2-1.3-11.8-.6-4.5-.4-2.6-.2-1.5a99 99 0 0 0-1.7-8l-.3-1.1-1.8-8.8-2-8.6a681.6 681.6 0 0 1-9.8-73.1c-.7-8.6-1-17.3-1.2-26 0-.4.2-.7.6-.9v-1.6c-.1-1.5-.1.3-.2-1.4v-5.3c-5.3.4-8.9 0-14-.2h-1c-4.7-.3-9.4-.8-14-1.6 0 .3-.2.4-.5.5h-1.4l.2.7c0 .3-.1.5-.5.6h-1.3a30.2 30.2 0 0 1-10-1l-3-.8-7.5-2.4c-2.6-.6-5.3-.8-8-.1-3 .7-5.4 2-8.5 1.2l-1.8-.7h-.8c-3.2-.5-6-2.5-9-3.6a5 5 0 0 0-3.2.2l-.3.2-1 .7-1.2 1.5-.6.7a15 15 0 0 1-3.6 3.4 9.1 9.1 0 0 1-6.2 2.6c-1.3 0-2.7-.3-4-.7-5 1.6-10.3 1.9-15.3.4a22.1 22.1 0 0 1-8.3-3c-3.5 1.4-6.9 3.4-10.2 5l-.8.5A22.7 22.7 0 0 1 234 197a139.8 139.8 0 0 1-14.8-1.8l-.7-.1-2.4-.4-2-.4-1 .4c-8 3-16.7 5.4-24.8 3.3a22 22 0 0 1-10-3.9l-1.3-.8h-.1l-.1-.1a11 11 0 0 1-6.5-11.2c-.3-1.5-.3-3 0-4.6l-4.3 5a334.7 334.7 0 0 0-15.7 20.1l-1 1.6c-2.8 3.8-5.3 7.8-7.6 11.8l-7.3 12c-3.2 3.5-6.3 7.2-9.4 11l-1.2 1.5-4.4 5.7a116.5 116.5 0 0 0-13.4 24.3 97.3 97.3 0 0 0-5.2 20.7v1a60 60 0 0 0-.3 3.5l.7.5.7.3.6.1c1 .3 2.5 1 2.1 1.6l-1.9 3.7c.2.2.3.5.2.7l-4 7.4v.2l3.1 1.7c2 1.2 3.5 2.6 4.9 4.2 1.4.9 2.8 1.8 4 2.9a30.5 30.5 0 0 1 6.8 11.3c.3 1 .5 2.1.5 3.3-1.2 8.5-11 2.7-11.2 2a26 26 0 0 0-6.3-12.3l-.1-.1c-2-.9-4-1.8-6-2.4l-1 .1c.3.5.1 1-.6 1.1-3.1.6-6.3.8-9.5.5l-4.9-.7c-2 .8-4 1.8-5.7 3l-.6.4h-.1A38.8 38.8 0 0 0 60.7 341l-.3.7A55.7 55.7 0 0 0 66 380 316 316 0 0 0 76 395.2l3.4 4.5a172 172 0 0 1 6.9 6.8l3.1 1.7 1.3.4c2 1 4.1 1.5 6.4 1.6 3 .2 5.8-.2 8.6-1l.6-.3.4-.1c1.5-1 3-2.2 4.3-3.6.3-.3.8-.3 1.5-.2l1-1.1c.2-.3.6-.3.9 0 1-.2 3.5 1.3 2.8 2l-.3.6 1.3.7c2 .6 5.2 2.7 5 3.3h-.1c-.5 1-1.1 1.8-2 2.4l-.2.2-.6.4c.9.5 1.6 1.1 1.2 1.5l-.5 1 5 6.2c1.7 3.7 3.8 7 6.3 10.2 2 3.5 4.5 6.5 7.5 9.3l.7.7 6.7 4.5 1 .6c.5.3 1.4.7 1 1.5l-.2.2c1.5 1 3 1.9 4.6 2.7h.1c.6.5 1.4 1.2.6 1.7-.7.5-2.6-.8-3.5-1.4l-.6-.1.9.5.4.2c.4.3 2.1 1.4 1 1.9-.7 0-1.2-.1-1.7-.5l-1.8-.9c.2.3.2.6-.3.8a3 3 0 0 1-.5 0c1.2.8 2.4 1.5 3.7 2.1l.2.1c.5.4 1.3 1 .7 1.6-.7.6-2.6-.7-3-1l-1.5-.9a1 1 0 0 1-.4.1l1.3.8.6.4c.8.4 1.9 1 1.5 1.8-.4.7-1.6.1-2.3-.3l-.8-.5-.1-.1v.1c-.5.7-1.4.3-2 0l-.6-.4-2.6-1.6-1.3-.8a82.6 82.6 0 0 1-19.3-15.5c-4.1-4.7-7.3-10.1-10.3-15.6l.2-.6-1-2a29.6 29.6 0 0 1-14.7 0 37.3 37.3 0 0 1-15-6.1l-.7-.6c-1.9-1-3.6-2.2-5.2-3.6a87 87 0 0 1-14.8-16.1l-5.5-7.7a66 66 0 0 1-9.7-26.6 53.5 53.5 0 0 1 0-18.1l-1-.9c0 .3-.2.5-.3.4l-2.3-2.3a53.3 53.3 0 0 1-14-32.6c-.7-5.2 0-10.2.7-15.3 0-.3.2-.5.5-.7l.1-1.2a35.2 35.2 0 0 1-11-25.7c.2-3.2.8-6.4 2-9.3l.2-.3c-5.5-.9-9.9-4.8-13.2-9.6l-.8-.7c-6-5-10-12.2-12.8-19.7a46 46 0 0 1-3.9-13.9v-1a89 89 0 0 1-1.2-23 114.8 114.8 0 0 1-4-21.5v-.5l-.2-1v-.6a139 139 0 0 1 11-62.3l2.2-5.3.7-1.9c8-12.8 20-23.2 30-34.1 3.5-3.8-2.1-9.5-5.6-5.7C16 61.6 8.8 68.6 2.4 76a28.1 28.1 0 0 1-9.3-.8c-4.7-.7-9-2.6-12.8-5.4-5.2-2.4-9.7-7-10.1-13v-1.7c-.5-3 0-6 1.2-8.8a15.2 15.2 0 0 1 5.4-8l.1-.2.7-.6 1-.9a54.8 54.8 0 0 1-3.6-6.9 28.4 28.4 0 0 1-2.2-11.5l-.1-1.5c-.3-4 .2-8.1 1.7-11.8l.3-.9 1-2.5c1.5-3.1 3.6-5.8 6.2-8a25.6 25.6 0 0 1 8-5.3c2.2-1.2 5-2.2 7.2-2.3h.8c.2-5.7 1-12 3.2-17.2 1.3-3.7 3.3-7 6.3-9.5C9-42.6 11.2-44 13.9-45l.5-.2h.1a17 17 0 0 1 7.7-1.6A17.3 17.3 0 0 1 32.8-44l1.5-2.6c2-3.1 4.2-5.8 7-8.3l1-.8 4-3.3c3.2-2.1 6.6-3.8 10.2-4.8 4.1-1.5 8.5-2.2 12.8-2h1.5a38.6 38.6 0 0 1 23.8 10c.8-1 1.7-2 2.8-3l1-.8.7-.7c1.2-1 2.5-2 3.9-2.8 1.5-.9 3.2-1.5 5-1.9 1.7-.6 3.5-1 5.4-1ZM92.8 346.3c.2 0 9.5 3.4 14 5.7h.3c5.3 2.7 8 4.6 12.7 8 .3.3.6.6.6 1 0 4.9-1.2 11-5.3 8.2l-1.8-1-1-.6c-9-5.6-18.5-9.9-28.6-13-.7-.2 4.4-8 5.8-7.5-.8-.3 3.2-.8 3.3-.8Zm95-218.1a4591.5 4591.5 0 0 1-29.5 3 81.9 81.9 0 0 1-23.3-1.4c-1.4 1-2.8 2-4.2 2.8l-15.9 12.1c-10.6 8.4-21 17.3-30.4 27a176.8 176.8 0 0 0-38.2 59.4c-.7.4-1.3 1.2-1.5 2.4-1.5 9-5.8 17.4-7.4 26.4-1.5 9 .5 16.5 6.1 23.6 1.2 1.5 3.7 1.4 5.2.4.3.7 1.8.6 2.4-2.4 2.5-2.7 4.6-5.5 6-9 1-2.6-.7-4.4-2.9-4.7a136.8 136.8 0 0 1 16.2-36.6 151.8 151.8 0 0 1 16.5-20.5l1.2-1.4c.2-.2.5-.2 1 0l1-1.3c.4-.4.8-.2 1 0 .7 0 1.8.6 2.2.8.6.4.8.9.3 1.5l-.3.3c.7.2 1.4.6 1.9 1 1.8.4 4.4 2.1 4 2.7l-2.8 3c.8.5 1.3 1 1.1 1.3A122.8 122.8 0 0 0 64.3 290v.7c-.3 3.5-.3 13-.7 15.3A49.6 49.6 0 0 0 72 309l.8-.3a28.1 28.1 0 0 1 11.6-2h.6l2.1.1v-1.2c-.3 0-.4-.3-.4-.5a66.2 66.2 0 0 1 2.3-26.2 107 107 0 0 1 5.1-15.6c6-14.4 14.6-27.4 23.2-40.4 6.3-9.4 12.2-19 18.8-28.4 5.5-7.9 11.3-15.7 17.5-23a235 235 0 0 1 23.3-24.2c6.7-6 14-11 21.6-15.8.3-.2.8 0 1.2.4l1.2-.8.6-.3c.2-.1.4 0 .6.2l1.5-.8 1.2-.9c-5.7-.2-11.3-.7-16.9-1.2Zm70.5-66.7c-4.5-.9-9-1-13.7-.3-1.9.2-3.8.6-5.7 1 4.3 3.7 7.8 8.5 10 14 2.4 6-7.2 8.6-9.6 2.7-2.3-5.7-6.7-10-12-12.6l-3.3 2a36.4 36.4 0 0 0-10.6 14.3 41.4 41.4 0 0 0-1.5 8c-1 10.3 2 20.4 7 29.3h.3c4.5-2.5 9.3-4.6 14.2-6.3a132.6 132.6 0 0 1 40.1-18l1.2-.3 6.9-1.6 1.4-.2-.2-1.5a43.6 43.6 0 0 0-15.3-27v-.1c-1.7-1-3.5-1.8-5.3-2.4l-.7-.3-3.2-.7Zm-121.9-8.9a161.3 161.3 0 0 0-58.9 5.5l2.3 4.6c3.8 7.7 7.7 15.3 12.3 22.5a108.3 108.3 0 0 0 15.9 19.6c2 1.8 4.3 3.3 6.8 4.6 2 1.4 4 2.7 6.1 3.8l.8.4 7.5 2.9 1.2.3.6.2 1.2.2.8-.5.5-.2c.2-.1.4.1.4.3v.3l1-.6a31.3 31.3 0 0 0 9 2.2h.1v.1h1.1c7.5.8 15.1-.2 22.6-1.5 10.5-1 21-2.3 31.6-3.4.2 0 .3.1.3.3l.7-.1c1-.1 2 1.5 1.3 2l1.5 1.2h.3a43.5 43.5 0 0 1-3.4-8.9l-1-5.2a47.3 47.3 0 0 1-.6-8.5v-2.2l-6-2.1-17.6-2.2a249.4 249.4 0 0 0-22.4 2.1c-.3 0-1-.4-1.4-1l-1.7.2c-.9.1-1.8-1.6-.6-2l1.2-.5.7-.2h-.8c-1 0-2 .2-2.8.3-1.2.1-1-1.4-.1-1.8h.4c-.7-.5-1.3-1.7-.5-2l.2-.1 1.1-.5v-.3l-1.6.2c-.1 0 .6-1 1-1.3l.8-.2c0-.4.7-1.1 1-1.2a102.8 102.8 0 0 1 14.2-3.7c0-.2.2-.3.3-.3a68.4 68.4 0 0 1 32.6 3.7l1 .4 2.8 1.1a40.3 40.3 0 0 1 2.1-6l-1-.5c-.1.4-.6.7-.8.5-7-4.7-14.3-8.6-22-11.7a112.8 112.8 0 0 0-23.8-7.6c-6-1.6-12-2.7-18.3-3.2Zm229 16-2.6 4.2c-4.5 7-10 13.4-16.1 19.1a50 50 0 0 1 12.8 1.6c.2-.2.4-.3.6-.2l.7.5a52.6 52.6 0 0 1 15.5 7v-4.6a82 82 0 0 0-6.3-20.5v-.5c-1.3-2.3-2.9-4.6-4.6-6.7Zm1.3-56.8-6.2 1.5c-3.9.6-7.6 1.6-11.2 3a188 188 0 0 0-14.7 6c-9.3 4.3-18.1 9.7-26.1 16.1l-1.5 1.2a79.2 79.2 0 0 0-5.2 4.9l-5.2 5.6c-2.1 2.3-4.5 4.3-6.5 6.7l-1 1.5 1.1.4c1 .4.8 2.1-.1 1.9l-1-.3c.2.1.3.3.3.4 0 .5-.3 1.2-1 1l-.7-.3-.2 1h.2c.7.2 2 1.3 2 2 .2.5-.2 1-.8 1l-1.3-.6c.3.3.5.6.5.8 0 .5-.4 1.1-1 1a7 7 0 0 1-2.4-1.3c-.2.3-.5.5-.7.4l-.4-.1.3.3.2.2c2.7 3 5.1 6.2 7 9.8l.4-.3 2.8-2.2.3-.3.2-.2-2 .7c.1-.3.6-1 .8-1.1 3-2.6 6-4.8 9.5-6.6a141.6 141.6 0 0 1 24.5-10.2l2.7-.9c.2 0 .3 0 .3.2l.4-.1c.9-.3 2.3 1.2 1.7 1.9l1 .9.2.2h.3c.7-.3 1.9.8 2.6 1.6l.6.6c.4.5 1.3 1.4.2 1.8l-1.2.4c0 .3-.1.5-.5.7l-1.3.4.7.7.4.4c.5.5 1.5 1.5.6 2h-.1l-1.2.4c.1.4 0 .7-.5 1-7.1 2.4-14.2 5.2-21 8.5-5.1 2.8-10.6 5-16.3 6.3-.4.2-1.5-.5-1.9-1.2l-.8.2-.5.1a44 44 0 0 1 2.3 9.8l3.4-.2c7.7-.4 15.6-.2 23.3.7a93 93 0 0 0 11.7-8.2 100.3 100.3 0 0 0 24-31 78 78 0 0 0 8.6-34.8V17.4l-.6-5.7Zm-73.2 67-.8.2.4 1 1-.8c-.2 0-.4-.2-.6-.4Zm71.8-81.2c1.8-.6 3.2-.8 4.1-.3-1.4 0-2.7.2-4 .3Z\" fill=\"#000\"/><\/g><\/g><g transform=\"translate(315 248)\"><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M171 240.2a40.7 40.7 0 0 1-22.7 0c-6.9-2-13.8-6.3-18.9-12.1a27.4 27.4 0 0 1-7.2-18.2c0-.8.3-1.4.7-2a3.3 3.3 0 0 1 3.9-.8 174.4 174.4 0 0 0 3.7 4.3c6.1 7.7 12.1 13.4 21.4 15.4 5 1.2 10.1.7 14.8-1 5-1.8 9.4-5 13-9.1a7 7 0 0 1 5.2-2.6c2 0 4.1 1 5.7 2.4a8.8 8.8 0 0 1 2.6 5.8c0 1.9-.5 3.8-2.2 5.6a44.3 44.3 0 0 1-20 12.3Zm-.2-95.8c7.6 4.6 19 15.3 11 26.6-9.6 10-23.4-1.4-30.2-6.6-6.3-4-13.3 6.3-7.5 11 49 36.3 69-29.8 30.5-36.4-4.2-.8-5.8 4-3.8 5.4Zm-70.6-20.2a8.4 8.4 0 0 0-8.5-.7 27.5 27.5 0 0 0-9.8 9.8c-2 3.4-3.5 7.4-3.2 11.5 0 1-.3 1.6-.9 2.2-.4.4-1 .7-1.8.8-.6 0-1.3 0-2-.2-1-.4-1.6-1-1.8-1.6a23.8 23.8 0 0 1 1.2-17.6c3.2-7.6 9-14 12.8-16a21.4 21.4 0 0 1 20.7-.1c5.5 3 9 8 12.4 13l2.2 3.2c1.6 2 1.7 4.1 1.1 5.9-.6 2-2.3 3.6-4.3 4.5-2 .8-4.2 1-6.1 0-1.7-.6-3.2-2-4.1-4.3a23.1 23.1 0 0 0-8-10.4Zm123.2 8.6c-1.6.9-3 1.1-4.8.6-1-.3-2-1-2.8-1.7a5.6 5.6 0 0 1-1.5-2.8c-.6-2.7-2-5.2-4.1-6.8a8.2 8.2 0 0 0-6.5-1.7c-2.7.4-5.3 2.2-7 4.2-.6.7-1 1.4-1.5 2.2-.9 1.4-1.7 2.8-3 3.8-.4.4-1 .7-1.7.7l-.8-.1c-2.7-2.7-3.2-4.8-3.1-6.8 0-2 1-4.2 2.2-6.2 3.2-4.7 9.2-8.5 13.2-9.4 5.6-1.2 11 .2 15.5 3.3a22 22 0 0 1 9 13.7c.2 1.4 0 2.8-.4 4a5.6 5.6 0 0 1-2.7 3Zm-111-58.5c-3.3 3.2-7.3 3.7-11.2 4.1a53 53 0 0 0-37 20.4 74.6 74.6 0 0 0-3.2 4 28 28 0 0 1-1.5 2.7c-.5.9-.8 1.1-1 1.3l-1.3.2a2 2 0 0 1-1-.5c-1.7-1.5-2.2-3.8-2.2-6.3 0-3.9 1.5-8 2.8-10.7 3-6 7.2-12.3 12.2-16.8 5.7-5.1 12-9 19.2-11.7a39 39 0 0 1 14.6-3c3.5.2 6.8 1.2 9.6 3.8A8.4 8.4 0 0 1 115 68c0 2.3-.8 4.6-2.5 6.3Zm117.8 29.6c-.2.4-.5.6-.8.7a2 2 0 0 1-2-.3c-.4-.2-.6-.6-.7-1-2.2-9.7-6.4-16.9-15.6-21.5a66 66 0 0 0-14.6-5l-4.4-.7c-4.8-.7-9.5-1.5-12.6-5.3a10.2 10.2 0 0 1-2.2-8c.4-2.5 1.9-4.9 4.6-6.3 6.7-3.5 15 0 21.9 2.9l1.4.6A51 51 0 0 1 223 71.8c4 4.2 7.7 10.4 9.1 16.8 1.3 5.3 1 10.8-1.8 15.3Z\" fill=\"#000\"/><\/g><g transform=\"translate(279 400)\"><\/g><g transform=\"translate(179 343)\"><\/g><g transform=\"translate(203 303)\"><\/g><\/g><\/svg>", "smile": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 704 704\" fill=\"none\" shape-rendering=\"auto\"><g><g fill-rule=\"evenodd\" clip-rule=\"evenodd\"><path d=\"M705.3 1074a2351.1 2351.1 0 0 1-15.6-101c-1-7.7-2.5-16.4 2.7-22 7.3-8 14-14.8 14.8-26.2.8-10.7-2.8-22.4-5-32.8a809.4 809.4 0 0 0-17.3-64.7c-6.6-21.7-13.9-43.2-21.3-64.6-6.9-20-13.5-40.3-22.5-59.5-17-36.5-46-63.5-81.6-81.6-9-4.5-27-20.5-36.3-24-8.5-3.4-8.5 6.3-16.9 2.6-6.7-2.9-13-6.7-16.7-13.2-4-7-14.3-16.9-15.9-25-3.3-17.4.3-32.2-12-45.3a90 90 0 0 0-41.1-23.8c-33.7-9.3-78.5-2.8-98.8 28.5-9.7 14.9-13 33-26.2 45.1-11.4 10.7-8.8 18-23.6 23.4-.9.3-23.6-4.5-24.4-4.2-16.2-3.5-31.7 6.2-46.5 11.8a325.4 325.4 0 0 0-63 32.3 399.2 399.2 0 0 0-102.3 98.5 482.5 482.5 0 0 0-76.4 161c-1.7 6.4-3.5 13-1.5 19.4 1.7 5.3 5.4 9.2 9.8 12.4 6 4.3 18 7 17.7 15.7-.1 6.6-2.4 13.5-3.5 20-1.3 7.7-2.3 15.5-3.4 23.2-4.8 35.4-8.6 71-10.3 106.6a920 920 0 0 0-.5 106c.1 2.3.8 4.5 2 6.2-1 .4-1.2 2.4.1 2.7l2.7.5a12 12 0 0 0 7 2.4l5.5.2c19.3 4 38.6 7.9 58.1 10.8 23.8 3.5 47.6 6.3 71.5 8.7 49.2 4.8 98 3.2 147.1.6a1877 1877 0 0 1 147.4-2c49.2 1.4 98.4 3.5 147.6 4.4 55 1 110-.5 164.8-5 7.5-.5 12.2-6.5 10.7-14-8.9-44.7-19-89.1-27-134Z\" fill=\"#ae5d29\"/><path d=\"m201 597.5 1.2-.4c14.5-5.7 29.6-14.8 45.4-11.4.5-.2 10.8 1.9 17.9 3.2l-6.7 7L247 598c40.7 67.1 88.8 100.7 144.3 100.7 55.5 0 97.7-33.6 126.4-100.7l4-1c.4 0 1 .2 1.5.4 9.3 3.6 27.4 19.6 36.3 24.1 35.6 18 64.5 45 81.6 81.6 8.7 18.6 15.2 38 21.8 57.5l.7 2c7.4 21.4 14.7 43 21.3 64.6 6.3 20.4 12 41 16.6 61.8l.7 2.9c2.2 10.4 5.8 22 5 32.8a29 29 0 0 1-3 10.7l-80.4 29 38.4 261.3c-35.1 1.5-70.3 2-105.5 1.3-49.2-.9-98.4-3-147.6-4.3-47.7-1.2-95.3-.7-143 1.7l-12 .6a946.3 946.3 0 0 1-139.5-1l-3.1-.3v-38.3l16.3-212.9-83-15.6-81.3-39.5a21.7 21.7 0 0 1-5.6-8.8c-1.9-6-.5-12 1-18l.5-1.3a492.8 492.8 0 0 1 76.4-161A399.3 399.3 0 0 1 138 629.7c19.8-13 40.9-23.9 63-32.3Z\" style=\"fill:var(--fb)\"/><path d=\"M232.2 584.6c5.1-.3 10.3.6 15.4 1 .4.1.6.8 0 .9-9 1.9-18 4.5-26.9 7.1l-3.8 1.2c-10 3-19.8 6-29.6 10-19.4 7.9-37.8 18.5-54.8 30.8C67.2 682.8 20 754.3-9.9 828.3a526 526 0 0 0-24.3 77c-.4 1.6-2 5.4-1 7 .7 1.3 3.6 2.1 5 2.9l4.5 2.3 25.2 12.9 2.3 1.1c38 18.6 78.4 34.4 121 35.5l.4-3.7a342 342 0 0 1 9.9-60c.3-1 1.6-.6 1.7.3 3 23.1 2 46.4 1 69.7-1.8 41-4.3 82.2-6.5 123.3-1.2 20.6-2.6 41-3.9 61.7-1.3 20.5-1.7 41.6-4.7 62-.6 4.6-6 7-10 6.6-4.4-.5-7.9-4.5-8-9 0-11.9 1.5-24 2.4-35.8l2.5-33.8c3.1-41.1 6.8-82.2 10.2-123.3a4771 4771 0 0 1 3.8-43.7C76.4 979.8 34.2 963-6.1 943.5c-.6 13.2-2 26.5-3.4 39.6-3.8 36.8-7.1 73.6-9.6 110.5a2254.2 2254.2 0 0 0-4.2 92.7l-.2 7c0 4.4-.5 8.5-4.3 11.7-3.7 3.3-8.9 3.5-12.6 0-5-4.6-4.2-10.9-4-17.1a1675.6 1675.6 0 0 1 1.8-47.2 1321 1321 0 0 1 10.5-109.5l2-14c3.5-26 7.5-52.7 15.5-77.9-3.1-1.5-6.2-3-9.3-4.7-5.5-2.7-11.2-5.4-16.6-8.4-4.2-2.5-7.9-5.8-9-10.8-1.4-5.5.6-11.5 2-16.9v-.4a502 502 0 0 1 26.6-80 523.2 523.2 0 0 1 67.8-117 353.8 353.8 0 0 1 88.7-83.3 239 239 0 0 1 53.8-25.7 142.6 142.6 0 0 1 42.8-7.5Zm90.1-66c6-6.5 18.1.2 15.2 8.8a108.2 108.2 0 0 1-34.7 52A79.4 79.4 0 0 1 247 598l1.7 2.4a321.1 321.1 0 0 0 46.1 52.6c36 31.2 84.8 48 132 36 37.1-9.4 69.8-38.8 79.4-76.2-1.3.6-3 .9-4.8.5-7.7-1.7-15.3-9.8-20.3-15.6-5.3-6.3-9.5-13-12.6-20.7-5.6-14-7.4-32.1.3-45.7 1-1.7 3-.7 3.3 1l.3 2.5c1.5 12.7 3.3 25 9.3 36.6a76 76 0 0 0 18.2 23.1c2.6 2 5.8 3.6 8.1 6l.5.4c.6-5 4.1-7.3 7.6-7.2 3.3.2 7.3 1.6 8.8 2.3l.1.1a341 341 0 0 1 65.1 42 259 259 0 0 1 88.4 129c7.5 25.3 11.8 51.4 16.3 77.4l2.8 16c4.2 23.9 8.9 48.4 18.4 70.7 2.5 5.7.6 11.1-5.5 13.4A1493 1493 0 0 1 688 953c3.7 16 6 32.5 8.7 48.5 6 34.1 13.2 68 19.4 102 3.2 17.5 6.1 35 9.3 52.3l4.7 25.2 2.4 13.6.1.7c.5 2.4 1 4.9.4 7.3-.8 2.7-2.9 4.6-4.8 6.6-1.6 1.6-3.8 1.6-5.7.7l-.7-.3c-3.4-1.6-6-3.2-7.3-7-.7-2.5-1-5.2-1.5-7.7a3535.6 3535.6 0 0 1-7.8-43.6l-1.6-9.1c-5.2-31.4-10.2-62.9-12.8-94.5-1-14-2.3-28.1-3.5-42.2l-.9-10.5c-1.1-13.3-2.5-27-2.7-40.5l-4.5 1.6L657 964c-5.5 2-12.5 6-18.4 5.2-2.9-.3-5-1.2-6.8-2.9 2 28.8 4.8 57.4 8.5 86a1965.7 1965.7 0 0 0 22 135c.6 3.2 1.4 6.4 1.9 9.6.5 3.7-.5 5.9-2.5 9-1.7 2.4-5 3.7-7.8 2-3.6-2.3-5.5-4.3-6.5-8.4-1-3.7-1.6-7.6-2.3-11.4a1654.2 1654.2 0 0 1-11.4-65.2c-7.8-52-12.7-104.4-15.2-156.8a1388 1388 0 0 1-1.4-77.8c0-13.3.5-26.6 1.4-39.9 1-13.4 3-26.5 4.8-39.8 0-.5.7-.5.7 0 .8 14.9 2.1 29.8 2.8 44.7.6 14.3.9 28.5 1.4 42.8.6 18.7 1.5 37.5 2.7 56.2a9.6 9.6 0 0 1 8.5-3.1c4.7-1 9.7-3.4 14.1-5l16.8-5.5 26.4-8.7a679 679 0 0 1-18-80.8l-2-12.3c-4-24.2-8.5-48.5-15.8-72a229.8 229.8 0 0 0-34.8-68.2 370.2 370.2 0 0 0-52.7-55.3C557 627 539.7 614 523 600c.1.9.2 2 0 3-3.5 25.9-17 50-35.8 67.9-37.7 36-93.6 43.4-142 26.5-46.7-16.3-88-55-102.6-102.8-.3-.8.8-1 1.3-.5l2.4 3.3c0-.4.2-.9.7-1a129 129 0 0 0 46.6-29.2 100.2 100.2 0 0 0 21.3-33.3l.4-1c1.7-5 3.2-10.2 7-14.2Z\" fill=\"#000\"/><\/g><g transform=\"matrix(.99789 0 0 1 156 62)\"><g fill-rule=\"evenodd\" clip-rule=\"evenodd\"><path d=\"M120.4 26.5c63-3.4 118.9-21.1 163.2 18.5 0 0 71.8-53.6 83.8-33.2 8 13.7-3.1 32-.2 49 19.5 33 18.4 89.2 19.5 102.4 2.8 33.1 20.2 157.9 20.2 187.5 0 15.1-12.4 54.7-20.2 76.8-17.3 49-50.3 74-104.4 74-54 0-142.4-45.2-170.7-85.3-2.5-3.5-18.5 6.7-35.3-11C58 385.7 48 349 48 327c0-27.8-18-47.1-15.9-82.8 4.7-79.5 21-214 88.3-217.8Z\" fill=\"#ae5d29\"/><path d=\"M367.4 11.6c8 13.7-3 32 0 49 7.4 12.7 11.9 29 14.6 44.8l-14.8 7.8-5.4.8c-88.2 13-144.6 24.7-169 35.1-24.6 10.5-54.5 47.5-89.7 110.8l-1 2-7 47.2-32 9.8-15 7.1c-.4-27.3-18-46.6-16-81.9 4.7-79.5 21-214 88.4-217.8 63-3.4 118.8-21.1 163.2 18.5C331.5 9.1 359.4-2 367.4 11.6Z\" style=\"fill:var(--fb)\"/><path d=\"M113.4-66h2.5l2.7.4a22 22 0 0 1 12 6.8l.2.3a31 31 0 0 1 4.1 3.7l.7-.6 2-1.6c3-2.6 6.6-4.5 10.4-5.6l.5-.1h.3c2.7-1 5.6-1.4 8.4-1.4 3.5-.1 6.9.4 10 1.7 3.9 1.6 7.2 4 10 7 1.8 1.6 3.4 3.2 5 5a37.5 37.5 0 0 1 8.6 14.9 170.7 170.7 0 0 1 27-1.3 132.3 132.3 0 0 1 45.9 9.9c3.6 1.4 7.1 3.3 10.4 5.5l2.8 1.7 4.1 2.5c3.2 2 6.3 4.4 9.2 7A99.8 99.8 0 0 1 301.1 0c6.3 3.4 12 7.8 17.2 13a128.4 128.4 0 0 1 28.2-11.9 98.6 98.6 0 0 1 18.8-3.5l4.1-.3 1.8-.2h1.5c.4-.1 1 .9 1 1.3l.1.3.9 1h.8c.7 0 1.6 1.3 2.1 1.9l.4.4a4 4 0 0 1 1 2c.6 4.1 1 8.3 1.5 12.5.1 3.1 0 6.2-.5 9.3l-1.2 9-2 6.3-.7 2.4c-1.6 5.3-3.5 10.4-5.7 15.4 1.6 1.8 3.1 3.6 4.5 5.6l1 1 .4-.3c.5-.2.8 0 1.1.4 3.2 3 5.4 6.6 6.9 10.6l.8 2 .5 1.1a73.7 73.7 0 0 1 4.1 16.9 312 312 0 0 1 5.5 22 5 5 0 0 1-.2 3l.9 1 1.6 1.5c2.7 2.7 5.5 5.6 7.5 8.8 2 3.3 3.6 6.9 5.3 10.4l.3.8.8 1.5a37 37 0 0 1 4 14.6 30.3 30.3 0 0 1-1.9 15.6c-1 4.6-3.5 8.8-7.3 11.5-.9.8-1.7 1.5-2.7 2a8.4 8.4 0 0 1-6.8.9h-.3l-.8-.3c.4.3.6.7 0 1a5 5 0 0 1-1.6.5c.2.3.2.6-.2.8-1 .5-1.8.7-2.6.5l.2 1.4c1.3 10.5 2.5 12.6 3.5 24 .7 11.5 1.8 23 3.3 34.5l.5 4.2a444.4 444.4 0 0 0 10 56.8c1.5 4.4 2.5 8.8 3 13.4a133 133 0 0 1 1.8 14.1c1.1 3 1.7 6.1 1.7 9.3.1 4.2 0 8.4-.5 12.6-.2 4.4-.8 8.7-1.8 13a73.5 73.5 0 0 1-4.6 17 164.8 164.8 0 0 1-20.2 44c-5 7.8-10.3 15.4-16.4 22.4A153.4 153.4 0 0 1 304 504a99.8 99.8 0 0 1-47 2.8 96 96 0 0 1-19.5-4.7c-5.2-1.8-10-4-15-6.3a80 80 0 0 1-21.4-15.7c-.5-.4-.2-1 .4-1.2h.2l-.7-.7-.2-.1-.3-.3c-.4-.4 0-1.1.3-1.3h.5v-.2l-.1-.2h-.2c-.5-.5-.2-1.2.4-1.4h1.3l.2.1-.4-.3c-.6-.5-.4-1 .3-1.3.6 0 1.1.2 1.7.3h.4l.6.3-1-1c-.4-.2 0-1 .3-1.2.4-.3 1.2 0 1.6.3.9.1 2 .5 2.5.9l3.7 3.3c.8.3 1.5.6 2.1 1 1.4 1.5 3 2.8 4.5 4l1.1.8.6.4 6.6 3.9 24 8.1 1.2.3 7.7 1c5.2.5 10.3.5 15.4 0a106 106 0 0 0 30.1-6 141.3 141.3 0 0 0 29.3-15.4 181.4 181.4 0 0 0 19.8-17.5l.9-.8 5.3-6.3 1.6-1.9c6.6-8.1 12.5-17 17.7-26 5.2-9 9.5-18.5 13-28.3 1-3.5 2-7 2.8-10.6a58.3 58.3 0 0 0 3.3-15.8v-1.4l.1-.7a85.7 85.7 0 0 0 .6-8.4v-8.7l-.1-.8-.3-2-1.3-11.8-.6-4.5-.4-2.6-.2-1.5a99 99 0 0 0-1.7-8l-.3-1.1-1.8-8.8-2-8.6a681.6 681.6 0 0 1-9.8-73.1c-.7-8.6-1-17.3-1.2-26 0-.4.2-.7.6-.9v-1.6c-.1-1.5-.1.3-.2-1.4v-5.3c-5.3.4-8.9 0-14-.2h-1c-4.7-.3-9.4-.8-14-1.6 0 .3-.2.4-.5.5h-1.4l.2.7c0 .3-.1.5-.5.6h-1.3a30.2 30.2 0 0 1-10-1l-3-.8-7.5-2.4c-2.6-.6-5.3-.8-8-.1-3 .7-5.4 2-8.5 1.2l-1.8-.7h-.8c-3.2-.5-6-2.5-9-3.6a5 5 0 0 0-3.2.2l-.3.2-1 .7-1.2 1.5-.6.7a15 15 0 0 1-3.6 3.4 9.1 9.1 0 0 1-6.2 2.6c-1.3 0-2.7-.3-4-.7-5 1.6-10.3 1.9-15.3.4a22.1 22.1 0 0 1-8.3-3c-3.5 1.4-6.9 3.4-10.2 5l-.8.5A22.7 22.7 0 0 1 234 197a139.8 139.8 0 0 1-14.8-1.8l-.7-.1-2.4-.4-2-.4-1 .4c-8 3-16.7 5.4-24.8 3.3a22 22 0 0 1-10-3.9l-1.3-.8h-.1l-.1-.1a11 11 0 0 1-6.5-11.2c-.3-1.5-.3-3 0-4.6l-4.3 5a334.7 334.7 0 0 0-15.7 20.1l-1 1.6c-2.8 3.8-5.3 7.8-7.6 11.8l-7.3 12c-3.2 3.5-6.3 7.2-9.4 11l-1.2 1.5-4.4 5.7a116.5 116.5 0 0 0-13.4 24.3 97.3 97.3 0 0 0-5.2 20.7v1a60 60 0 0 0-.3 3.5l.7.5.7.3.6.1c1 .3 2.5 1 2.1 1.6l-1.9 3.7c.2.2.3.5.2.7l-4 7.4v.2l3.1 1.7c2 1.2 3.5 2.6 4.9 4.2 1.4.9 2.8 1.8 4 2.9a30.5 30.5 0 0 1 6.8 11.3c.3 1 .5 2.1.5 3.3-1.2 8.5-11 2.7-11.2 2a26 26 0 0 0-6.3-12.3l-.1-.1c-2-.9-4-1.8-6-2.4l-1 .1c.3.5.1 1-.6 1.1-3.1.6-6.3.8-9.5.5l-4.9-.7c-2 .8-4 1.8-5.7 3l-.6.4h-.1A38.8 38.8 0 0 0 60.7 341l-.3.7A55.7 55.7 0 0 0 66 380 316 316 0 0 0 76 395.2l3.4 4.5a172 172 0 0 1 6.9 6.8l3.1 1.7 1.3.4c2 1 4.1 1.5 6.4 1.6 3 .2 5.8-.2 8.6-1l.6-.3.4-.1c1.5-1 3-2.2 4.3-3.6.3-.3.8-.3 1.5-.2l1-1.1c.2-.3.6-.3.9 0 1-.2 3.5 1.3 2.8 2l-.3.6 1.3.7c2 .6 5.2 2.7 5 3.3h-.1c-.5 1-1.1 1.8-2 2.4l-.2.2-.6.4c.9.5 1.6 1.1 1.2 1.5l-.5 1 5 6.2c1.7 3.7 3.8 7 6.3 10.2 2 3.5 4.5 6.5 7.5 9.3l.7.7 6.7 4.5 1 .6c.5.3 1.4.7 1 1.5l-.2.2c1.5 1 3 1.9 4.6 2.7h.1c.6.5 1.4 1.2.6 1.7-.7.5-2.6-.8-3.5-1.4l-.6-.1.9.5.4.2c.4.3 2.1 1.4 1 1.9-.7 0-1.2-.1-1.7-.5l-1.8-.9c.2.3.2.6-.3.8a3 3 0 0 1-.5 0c1.2.8 2.4 1.5 3.7 2.1l.2.1c.5.4 1.3 1 .7 1.6-.7.6-2.6-.7-3-1l-1.5-.9a1 1 0 0 1-.4.1l1.3.8.6.4c.8.4 1.9 1 1.5 1.8-.4.7-1.6.1-2.3-.3l-.8-.5-.1-.1v.1c-.5.7-1.4.3-2 0l-.6-.4-2.6-1.6-1.3-.8a82.6 82.6 0 0 1-19.3-15.5c-4.1-4.7-7.3-10.1-10.3-15.6l.2-.6-1-2a29.6 29.6 0 0 1-14.7 0 37.3 37.3 0 0 1-15-6.1l-.7-.6c-1.9-1-3.6-2.2-5.2-3.6a87 87 0 0 1-14.8-16.1l-5.5-7.7a66 66 0 0 1-9.7-26.6 53.5 53.5 0 0 1 0-18.1l-1-.9c0 .3-.2.5-.3.4l-2.3-2.3a53.3 53.3 0 0 1-14-32.6c-.7-5.2 0-10.2.7-15.3 0-.3.2-.5.5-.7l.1-1.2a35.2 35.2 0 0 1-11-25.7c.2-3.2.8-6.4 2-9.3l.2-.3c-5.5-.9-9.9-4.8-13.2-9.6l-.8-.7c-6-5-10-12.2-12.8-19.7a46 46 0 0 1-3.9-13.9v-1a89 89 0 0 1-1.2-23 114.8 114.8 0 0 1-4-21.5v-.5l-.2-1v-.6a139 139 0 0 1 11-62.3l2.2-5.3.7-1.9c8-12.8 20-23.2 30-34.1 3.5-3.8-2.1-9.5-5.6-5.7C16 61.6 8.8 68.6 2.4 76a28.1 28.1 0 0 1-9.3-.8c-4.7-.7-9-2.6-12.8-5.4-5.2-2.4-9.7-7-10.1-13v-1.7c-.5-3 0-6 1.2-8.8a15.2 15.2 0 0 1 5.4-8l.1-.2.7-.6 1-.9a54.8 54.8 0 0 1-3.6-6.9 28.4 28.4 0 0 1-2.2-11.5l-.1-1.5c-.3-4 .2-8.1 1.7-11.8l.3-.9 1-2.5c1.5-3.1 3.6-5.8 6.2-8a25.6 25.6 0 0 1 8-5.3c2.2-1.2 5-2.2 7.2-2.3h.8c.2-5.7 1-12 3.2-17.2 1.3-3.7 3.3-7 6.3-9.5C9-42.6 11.2-44 13.9-45l.5-.2h.1a17 17 0 0 1 7.7-1.6A17.3 17.3 0 0 1 32.8-44l1.5-2.6c2-3.1 4.2-5.8 7-8.3l1-.8 4-3.3c3.2-2.1 6.6-3.8 10.2-4.8 4.1-1.5 8.5-2.2 12.8-2h1.5a38.6 38.6 0 0 1 23.8 10c.8-1 1.7-2 2.8-3l1-.8.7-.7c1.2-1 2.5-2 3.9-2.8 1.5-.9 3.2-1.5 5-1.9 1.7-.6 3.5-1 5.4-1ZM92.8 346.3c.2 0 9.5 3.4 14 5.7h.3c5.3 2.7 8 4.6 12.7 8 .3.3.6.6.6 1 0 4.9-1.2 11-5.3 8.2l-1.8-1-1-.6c-9-5.6-18.5-9.9-28.6-13-.7-.2 4.4-8 5.8-7.5-.8-.3 3.2-.8 3.3-.8Zm95-218.1a4591.5 4591.5 0 0 1-29.5 3 81.9 81.9 0 0 1-23.3-1.4c-1.4 1-2.8 2-4.2 2.8l-15.9 12.1c-10.6 8.4-21 17.3-30.4 27a176.8 176.8 0 0 0-38.2 59.4c-.7.4-1.3 1.2-1.5 2.4-1.5 9-5.8 17.4-7.4 26.4-1.5 9 .5 16.5 6.1 23.6 1.2 1.5 3.7 1.4 5.2.4.3.7 1.8.6 2.4-2.4 2.5-2.7 4.6-5.5 6-9 1-2.6-.7-4.4-2.9-4.7a136.8 136.8 0 0 1 16.2-36.6 151.8 151.8 0 0 1 16.5-20.5l1.2-1.4c.2-.2.5-.2 1 0l1-1.3c.4-.4.8-.2 1 0 .7 0 1.8.6 2.2.8.6.4.8.9.3 1.5l-.3.3c.7.2 1.4.6 1.9 1 1.8.4 4.4 2.1 4 2.7l-2.8 3c.8.5 1.3 1 1.1 1.3A122.8 122.8 0 0 0 64.3 290v.7c-.3 3.5-.3 13-.7 15.3A49.6 49.6 0 0 0 72 309l.8-.3a28.1 28.1 0 0 1 11.6-2h.6l2.1.1v-1.2c-.3 0-.4-.3-.4-.5a66.2 66.2 0 0 1 2.3-26.2 107 107 0 0 1 5.1-15.6c6-14.4 14.6-27.4 23.2-40.4 6.3-9.4 12.2-19 18.8-28.4 5.5-7.9 11.3-15.7 17.5-23a235 235 0 0 1 23.3-24.2c6.7-6 14-11 21.6-15.8.3-.2.8 0 1.2.4l1.2-.8.6-.3c.2-.1.4 0 .6.2l1.5-.8 1.2-.9c-5.7-.2-11.3-.7-16.9-1.2Zm70.5-66.7c-4.5-.9-9-1-13.7-.3-1.9.2-3.8.6-5.7 1 4.3 3.7 7.8 8.5 10 14 2.4 6-7.2 8.6-9.6 2.7-2.3-5.7-6.7-10-12-12.6l-3.3 2a36.4 36.4 0 0 0-10.6 14.3 41.4 41.4 0 0 0-1.5 8c-1 10.3 2 20.4 7 29.3h.3c4.5-2.5 9.3-4.6 14.2-6.3a132.6 132.6 0 0 1 40.1-18l1.2-.3 6.9-1.6 1.4-.2-.2-1.5a43.6 43.6 0 0 0-15.3-27v-.1c-1.7-1-3.5-1.8-5.3-2.4l-.7-.3-3.2-.7Zm-121.9-8.9a161.3 161.3 0 0 0-58.9 5.5l2.3 4.6c3.8 7.7 7.7 15.3 12.3 22.5a108.3 108.3 0 0 0 15.9 19.6c2 1.8 4.3 3.3 6.8 4.6 2 1.4 4 2.7 6.1 3.8l.8.4 7.5 2.9 1.2.3.6.2 1.2.2.8-.5.5-.2c.2-.1.4.1.4.3v.3l1-.6a31.3 31.3 0 0 0 9 2.2h.1v.1h1.1c7.5.8 15.1-.2 22.6-1.5 10.5-1 21-2.3 31.6-3.4.2 0 .3.1.3.3l.7-.1c1-.1 2 1.5 1.3 2l1.5 1.2h.3a43.5 43.5 0 0 1-3.4-8.9l-1-5.2a47.3 47.3 0 0 1-.6-8.5v-2.2l-6-2.1-17.6-2.2a249.4 249.4 0 0 0-22.4 2.1c-.3 0-1-.4-1.4-1l-1.7.2c-.9.1-1.8-1.6-.6-2l1.2-.5.7-.2h-.8c-1 0-2 .2-2.8.3-1.2.1-1-1.4-.1-1.8h.4c-.7-.5-1.3-1.7-.5-2l.2-.1 1.1-.5v-.3l-1.6.2c-.1 0 .6-1 1-1.3l.8-.2c0-.4.7-1.1 1-1.2a102.8 102.8 0 0 1 14.2-3.7c0-.2.2-.3.3-.3a68.4 68.4 0 0 1 32.6 3.7l1 .4 2.8 1.1a40.3 40.3 0 0 1 2.1-6l-1-.5c-.1.4-.6.7-.8.5-7-4.7-14.3-8.6-22-11.7a112.8 112.8 0 0 0-23.8-7.6c-6-1.6-12-2.7-18.3-3.2Zm229 16-2.6 4.2c-4.5 7-10 13.4-16.1 19.1a50 50 0 0 1 12.8 1.6c.2-.2.4-.3.6-.2l.7.5a52.6 52.6 0 0 1 15.5 7v-4.6a82 82 0 0 0-6.3-20.5v-.5c-1.3-2.3-2.9-4.6-4.6-6.7Zm1.3-56.8-6.2 1.5c-3.9.6-7.6 1.6-11.2 3a188 188 0 0 0-14.7 6c-9.3 4.3-18.1 9.7-26.1 16.1l-1.5 1.2a79.2 79.2 0 0 0-5.2 4.9l-5.2 5.6c-2.1 2.3-4.5 4.3-6.5 6.7l-1 1.5 1.1.4c1 .4.8 2.1-.1 1.9l-1-.3c.2.1.3.3.3.4 0 .5-.3 1.2-1 1l-.7-.3-.2 1h.2c.7.2 2 1.3 2 2 .2.5-.2 1-.8 1l-1.3-.6c.3.3.5.6.5.8 0 .5-.4 1.1-1 1a7 7 0 0 1-2.4-1.3c-.2.3-.5.5-.7.4l-.4-.1.3.3.2.2c2.7 3 5.1 6.2 7 9.8l.4-.3 2.8-2.2.3-.3.2-.2-2 .7c.1-.3.6-1 .8-1.1 3-2.6 6-4.8 9.5-6.6a141.6 141.6 0 0 1 24.5-10.2l2.7-.9c.2 0 .3 0 .3.2l.4-.1c.9-.3 2.3 1.2 1.7 1.9l1 .9.2.2h.3c.7-.3 1.9.8 2.6 1.6l.6.6c.4.5 1.3 1.4.2 1.8l-1.2.4c0 .3-.1.5-.5.7l-1.3.4.7.7.4.4c.5.5 1.5 1.5.6 2h-.1l-1.2.4c.1.4 0 .7-.5 1-7.1 2.4-14.2 5.2-21 8.5-5.1 2.8-10.6 5-16.3 6.3-.4.2-1.5-.5-1.9-1.2l-.8.2-.5.1a44 44 0 0 1 2.3 9.8l3.4-.2c7.7-.4 15.6-.2 23.3.7a93 93 0 0 0 11.7-8.2 100.3 100.3 0 0 0 24-31 78 78 0 0 0 8.6-34.8V17.4l-.6-5.7Zm-73.2 67-.8.2.4 1 1-.8c-.2 0-.4-.2-.6-.4Zm71.8-81.2c1.8-.6 3.2-.8 4.1-.3-1.4 0-2.7.2-4 .3Z\" fill=\"#000\"/><\/g><\/g><g transform=\"translate(315 248)\"><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M146.6 241a40.7 40.7 0 0 1-17.1-13.2c-1.5-2-2-4.2-1.6-6.2a8.9 8.9 0 0 1 9.6-7.2c1.9.3 3.7 1.3 5.2 3.5l.3.4a27 27 0 0 0 10 8.3c3.6 1.8 7.8 2.6 12.1 2.1 8.3-1 14-5.4 20-11.4l2.2-2.3c.5-.8 1.1-1.2 1.9-1.5a4 4 0 0 1 4.6 1.6c.4.7.7 1.5.6 2.5a25.7 25.7 0 0 1-8.5 16.2c-5.1 4.9-12 8.2-18.4 9.4-7.1 1.3-14.4.4-21-2.3Zm24.2-96.6c7.6 4.6 19 15.3 11 26.6-9.6 10-23.4-1.4-30.2-6.6-6.3-4-13.3 6.3-7.5 11 49 36.3 69-29.8 30.5-36.4-4.2-.8-5.8 4-3.8 5.4ZM83 102c.8-10.3 16.6-12.7 18.1-2.4a42 42 0 0 1-4.3 25.9c-4 7.9-14 4.2-14.7-3-1-9.7.3-14 .9-20.5Zm120-4.5c2.2-3 5.4-4.9 9.2-3.8 11.9 3.5 8.4 20.4 4.2 28.6-2.3 4.4-9.6 5.6-12.9 1.6-5.4-6.4-8-19.1-1.1-25.5l.6-1ZM96.6 56.8l1.9-.3c5.8-1 13-2 17.1 2.7 2.2 2.5 3 7 0 9.4-5.1 4.2-10.8 2.6-17 3-5.1.2-10 1-14.9 2.5C73 77 64.2 82.8 55 88.9c-1.2.8-2.4-.7-1.9-1.8a59.3 59.3 0 0 1 26-24.1 64 64 0 0 1 17.5-6.2Zm95.6-4.6 1.4.3c15.7 3.2 36 9.8 43.4 25.1.3 2.2 0 2.7-.3 3-.2.3-.4.7-1.4 1A36 36 0 0 1 226 78l-2.8-1.4a77.7 77.7 0 0 0-10.1-4.3c-7.5-2.4-15.1-4.1-23-5a9.4 9.4 0 0 1-4.5-1.8 7 7 0 0 1-2.6-4 7 7 0 0 1 .8-5.8 7.4 7.4 0 0 1 3.6-3.1c1.5-.6 3.2-.8 4.9-.4Z\" fill=\"#000\"/><\/g><g transform=\"translate(279 400)\"><\/g><g transform=\"translate(179 343)\"><\/g><g transform=\"translate(203 303)\"><\/g><\/g><\/svg>"};
+// ---- v1.2.0: art, exercise pages, step-by-step cards ----
+const svg64=b=>`<svg class="art" viewBox="0 0 64 64" aria-hidden="true">${b}</svg>`;
+const LUNGS='<rect class="s-c" x="29.5" y="8" width="5" height="22" rx="2.5"/><path class="s-b" d="M27 24c-9-4-19 8-20 22-1 9 5 12 11 9 6-2 9-5 9-12z"/><path class="s-b" d="M37 24c9-4 19 8 20 22 1 9-5 12-11 9-6-2-9-5-9-12z"/>';
+const NOSE=side=>`<path class="s-a" d="M27 8h10l11 32c3 9-4 16-11 13l-5-2-5 2c-7 3-14-4-11-13z"/><ellipse class="${side=="L"?"s-c":"s-card"}" cx="24" cy="45" rx="5" ry="4"/><ellipse class="${side=="R"?"s-c":"s-card"}" cx="40" cy="45" rx="5" ry="4"/>`;
+const ART={
+ ramp:'<rect class="s-a" x="6" y="40" width="13" height="18" rx="4"/><rect class="s-b" x="25" y="26" width="13" height="32" rx="4"/><rect class="s-c" x="44" y="8" width="13" height="50" rx="4"/>',
+ slow:'<path class="s-ln" d="M6 52c5 0 5-8 10-8s5 8 10 8M28 38c5 0 5-8 10-8s5 8 10 8"/><circle class="s-c" cx="52" cy="14" r="8"/>',
+ power:'<path class="s-ln" d="M5 40L13 14l9 26 9-26 9 26"/><rect class="s-c" x="40" y="46" width="20" height="9" rx="4.5"/>',
+ box:'<rect class="s-ln" x="12" y="12" width="40" height="40" rx="8"/><circle class="s-c" cx="12" cy="32" r="7"/>',
+ sigh:'<path class="s-ln" d="M6 46l10-18h7l8-16c10 4 12 34 27 40"/>',
+ nadi:NOSE("L"),
+ "478":'<path class="s-b" d="M42 8a25 25 0 1 0 14 38A21 21 0 0 1 42 8z"/><circle class="s-a" cx="52" cy="16" r="4"/>',
+ steady:'<path class="s-ln" d="M5 32c7-24 20-24 27 0s20 24 27 0"/>',
+ sit:'<circle class="s-c" cx="32" cy="14" r="9"/><path class="s-b" d="M22 26h20l4 20H18z"/><rect class="s-a" x="8" y="46" width="48" height="11" rx="5.5"/>',
+ in:LUNGS+'<path class="s-ln" d="M53 24V8M47 14l6-6 6 6"/>',
+ out:LUNGS+'<path class="s-ln" d="M53 8v16M47 18l6 6 6-6"/>',
+ hold:LUNGS+'<rect class="s-c" x="45" y="6" width="6" height="18" rx="3"/><rect class="s-c" x="55" y="6" width="6" height="18" rx="3"/>',
+ noseL:NOSE("L"),noseR:NOSE("R"),
+ repeat:'<path class="s-ln" d="M50 24A20 20 0 1 0 52 36"/><path class="s-c" d="M57 12v18H39z"/>'
+};
+const art=k=>svg64(ART[k]||ART.steady);
+const phaseArt=p=>p.a=="hold"?"hold":S.pg=="nadi"?(/left/i.test(p.n)?"noseL":"noseR"):p.a;
+const hv=()=>{const h0=+S.h0||30,st=+S.st||0,cap=Math.max(h0,+S.cap||120),nb=Math.max(5,Math.min(30,+S.nb||30)),bt=+S.bt||4;return{h0,st,cap,nb,bt,full:S.lung=="full"}};
+const SIT=["sit","Get set","Sit or lie down. Never in water, while driving, or standing. Let your jaw and shoulders go soft."];
+const ladderHold=v=>`Your first hold is ${fmt(v.h0)}. Each round adds ${v.st} seconds, up to ${fmt(v.cap)}. Tap End hold early any time.`;
+const TOL=["v","Calm breathing, repeated holds and short rests are standard freediving training. It builds tolerance to the urge to breathe. Evidence in non-divers is mostly small studies."];
+const FOCUS=["u","Better focus or stress resilience from ramped holds. Treat it as your own experiment."];
+const HOLDCARE="Skip holds if pregnant, or with epilepsy, a heart or blood pressure condition, or lung disease, unless your doctor agrees. Never strain.";
+const FASTCARE="Fast breathing can cause tingling and dizziness, and it can blunt the urge to breathe. Cramping hands, strong dizziness or narrowing vision: stop and breathe normally. "+HOLDCARE;
+const EX_INFO={
+ ramp:{good:"A guided round of longer holds, with an energetic lead-in.",ben:[TOL,FOCUS],care:FASTCARE,src:"Safety and evidence notes in the Library",
+  steps:v=>[SIT,["in","Quick deep breaths",`Take ${v.nb} quick breaths, about 1.5 seconds in and 1.5 out. Widen the ribs. Keep the neck quiet.`],
+   v.full?["in","Fill up","One slow, full breath in over 4 seconds."]:["out","Let it go","Breathe out gently over 3 seconds, then stop there."],
+   ["hold",v.full?"Hold, lungs full":"Hold, lungs empty",ladderHold(v)],
+   v.full?["out","Release","Breathe out slowly, then breathe normally."]:["in","Recovery breath","Fill up fully over 4 seconds, then breathe out."],
+   ["repeat","Next round","Another round starts. The hold gets longer until the session ends."]]},
+ slow:{good:"Practicing holds without any fast breathing.",ben:[TOL,FOCUS],care:HOLDCARE,src:"Safety and evidence notes in the Library",
+  steps:v=>[SIT,["in","Breathe up","8 easy nose breaths: 4 seconds in, 4 out."],
+   v.full?["in","Fill up","One full breath in over 5 seconds."]:["out","Empty gently","Breathe out over 5 seconds."],
+   ["hold",v.full?"Hold, lungs full":"Hold, lungs empty",ladderHold(v)],
+   v.full?["out","Release","Breathe out slowly over 4 seconds."]:["in","Recovery breath","Breathe in gently over 4 seconds."],
+   ["steady","Recover","2 normal breaths: 5 seconds in, 5 out."],["repeat","Next round","The hold gets longer until the session ends."]]},
+ power:{good:"An intense, active session.",ben:[["v","In a 2023 study, a fast-breathing exercise raised pain thresholds during it and for hours after. Its protocol may differ from this one."],["u","That breathing alone releases the body's own opioids."]],care:FASTCARE,src:"Zwaag et al. 2023, J Pain Res",
+  steps:v=>[SIT,["in","Deep breaths",`Take ${v.nb} breaths, 1.5 seconds in and 1.5 out. Fill belly, then chest. Stay relaxed.`],
+   ["out","Let it go","Breathe out over 3 seconds."],["hold","Hold, lungs empty",ladderHold(v)],
+   ["in","Recovery breath","Fill up fully over 4 seconds."],["hold","Short hold","Hold that breath for 15 seconds, soft and still."],
+   ["out","Release","Breathe out, then breathe normally."],["repeat","Next round","Repeat until the session ends."]]},
+ box:{good:"A steady, even rhythm to settle into before focused work.",ben:[["v","In a 2023 randomized trial, 5 minutes a day for a month was one of the breathing methods tested. Mood improved, though less than with the sighing exercise."]],care:"Holds are short. If a count feels tight, shorten Seconds per count. "+HOLDCARE,src:"Balban et al. 2023, Cell Rep Med",
+  steps:v=>[SIT,["in","Breathe in",`In through the nose for ${v.bt} seconds.`],["hold","Hold full",`Hold for ${v.bt} seconds. Throat soft.`],
+   ["out","Breathe out",`Out for ${v.bt} seconds.`],["hold","Hold empty",`Wait ${v.bt} seconds.`],["repeat","Go around again","Each side of the box is the same length."]]},
+ sigh:{good:"A short calm-down. The longest part is the breath out.",ben:[["v","In a 2023 randomized trial, 5 minutes a day for a month improved mood and lowered breathing rate more than mindfulness meditation."]],care:"If long exhales don't suit you, pick another exercise. Stop if dizzy.",src:"Balban et al. 2023, Cell Rep Med",
+  steps:v=>[SIT,["in","Inhale","Deep breath in through the nose, about 3 seconds."],["in","Sip more","Add a second short inhale on top, 1.5 seconds."],
+   ["out","Long exhale","Slowly out through the mouth, about 6 seconds."],["repeat","Repeat","Same three moves until the session ends."]]},
+ nadi:{good:"A slow, hands-on rhythm that gives your attention a job.",ben:[["p","A traditional yoga practice. Practitioners report calm and balance. Research is limited."]],care:"Keep the pressure light. Skip it if your nose is blocked.",src:"",
+  steps:v=>[SIT,["noseL","Inhale left",`Close the right nostril with your thumb. In through the left for ${v.bt} seconds.`],
+   ["noseR","Exhale right",`Close the left with your ring finger. Open the right. Out for ${v.bt} seconds.`],
+   ["noseR","Inhale right",`Left stays closed. In through the right for ${v.bt} seconds.`],
+   ["noseL","Exhale left",`Close the right. Open the left. Out for ${v.bt} seconds.`],["repeat","Repeat","That is one cycle. Start again with the left."]]},
+ "478":{good:"Winding down, for example before sleep.",ben:[["p","A popular technique with limited research. People use it to relax and wind down."]],care:"If 7 seconds is too long, stop and breathe normally. "+HOLDCARE,src:"",
+  steps:v=>[SIT,["in","In for 4","Breathe in through the nose for 4 seconds."],["hold","Hold for 7","Hold gently. No clenching."],
+   ["out","Out for 8","Breathe out slowly through the mouth for 8 seconds."],["repeat","Repeat","Keep it soft until the session ends."]]},
+ steady:{good:"A first session, or any time you want no holds.",ben:[["v","About 6 breaths a minute is slow breathing. A 2022 meta-analysis found slow breathing raised heart rate variability, a marker linked to the body's rest response."]],care:"Breathe comfortably, not as deep as you can. Stop if dizzy.",src:"Laborde et al. 2022, Neurosci Biobehav Rev",
+  steps:v=>[SIT,["in","In for 5","Easy breath in through the nose for 5 seconds."],["out","Out for 5","Let it fall for 5 seconds."],["repeat","Keep the pace","About 6 breaths a minute."]]}
+};
+// phases of the first round (or cycle), built from the same timing the session uses
+function firstRound(k){const keep=S.pg;S.pg=k;let x;try{x=mk()}finally{S.pg=keep}
+ if(k=="steady")return x.slice(0,2);return x.filter(p=>p.r==x[0].r)}
+// groups runs of identical breaths, so 30 quick breaths read as one line
+function grouped(ph){const o=[];for(let j=0;j<ph.length;){const a=ph[j],b=ph[j+1];
+  if(b&&a.a=="in"&&b.a=="out"){let n=0,m=j;while(ph[m]&&ph[m+1]&&ph[m].a=="in"&&ph[m+1].a=="out"&&ph[m].t==a.t&&ph[m+1].t==b.t&&ph[m].c==a.c){n++;m+=2}
+   if(n>1){o.push({n,i:a.t,o:b.t});j=m;continue}}
+  o.push({p:a});j++}return o}
+function rhythm(k){const G=grouped(firstRound(k)),W=330,HI=14,LO=70,seg=[];let level=LO;
+ G.forEach(g=>{if(g.n){const c=Math.min(g.n,4),pts=[];for(let j=0;j<c;j++)pts.push([(j+.5)/c,HI+14],[(j+1)/c,LO]);pts[pts.length-1]=[1,42];seg.push({w:3,pts,l:"×"+g.n});level=42}
+  else{const p=g.p;if(p.a!="hold")level=p.a=="in"?(k=="sigh"&&p.t>=3?HI+18:HI):LO;
+   seg.push({w:p.a=="hold"?2.6:Math.max(1.2,Math.min(2.6,p.t/2.5)),pts:[[1,level]],l:p.t>=60?fmt(p.t):p.t+"s",h:p.a=="hold"})}});
+ const sum=seg.reduce((a,x)=>a+x.w,0);let x=4,path=`M4 ${LO}`,bg="",tx="";
+ seg.forEach(q=>{const w=q.w/sum*(W-8);if(q.h)bg+=`<rect class="hb" x="${x}" y="4" width="${w}" height="76" rx="8"/>`;
+  q.pts.forEach(([f,y])=>path+=` L${(x+f*w).toFixed(1)} ${y}`);tx+=`<text x="${(x+w/2).toFixed(1)}" y="98" text-anchor="middle">${q.l}</text>`;x+=w});
+ const words=G.map(g=>g.n?`${g.n} breaths, ${g.i} s in and ${g.o} s out`:`${g.p.n}, ${g.p.t} seconds`);
+ return{svg:`<svg class="rhythm" viewBox="0 0 330 104" role="img" aria-label="Breathing rhythm: ${words.join("; ")}">${bg}<path class="ln" d="${path}"/>${tx}</svg>`,
+  list:G.map(g=>g.n?`<li><b>${g.n} breaths</b> · ${g.i} s in, ${g.o} s out</li>`:`<li><b>${g.p.n}</b> · ${g.p.t>=60?fmt(g.p.t):g.p.t+" s"}</li>`).join("")}}
+let EX="ramp",STI=0;
+function exOpen(k){EX=k;pvStop();show("vEx")}
+function exR(){const[,n,d]=PGI.find(x=>x[0]==EX),I=EX_INFO[EX],r=rhythm(EX),ladder=["ramp","slow","power"].includes(EX);
+ $("exB").innerHTML=`<div class="exhead"><span class="spot">${art(EX)}</span><div><h1>${n}</h1><div class="sum">${d}</div></div></div>
+ <div class="card pad"><div class="label">Good for</div><div>${I.good}</div></div>
+ <div class="card pad"><div class="label">${ladder?"One round":"One cycle"}, with your settings</div>${r.svg}<div class="sum">Line up = breathe in. Line down = breathe out. Shaded = hold.</div><ol class="seq">${r.list}</ol></div>
+ <div class="card pad"><div class="label">How it may help</div>${I.ben.map(([t,x])=>`<div class="ben"><span class="tag ${TG[t][1]}">${TG[t][0]}</span><span>${x}</span></div>`).join("")}${I.src?`<div class="src">Source: ${I.src}</div>`:""}</div>
+ <div class="warmnote"><b>Take care.</b> ${I.care} Educational only, not medical advice.</div>`}
+function exUse(){setv("pg",EX);show("vHome");$("live").textContent=PN[EX]+" selected"}
+function stepOpen(){STI=0;show("vStep")}
+function stepR(){const L=EX_INFO[EX].steps(hv()),[a,t,x]=L[STI];
+ $("stBar").innerHTML=L.map((_,j)=>`<span class="${j<STI?"f":j==STI?"c":""}"></span>`).join("");
+ $("stN").textContent=(STI+1)+" of "+L.length;
+ $("stepB").innerHTML=`<div class="eyebrow">${PN[EX]}</div><div class="card stepcard"><span class="spot">${art(a)}</span><div class="label">Step ${STI+1}</div><h1 tabindex="-1">${t}</h1><p>${x}</p></div>`;
+ $("stPrev").hidden=STI==0;$("stNext").textContent=STI==L.length-1?"Start session":"Next";$("live").textContent="Step "+(STI+1)+". "+t+". "+x}
+function stepGo(d){const n=EX_INFO[EX].steps(hv()).length;if(d>0&&STI==n-1){setv("pg",EX);return go()}
+ STI=Math.max(0,Math.min(n-1,STI+d));stepR();window.scrollTo(0,0)}
+$("dFace").innerHTML=face("smile",84);
+applyLook();upd();palPlace();
+</script></body></html>
