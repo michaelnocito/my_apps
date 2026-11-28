@@ -1,8 +1,9 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!--
   File: Recipe-Cook-Along_v01.html (artifact "Michael's Kitchen")
-  Version: 1.3.0
+  Version: 1.4.0
   Changelog:
+    1.4.0 (2026-11-28) Color picker open by default; one-time "New here?" color tip (shared key candy.hint.v1). Still closes in cook mode.
     1.3.0 (2026-11-27) Updated Candy look: palette button on every screen, 9 colors, shared color setting,
           how-it-works strip, raised tappable cards, collapsed rows, green/pink result panels with faces, Done badge.
     1.2.0 (2026-11-26) Ingredient swaps and "Cook with what you have".
@@ -196,6 +197,11 @@ textarea{width:100%;min-height:84px;resize:vertical;border:2px solid var(--line)
 .wake{font-size:12px;font-weight:700;color:var(--faint);text-align:center}
 @media (max-width:360px){h1{font-size:23px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* candy color tip v1: first-visit callout under the open palette strip */
+.palhint{position:relative;display:flex;align-items:center;gap:10px;margin:8px 16px 6px;padding:8px 8px 8px 12px;border-radius:14px;background:var(--warm);color:var(--warm-ink);font-size:13px;font-weight:700;line-height:1.35}
+.palhint::before{content:"";position:absolute;top:-5px;left:24px;width:12px;height:12px;background:var(--warm);transform:rotate(45deg);border-radius:2px}
+.palhint>span{flex:1;min-width:0;position:relative}
+.palhint button{flex:none;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer;box-shadow:0 1px 3px rgba(20,50,80,.12);position:relative}
 [hidden]{display:none!important} /* keep LAST */
 </style>
 
@@ -203,7 +209,7 @@ textarea{width:100%;min-height:84px;resize:vertical;border:2px solid var(--line)
 <div id="live" class="sr-only" aria-live="polite"></div>
 <script>
 (() => {
-const VERSION = "1.3.0";
+const VERSION = "1.4.0";
 const app = document.getElementById("app");
 const live = document.getElementById("live");
 const say = t => { live.textContent = t; };
@@ -290,7 +296,7 @@ const S = {
   swap: null, adapt: { busy:false, msg:"", err:false, text:"" },
   fb: null,   // result panel in the dock: {kind:"ok"|"bad", title, msg, why}
 };
-const ui = { paletteOpen:false, allOpen:false, aboutOpen:false, stepsOpen:false };
+const ui = { paletteOpen:true, allOpen:false, aboutOpen:false, stepsOpen:false };
 let db = null, sample = null;
 
 /* ---------- storage ---------- */
@@ -739,4 +745,19 @@ initStore();
 })();
 </script>
 
+<div class="palhint" id="palhint" data-for="palette" role="note" hidden><span><b>New here?</b> Tap a color to make it yours. It follows you to every page.</span><button type="button" aria-label="Got it, hide the color tip">Got it</button></div>
+<script>
+/* candy color tip v1: shown under the open palette until the visitor taps Got it or picks a color/mode. Shared key candy.hint.v1 = "1". */
+(function(){
+  var K='candy.hint.v1',h=document.getElementById('palhint');if(!h)return;
+  var pid=h.getAttribute('data-for')||'palette',seen=false;
+  try{seen=localStorage.getItem(K)==='1'}catch(e){}
+  function sync(){var p=document.getElementById(pid),show=!seen&&!!p&&!p.hidden&&p.offsetParent!==null;
+    if(p&&p.nextElementSibling!==h)p.after(h);if(h.hidden===show)h.hidden=!show}
+  function done(){if(seen)return;seen=true;try{localStorage.setItem(K,'1')}catch(e){}sync()}
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(b&&(h.contains(b)||b.closest('#'+pid)))done()},true);
+  if(window.MutationObserver)new MutationObserver(sync).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class']});
+  sync();
+})();
+</script>
 </body></html>
