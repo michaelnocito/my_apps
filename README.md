@@ -38,9 +38,7 @@ Or skip the dashboard and open any app directly from the menu: `index.html`
 - API Practice Lab: a simulated API to send and fix requests
 
 **SQL**
-- SQL Fundamentals: core SQL: tables, SELECT, WHERE, JOINs, grouping
-- SQL Fundamentals 2: smarter filters, CASE, joins, subqueries, data checks
-- SNES SQL Practice: hands-on queries, one step at a time
+- Moved to [SQL for Analysts](https://michaelnocito.github.io/analyst-prep-kit/sql/) in the Analyst Prep Kit. SQL Fundamentals, SQL Fundamentals 2 and SNES SQL Practice are archived in `99_Archive/` (2026-11-30).
 
 **Implementation**
 - SaaS Implementation Lab: process, migration, UAT, go-live
