@@ -33,11 +33,8 @@ Or skip the dashboard and open any app directly from the menu: `index.html`
 - Michael's Kitchen: cook-along recipes. "Ask Claude" is not available on the web version
 
 **API and integrations**
-- API Crash Course: foundations, endpoints, JSON, status codes
-- API Support Tickets: realistic troubleshooting scenarios
-- JSON for Field Mappers: types, nesting, syntax, tickets
-- JSON Arrays Deep Dive: arrays and nested data
-- Endpoints Deep Dive: URLs, methods, parameters, environments
+- API Crash Course: foundations and status codes, plus an Endpoints unit (URLs, methods, parameters, environments) and a Tickets unit (realistic troubleshooting scenarios)
+- JSON for Field Mappers: types, nesting, syntax, tickets, plus an Arrays unit (arrays and nested data)
 - API Practice Lab: a simulated API to send and fix requests
 
 **SQL**
@@ -56,6 +53,8 @@ Or skip the dashboard and open any app directly from the menu: `index.html`
 - Five Rings: Musashi's strategy for daily life
 
 ## Notes
+
+- Retired apps are kept in `99_Archive/`. Their old links redirect to the app that took their content.
 
 - Progress is saved in your own browser on your own device. Your entries are not sent anywhere. Some pages load fonts or code libraries from outside services.
 - All people, companies, and data in the examples are fictional.

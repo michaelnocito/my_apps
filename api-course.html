@@ -28,8 +28,13 @@ code{padding:1px 5px}pre{padding:10px;overflow-x:auto;margin:8px 0}
 .fc{min-height:130px;display:grid;place-items:center;text-align:center;cursor:pointer}
 table{border-collapse:collapse;width:100%;font-size:14px}td{border-bottom:1px solid var(--bd);padding:6px 4px;vertical-align:top}
 .back{background:none;color:var(--mu);width:auto;padding:4px 0;margin:0}
+.tk{border-left:5px solid var(--pr)}
+.say{margin-top:10px;padding:10px;border-left:4px solid var(--ok);background:var(--code);border-radius:0 10px 10px 0;font-size:15px}
+code{word-break:break-word}
 </style></head><body><div id="app"></div>
 <script>
+const TITLE="API Crash Course",SUB="For focused learning. Do a day at a time: tap a lesson, read the cards, answer the quiz. After the 3-day plan, the Endpoints and Tickets units go deeper. Want hands-on practice? <a href=\"api-practice-lab.html\">Open the API Practice Lab</a>, a mock API you send and fix requests in.",KEY="apiC";
+const T=(h,b)=>["🎫 "+h,b,1];
 const L=[
 {d:"Day 1 · Sunday — Foundations",t:"What an API is",s:[
 ["The big idea","An <b>API</b> (Application Programming Interface) is a set of rules that lets one piece of software ask another for data or actions. Think of a restaurant: you (the <b>client</b>) order from the menu, the kitchen (the <b>server</b>) does the work, and the waiter (the API) carries requests and responses back and forth."],
@@ -77,7 +82,7 @@ q:[{q:"A dealer's leads aren't appearing in the CRM. Status is 200 but fields ar
 {q:"Everything returns 401 right after a dealer rotated their password/key.",o:["Update credentials in the integration","Rewrite the mapping","Switch to DELETE","Wait for 5xx to clear"],a:0,e:"Stale credentials. Update and retest."},
 {q:"Intermittent 503 errors for 10 minutes, then fine. Best response?",o:["Rebuild mapping","Retry with backoff, check the provider's status, document","Delete the integration","Blame the customer"],a:1,e:"503 is usually temporary. Retry, verify, document."},
 {q:"A call to <code>/v1/custmers</code> returns 404. What first?",o:["Re-issue keys","Check the endpoint spelling","Restart the server","Add fields"],a:1,e:"A typo in the path gives a 404."}]},
-{d:"Day 3 · Tuesday — Practice",t:"Flashcards & mock Q&A",fc:[
+{d:"Day 3 · Tuesday — Practice",t:"Flashcards & mock Q&A",end:"That finishes the 3-day plan. Read the cards aloud once more tomorrow morning, then go deeper with the Endpoints and Tickets units.",fc:[
 ["What is an API?","A set of rules letting one system request data or actions from another, e.g. a CRM sending customer records to another tool."],
 ["What is an endpoint?","A specific URL for one resource, like /customers or /appointments/42."],
 ["401 vs 403?","401: not authenticated (bad or missing credentials). 403: authenticated but not permitted."],
@@ -87,30 +92,144 @@ q:[{q:"A dealer's leads aren't appearing in the CRM. Status is 200 but fields ar
 ["What is rate limiting?","A cap on requests per minute. Exceed it and you get 429; slow down and retry."],
 ["Walk me through troubleshooting a failed integration.","Reproduce with one record, read the status code, classify auth/request/data/server, check endpoint, keys, mapping, fix, retest, document, tell the customer."],
 ["Your API experience?","SSO setups with endpoints and keys, troubleshooting bulk loader error codes, and a field-mapping integration between sister products read from JSON. Be honest: strong concepts and troubleshooting, growing hands-on tooling (Postman)."],
-["Questions to ask them","Which systems do dealers most often integrate? What does a typical setup look like in week one? Which errors do you see most? How is a new hire trained on the APIs?"]]}
+["Questions to ask them","Which systems do dealers most often integrate? What does a typical setup look like in week one? Which errors do you see most? How is a new hire trained on the APIs?"]]},
+{d:"Endpoints unit · Foundations",t:"Anatomy of an endpoint",s:[
+[`One URL, many parts`,`<pre>https://api.dealerco.com/v2/customers/310/vehicles?status=active&amp;limit=50</pre><table><tr><td><code>https://</code></td><td>Secure protocol</td></tr><tr><td><code>api.dealerco.com</code></td><td>Host: which server</td></tr><tr><td><code>/v2</code></td><td>API version</td></tr><tr><td><code>/customers</code></td><td>Resource: the kind of thing</td></tr><tr><td><code>/310</code></td><td>ID: which one</td></tr><tr><td><code>/vehicles</code></td><td>Sub-resource</td></tr><tr><td><code>?status=active&amp;limit=50</code></td><td>Query string: options</td></tr></table>`],
+[`Base URL vs endpoint`,`The <b>base URL</b> is the server plus version (<code>https://api.dealerco.com/v2</code>). The <b>endpoint</b> is the path after it. Docs usually list endpoints relative to the base, so you combine the two. Think building and room.`],
+[`Small details matter`,`Paths are often case-sensitive. A trailing slash can matter. Spaces aren't allowed. Use https, not http.`],
+{q:`Which part is the API version?`,o:[`<code>/customers</code>`,`<code>/v2</code>`,`<code>/310</code>`,`<code>?limit=50</code>`],a:1,e:`Version usually sits right after the host.`},
+{q:`What does <code>310</code> identify?`,o:[`A page number`,`One specific customer record`,`The version`,`The server`],a:1,e:`An ID in the path points to a single resource.`},
+{q:`What character begins the query string?`,o:[`/`,`&`,`?`,`#`],a:2,e:`The question mark starts it. Ampersands separate the pairs.`}]},
+{d:"Endpoints unit · Foundations",t:"Resources and methods",s:[
+[`Nouns in the path, verbs in the method`,`Paths name <b>resources</b> (usually plural nouns). The HTTP method is the action:<table><tr><td><code>GET /customers</code></td><td>List customers</td></tr><tr><td><code>POST /customers</code></td><td>Create one</td></tr><tr><td><code>GET /customers/310</code></td><td>Read one</td></tr><tr><td><code>PATCH /customers/310</code></td><td>Update one</td></tr><tr><td><code>DELETE /customers/310</code></td><td>Remove one</td></tr></table>`],
+[`Nesting shows ownership`,`<code>/customers/310/vehicles</code> means the vehicles that belong to customer 310. The docs tell you which nested routes exist. Don't guess.`],
+[`Same URL, different action`,`The URL alone doesn't say what happens. The method does. Using a method the endpoint doesn't support returns <b>405 Method Not Allowed</b>.`],
+{q:`<code>GET /customers</code> returns…`,o:[`A new customer`,`A list of customers`,`Nothing`,`A deletion`],a:1,e:`GET on a collection lists its items.`},
+{q:`How would you create a new appointment?`,o:[`<code>GET /appointments</code>`,`<code>POST /appointments</code>`,`<code>DELETE /appointments</code>`,`<code>PATCH /appointments</code>`],a:1,e:`POST on the collection creates a record.`},
+{q:`<code>/customers/310/vehicles</code> means…`,o:[`All vehicles`,`Vehicles belonging to customer 310`,`Customer 310's address`,`A version`],a:1,e:`Nested path = child of that parent.`}]},
+{d:"Endpoints unit · Foundations",t:"Where does the data go?",s:[
+[`Four places`,`<table><tr><td><b>Path</b></td><td>Which resource: <code>/customers/310</code></td></tr><tr><td><b>Query string</b></td><td>Filter, sort, paginate: <code>?status=active&amp;page=2</code></td></tr><tr><td><b>Headers</b></td><td>Metadata and auth: <code>Authorization</code>, <code>Content-Type</code></td></tr><tr><td><b>Body</b></td><td>Data you send with POST/PATCH (JSON)</td></tr></table>`],
+[`URL encoding`,`Query values can't contain raw special characters. Encode them: space is <code>%20</code>, <code>&amp;</code> is <code>%26</code>, <code>#</code> is <code>%23</code>, <code>+</code> is <code>%2B</code>. So "Smith &amp; Sons" becomes <code>Smith%20%26%20Sons</code>. Use ISO dates like <code>2026-10-04</code>.`],
+[`Content-Type`,`When you send a JSON body, include <code>Content-Type: application/json</code>. Without it the server may reject the body or misread it (often 415 or a parse error).`],
+{q:`Where does an API key normally go?`,o:[`In the path`,`In a header`,`In the body of GETs`,`In the version`],a:1,e:`Typically the Authorization header or a key header.`},
+{q:`Where does a filter like "status=active" go?`,o:[`Query string`,`Body of a GET`,`Host`,`Version`],a:0,e:`Filters and paging live in the query string.`},
+{q:`A dealer name contains "&". In a query string you should…`,o:[`Leave it`,`Encode it as %26`,`Delete it`,`Use two names`],a:1,e:`An unencoded & splits the parameter.`}]},
+{d:"Endpoints unit · Foundations",t:"Environments, versions, and docs",s:[
+[`Sandbox vs production`,`Providers offer separate base URLs: for example <code>api-sandbox.dealerco.com</code> for testing and <code>api.dealerco.com</code> for live. Keys are usually separate too. Mixing them gives 401s, or worse, successful calls that land in the wrong place.`],
+[`Versions`,`<code>/v1</code> becomes <code>/v2</code> when the provider changes things like field names or structure. Old versions get deprecated and eventually shut off (sometimes <code>410 Gone</code>). Plan migrations, and retest your field mapping.`],
+[`Reading API docs in 60 seconds`,`1) Base URL and auth. 2) Find the endpoint. 3) Required vs optional parameters. 4) Example request and response. 5) Error codes and rate limits. 6) Changelog.`],
+{q:`Biggest risk of mixing up sandbox and production?`,o:[`Slower calls`,`Data going to the wrong environment while calls look successful`,`Larger payloads`,`Nothing`],a:1,e:`A 200 from sandbox doesn't mean the live system got it.`},
+{q:`The provider is retiring v1. What do you review?`,o:[`Only the key`,`Field and endpoint differences, then test in sandbox`,`Nothing`,`The logo`],a:1,e:`New versions often rename or restructure fields.`},
+{q:`First thing to check in new API docs?`,o:[`The changelog`,`Base URL and authentication`,`The pricing page`,`The FAQ`],a:1,e:`You can't call anything without those two.`}]},
+{d:"Endpoints unit · Tickets",t:"Ticket 1: Two kinds of 404",s:[
+T(`Both calls return 404`,`<pre>GET /v1/customer/310\n→ 404 {"error":"route_not_found"}\n\nGET /v1/customers/99999\n→ 404 {"error":"customer_not_found"}</pre>`),
+{q:`What's the difference?`,o:[`None`,`The first path doesn't exist; the second path is fine but the record doesn't`,`Both are auth errors`,`The second is a server crash`],a:1,e:`Read the body, not just the number. One is a bad route, one is a missing record.`},
+{q:`Fix for the first call?`,o:[`Retry`,`Use the plural: <code>/customers/310</code>`,`New key`,`Switch to POST`],a:1,e:`A typo or singular/plural mistake in the path.`},
+{q:`For the second, what do you check?`,o:[`That ID 99999 exists in this environment (IDs differ between sandbox and production)`,`The mapping`,`The rate limit`,`The color theme`],a:0,e:`Wrong ID, or the right ID in the wrong environment.`},
+[`Say it out loud`,`"A 404 can mean the route or the record. I read the error body, check the path against the docs, then confirm the ID exists in that environment."`]]},
+{d:"Endpoints unit · Tickets",t:"Ticket 2: Method not allowed",s:[
+T(`Updates fail with 405`,`The integration updates a customer's phone:<pre>POST /v2/customers/310\n→ 405 Method Not Allowed\nAllow: GET, PATCH, DELETE</pre>`),
+{q:`What does 405 mean?`,o:[`The endpoint doesn't exist`,`The endpoint exists but not for that method`,`Bad key`,`Rate limit`],a:1,e:`Right URL, wrong verb.`},
+{q:`Correct fix?`,o:[`Use <code>PATCH /v2/customers/310</code>`,`Use DELETE`,`Add a header`,`Change version`],a:0,e:`The Allow header lists valid methods. PATCH updates a record.`},
+{q:`Where can you confirm allowed methods?`,o:[`The Allow header and the docs`,`Guessing`,`The dealer`,`Logs only`],a:0,e:`Check both.`},
+[`Say it out loud`,`"A 405 told me the URL was right but the method wasn't. The Allow header listed PATCH, so I switched from POST."`]]},
+{d:"Endpoints unit · Tickets",t:"Ticket 3: Sandbox go-live",s:[
+T(`"Everything succeeds" but nothing is live`,`Go-live was yesterday. The dealer's live CRM shows no new leads, yet logs are green:<pre>POST https://api-sandbox.dealerco.com/v2/leads\n→ 201 Created</pre>`),
+{q:`What's wrong?`,o:[`The mapping`,`The integration still points at the sandbox base URL`,`Pagination`,`Case`],a:1,e:`201s from sandbox are real responses from the wrong place.`},
+{q:`How do you confirm and fix?`,o:[`Reboot`,`Check the config's base URL and keys, switch both to production, test one live record, and verify in the live UI`,`Retry`,`Wait`],a:1,e:`Switch URL and credentials together, then verify end to end.`},
+{q:`What about leads sent to sandbox since go-live?`,o:[`Forget them`,`Re-send them from the source, watching for duplicates`,`Delete the dealer`,`Edit sandbox`],a:1,e:`Recover the missed records and reconcile counts.`},
+[`Say it out loud`,`"I never trust a 2xx alone. I verify the base URL is production and confirm the record in the live system."`]]},
+{d:"Endpoints unit · Tickets",t:"Ticket 4: Broken query string",s:[
+T(`Dealer lookup returns the wrong results`,`<pre>GET /v2/dealers?name=Smith &amp; Sons&amp;created_after=10/04/2026</pre>Result: hundreds of unrelated dealers.`),
+{q:`What happened to the name filter?`,o:[`Nothing`,`The & split it: name became "Smith" and " Sons" became its own parameter`,`The key expired`,`It's a POST issue`],a:1,e:`An unencoded ampersand ends the parameter.`},
+{q:`Correct encoding of the name?`,o:[`<code>Smith &amp; Sons</code>`,`<code>Smith%20%26%20Sons</code>`,`<code>Smith&&Sons</code>`,`<code>"Smith"</code>`],a:1,e:`Space is %20 and & is %26.`},
+{q:`What about the date?`,o:[`Fine as is`,`Use ISO: <code>2026-10-04</code>`,`Use words`,`Remove it`],a:1,e:`APIs usually expect ISO 8601 dates.`},
+[`Say it out loud`,`"The ampersand in the dealer name broke the query string. I URL-encoded it and switched the date to ISO format."`]]},
+{d:"Endpoints unit · Review",t:"Rapid-fire flashcards",end:"Open any API doc page and break one endpoint into host, version, resource, ID, and query parts out loud.",fc:[
+[`Base URL vs endpoint?`,`Base URL: server plus version. Endpoint: the path to one resource or collection.`],
+[`Path vs query parameter?`,`Path identifies the resource (/customers/310). Query refines the request (?status=active).`],
+[`404 vs 405?`,`404: not found (route or record). 405: the method isn't allowed on that endpoint.`],
+[`Why use https?`,`Encrypts traffic. An http call may be redirected (301), and redirects can change a POST into a GET, so start with https.`],
+[`How are special characters handled in URLs?`,`URL-encoded: space %20, & %26, # %23.`],
+[`What's a deprecated version?`,`An older API version the provider plans to retire. Migrate before the sunset date, and retest mappings.`],
+[`Common pagination parameters?`,`page, limit, offset, or a cursor/next link. Check the docs.`],
+[`What do you check first when an endpoint call fails?`,`Status code and error body, then the URL (spelling, version, environment), then method, then auth, then the payload.`],
+[`Question: explain an endpoint to a non-technical customer.`,`"It's the specific address in the other system where a certain kind of data lives, like customers or appointments."`],
+[`Questions to ask`,`Which endpoints do you use most in setups? How do you handle versions and sandbox testing? Where do customers usually get stuck?`]]},
+{d:"Tickets unit · Data tickets",t:"Ticket 1: Blank fields",s:[
+T("Hillside Honda: leads arrive but are half empty",`<i>\"Web leads show up in our CRM with a name, but the phone and vehicle are blank.\"</i><br>Log:<pre>POST /v1/leads → 201 Created</pre>Source payload:<pre>{\"first_name\":\"Dana\",\"last_name\":\"Ortiz\",\n \"cell\":\"856-555-0142\",\n \"vehicle\":{\"model\":\"CR-V\"}}</pre>Mapping:<pre>{\"first_name\":\"firstName\",\n \"last_name\":\"lastName\",\n \"phone\":\"phone\",\n \"vehicle_interest\":\"interest\"}</pre>`),
+{q:"The call returned 201. What does that tell you?",o:["Auth is broken","The call worked, so the issue is the data/mapping","The server is down","The endpoint is wrong"],a:1,e:"2xx means transport and auth succeeded. Records exist, but fields are missing, a mapping symptom."},
+{q:"Why are phone and vehicle blank?",o:["The mapping looks for <code>phone</code> and <code>vehicle_interest</code>, but the source sends <code>cell</code> and nested <code>vehicle.model</code>","The key expired","The dealer typed it wrong","Rate limiting"],a:0,e:"Source field names and structure don't match the mapping's source keys, so nothing is picked up."},
+["The fix","Map the real source names and handle nesting:<pre>\"cell\" → \"phone\"\n\"vehicle.model\" → \"interest\"</pre>The nesting syntax depends on the tool. Check its docs."],
+{q:"Best next step after fixing the mapping?",o:["Tell the dealer it's fixed","Send one new test lead, verify every field, then backfill the blank ones","Delete all leads","Change the API key"],a:1,e:"Prove it with one record end to end before you announce a fix. Then repair the history."},
+["Say it out loud","\"A 201 told me the connection was fine, so I compared the source payload to the mapping for one record and found two mismatched fields. I fixed it, tested a new lead, then backfilled.\""]]},
+{d:"Tickets unit · Data tickets",t:"Ticket 2: Duplicates",s:[
+T("Lakeview Motors: every customer appears twice","After a network blip during a sync, the dealer sees pairs of identical customers.<pre>POST /customers      → (timeout, no response)\nPOST /customers      → 201 id 8841 (retry)\n-- later --\nid 8840 also exists (first request succeeded)</pre>"),
+{q:"What happened?",o:["The server randomly copied data","A timed-out POST actually succeeded, then the retry created a second record","The mapping is wrong","The key expired"],a:1,e:"A timeout means \"no answer\", not \"it failed\". The first create had actually landed."},
+{q:"Best prevention?",o:["Never retry","Use idempotency keys, or look up/match before create (email, phone, VIN) and upsert","Retry faster","Use GET for creates"],a:1,e:"Make create operations safe to repeat, or check for an existing record first."},
+{q:"A 409 Conflict on create usually means…",o:["Server crash","A record with that unique value already exists","Bad key","Rate limit"],a:1,e:"409 says the request conflicts with current state, often a duplicate."},
+{q:"Cleanup approach?",o:["Delete everything","Pick the survivor record, back up first, merge or remove duplicates, then verify counts","Ignore them","Ask the dealer to delete manually"],a:1,e:"Back up, decide a survivor rule, and verify. Careless deletes cause bigger problems."},
+["Say it out loud","\"I treat a timeout as unknown, not failed. I check whether the record exists before retrying, and I'd recommend matching on a unique field.\""]]},
+{d:"Tickets unit · Data tickets",t:"Ticket 3: Missing vehicles",s:[
+T("Riverside Auto: inventory shows 100 cars, they have 1,450","<pre>GET /v1/vehicles → 200 OK\n{\n \"total\": 1450,\n \"count\": 100,\n \"next\": \"/v1/vehicles?page=2\",\n \"data\": [ ... ]\n}</pre>"),
+{q:"What clues explain the gap?",o:["Status 200","<code>total</code> 1450 vs <code>count</code> 100, and a <code>next</code> link","The data array","Nothing"],a:1,e:"The API is paginated. It sends one page and tells you where the rest is."},
+{q:"Correct fix?",o:["Ask for a bigger server","Loop: fetch each page, follow <code>next</code> until it's empty","Call page 1 repeatedly","Increase the timeout"],a:1,e:"Follow the pagination until it ends, respecting rate limits."},
+{q:"How do you prove you got everything?",o:["Eyeball it","Compare destination record count to the source <code>total</code>","Trust the 200","Ask the dealer"],a:1,e:"Reconcile counts. It's the same discipline as migration sign-off."},
+["Say it out loud","\"A 200 with count 100 and total 1,450 pointed to pagination. I'd loop on the next link and reconcile counts to total before closing the ticket.\""]]},
+{d:"Tickets unit · Access and load tickets",t:"Ticket 4: Monday morning 401s",s:[
+T("Everything failed overnight","The sync worked all last week. Now:<pre>HTTP/1.1 401 Unauthorized\n{\"error\":\"invalid_token\",\n \"message\":\"The access token expired\"}</pre>"),
+{q:"Category of problem?",o:["Mapping","Authentication","Rate limit","Pagination"],a:1,e:"401 plus 'token expired' is plainly auth."},
+{q:"First action?",o:["Rewrite all mappings","Check the refresh-token flow and request a new access token","Delete the integration","Switch to POST"],a:1,e:"Access tokens are short-lived by design. Refresh them before anything else."},
+["Plot twist","The refresh attempt returns:<pre>400 {\"error\":\"invalid_grant\"}</pre>The dealer's admin who authorized the connection left and her account was deactivated."],
+{q:"What now?",o:["Retry the refresh nightly","Have an active admin re-authorize the connection, ideally via a dedicated service account","Reset the dealer's CRM","Ignore it"],a:1,e:"The grant is dead. A person's departure shouldn't break integrations, so use a service account."},
+["Say it out loud","\"I confirmed it was auth, tried the refresh flow, found the authorizing user was deactivated, and recommended a service account so it doesn't depend on one person.\""]]},
+{d:"Tickets unit · Access and load tickets",t:"Ticket 5: Go-live rate limit",s:[
+T("Go-live day: loading 12,000 customers","Around record 600, errors start:<pre>HTTP/1.1 429 Too Many Requests\nRetry-After: 30</pre>"),
+{q:"Meaning of 429?",o:["Bad credentials","You're sending requests faster than allowed","Server crashed","Wrong URL"],a:1,e:"Rate limit exceeded."},
+{q:"Best response?",o:["Retry instantly in a loop","Honor Retry-After, slow the pace, batch, and use backoff","Restart from record 1","Give up"],a:1,e:"Respect the limit. Retrying aggressively makes it worse."},
+{q:"After the load, how do you finish properly?",o:["Assume all 12,000 loaded","Reconcile counts, review the failed list, re-run only failures","Re-run everything","Ask the dealer to check"],a:1,e:"Re-running everything creates duplicates. Reconcile and retry just the failures."},
+["Say it out loud","\"I'd throttle to the documented limit, honor Retry-After, log failures, and reconcile counts to the source before sign-off. That's the same approach used on large migrations.\""]]},
+{d:"Tickets unit · Onboarding",t:"Ticket 6: Onboard a new dealer",s:[
+T("New dealer, first integration","You're the integration specialist. Dealer wants their CRM connected to the platform by Friday."),
+{q:"First move?",o:["Turn it on","Gather requirements and credentials, and confirm sandbox vs production","Call support","Skip to mapping"],a:1,e:"Know what's connecting, which environment, and who owns the credentials."},
+{q:"Before go-live?",o:["Nothing, just flip the switch","Test one record end to end, confirm the mapping with the dealer, and run UAT","Send the invoice","Wait a week"],a:1,e:"Test, get mapping sign-off, then UAT. It's the standard playbook."},
+{q:"After go-live?",o:["Done","Monitor errors for the first 24 to 48 hours, check in with the dealer, and document the setup","Delete logs","Turn off alerts"],a:1,e:"Early monitoring catches issues before the customer does."},
+["Say it out loud","\"I'd credential, test in sandbox, validate with one record, get mapping sign-off, run UAT, go live, and monitor closely, then train their admin.\""]]},
+{d:"Tickets unit · Onboarding",t:"Rapid-fire flashcards",end:"Say the 'out loud' lines once. In your own words, not memorized.",fc:[
+["Webhook silent: no events arrive. Check?","Is the receiving URL correct and reachable (HTTPS, firewall)? Does it return 2xx quickly? Is the webhook enabled? Any signature/secret mismatch?"],
+["Webhook vs polling?","Webhook: the source pushes events to you. Polling: you ask repeatedly. Webhooks are faster and cheaper but need a reachable endpoint."],
+["Sandbox vs production?","Sandbox: safe test environment with fake data. Production: real data. Wrong environment keys are a common cause of 401s."],
+["200 but wrong data. Look at?","Mapping, field names, nesting, data types, and formats."],
+["Read a curl call","<code>curl -X POST URL -H \"Authorization: Bearer X\" -d '{...}'</code>: method, endpoint, headers, body."],
+["What's idempotent?","Repeating the call gives the same result. GET and PUT are; POST usually isn't unless you add an idempotency key."],
+["What goes in a good ticket reply?","What happened, the cause, what you changed, how you verified, and what to expect next."],
+["Question: what's your API experience?","SSO setups, bulk loader error codes, and a field-mapping integration between sister products. Strong troubleshooting process, growing hands-on tool time."],
+["Question: tell me about a hard problem.","Pick a migration: large dataset, a mismatch found during reconciliation, traced it, fixed it, zero rollbacks."],
+["Questions to ask","What are the most common issues in dealer setups? Which systems integrate most? What would success look like in my first 90 days?"]]}
 ];
-let S={xp:0,done:{}};try{S=JSON.parse(localStorage.getItem("apiC"))||S}catch(e){}
-const save=()=>{try{localStorage.setItem("apiC",JSON.stringify(S))}catch(e){}};
-const $=document.getElementById("app");
-function home(){let h=`<div class=top><h1>API Crash Course</h1><span class=xp>⚡ ${S.xp} XP</span></div><div class=mu>For focused learning. Do a day at a time: tap a lesson, read the cards, answer the quiz.</div>`;
-const n=Object.keys(S.done).length;h+=`<div class=bar><i style="width:${n/L.length*100}%"></i></div><div class=mu>${n} of ${L.length} lessons complete</div>`;
+let S={xp:0,done:{}};try{S=JSON.parse(localStorage.getItem(KEY))||S}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=document.getElementById("app"),nq=l=>l.s.filter(x=>!Array.isArray(x)).length;
+L.forEach(l=>{if(l.q){l.s=l.s.concat(l.q);delete l.q}});
+function home(){let h=`<div class=top><h1>${TITLE}</h1><span class=xp>⚡ ${S.xp} XP</span></div><div class=mu>${SUB}</div>`;
+const n=Object.keys(S.done).length;h+=`<div class=bar><i style="width:${n/L.length*100}%"></i></div><div class=mu>${n} of ${L.length} complete</div>`;
 let last="";L.forEach((l,i)=>{if(l.d!=last){h+=`<div class=day>${l.d}</div>`;last=l.d}
-h+=`<div class="card les ${S.done[i]!=null?"done":""}" onclick="start(${i})"><div class=dot>${S.done[i]!=null?"✓":i+1}</div><div><b>${l.t}</b><div class=mu>${l.fc?l.fc.length+" flashcards":l.s.length+" cards · "+l.q.length+" questions"}${S.done[i]!=null?" · best "+S.done[i]+"%":""}</div></div></div>`});
+h+=`<div class="card les ${S.done[i]!=null?"done":""}" onclick="start(${i})"><div class=dot>${S.done[i]!=null?"✓":i+1}</div><div><b>${l.t}</b><div class=mu>${l.fc?l.fc.length+" flashcards":nq(l)+" questions"}${S.done[i]!=null?" · best "+S.done[i]+"%":""}</div></div></div>`});
 h+=`<button class=g onclick="if(confirm('Reset progress?')){S={xp:0,done:{}};save();home()}">Reset progress</button>`;$.innerHTML=h}
 let cur,step,score,ans;
 function start(i){cur=i;step=0;score=0;ans=false;card()}
-function card(){const l=L[cur];if(l.fc)return fc(0);
-if(step<l.s.length){const c=l.s[step];$.innerHTML=`<button class=back onclick="home()">← Back</button><div class=bar><i style="width:${step/(l.s.length+l.q.length)*100}%"></i></div><div class=card><h2>${c[0]}</h2>${c[1]}</div><button onclick="step++;card()">Continue</button>`;return}
-const qi=step-l.s.length;if(qi>=l.q.length)return fin();
-const q=l.q[qi];ans=false;
-$.innerHTML=`<button class=back onclick="home()">← Quit</button><div class=bar><i style="width:${step/(l.s.length+l.q.length)*100}%"></i></div><div class=card><div class=mu>Question ${qi+1} of ${l.q.length}</div><h2>${q.q}</h2>${q.o.map((o,k)=>`<button class=opt onclick="pick(${k},this)">${o}</button>`).join("")}<div id=fb></div></div>`}
-function pick(k,el){if(ans)return;ans=true;const q=L[cur].q[step-L[cur].s.length];
+function card(){const l=L[cur];if(l.fc)return fc(0);if(step>=l.s.length)return fin();
+const c=l.s[step],bar=`<button class=back onclick="home()">← Back</button><div class=bar><i style="width:${step/l.s.length*100}%"></i></div>`;
+if(Array.isArray(c)){const last=step==l.s.length-1;
+$.innerHTML=bar+`<div class="card ${c[2]?"tk":""}"><h2>${c[0]}</h2>${last?`<div class=say>${c[1]}</div>`:c[1]}</div><button onclick="step++;card()">${last?"Finish":"Continue"}</button>`;return}
+ans=false;$.innerHTML=bar+`<div class=card><div class=mu>Your call</div><h2>${c.q}</h2>${c.o.map((o,k)=>`<button class=opt onclick="pick(${k},this)">${o}</button>`).join("")}<div id=fb></div></div>`}
+function pick(k,el){if(ans)return;ans=true;const q=L[cur].s[step];
 const ok=k==q.a;if(ok){score++;S.xp+=10}el.classList.add(ok?"ok":"no");
 if(!ok)document.querySelectorAll(".opt")[q.a].classList.add("ok");
 document.getElementById("fb").innerHTML=`<div class=fb>${ok?"✅ Correct! +10 XP":"❌ Not quite."} ${q.e}</div><button onclick="step++;card()">Next</button>`;save()}
-function fin(){const l=L[cur],p=Math.round(score/l.q.length*100);S.done[cur]=Math.max(S.done[cur]||0,p);S.xp+=20;save();
-$.innerHTML=`<div class=card style="text-align:center"><h1>${p==100?"🏆":"🎉"} Lesson complete</h1><p>You scored ${score}/${l.q.length} (${p}%). +20 XP bonus.</p>${p<100?`<p class=mu>Retake it to lock it in.</p>`:""}</div><button onclick="start(${cur})" class=g>Retry</button><button onclick="home()">Back to course</button>`}
-function fc(i,flip){const l=L[cur],c=l.fc[i];if(i>=l.fc.length){S.done[cur]=100;S.xp+=30;save();return $.innerHTML=`<div class=card style="text-align:center"><h1>🏆 Course finished</h1><p>You've covered the whole course. Read the cards aloud once more tomorrow morning, then go in confident.</p></div><button onclick="home()">Back to course</button>`}
-$.innerHTML=`<button class=back onclick="home()">← Back</button><div class=bar><i style="width:${i/l.fc.length*100}%"></i></div><div class="card fc" onclick="fc(${i},${!flip})">${flip?`<div>${c[1]}</div>`:`<h2>${c[0]}</h2>`}</div><div class=mu style="text-align:center">${flip?"Answer it aloud first, then compare.":"Say your answer aloud, then tap to reveal."} Card ${i+1}/${l.fc.length}</div><button onclick="fc(${i+1})">${flip?"Next card":"Skip"}</button>`}
+function fin(){const l=L[cur],t=nq(l),p=Math.round(score/t*100);S.done[cur]=Math.max(S.done[cur]||0,p);S.xp+=20;save();
+$.innerHTML=`<div class=card style="text-align:center"><h1>${p==100?"🏆":"🎉"} Complete</h1><p>You got ${score}/${t} right (${p}%). +20 XP bonus.</p>${p<100?`<p class=mu>Retry it and explain each answer aloud.</p>`:""}</div><button onclick="start(${cur})" class=g>Retry</button><button onclick="home()">Back to course</button>`}
+function fc(i,flip){const l=L[cur],c=l.fc[i];if(i>=l.fc.length){S.done[cur]=100;S.xp+=30;save();return $.innerHTML=`<div class=card style="text-align:center"><h1>🏆 Flashcards done</h1><p>${l.end||""}</p></div><button onclick="home()">Back to course</button>`}
+$.innerHTML=`<button class=back onclick="home()">← Back</button><div class=bar><i style="width:${i/l.fc.length*100}%"></i></div><div class="card fc" onclick="fc(${i},${!flip})">${flip?`<div>${c[1]}</div>`:`<h2>${c[0]}</h2>`}</div><div class=mu style="text-align:center">${flip?"Did you answer first?":"Answer aloud, then tap to reveal."} Card ${i+1}/${l.fc.length}</div><button onclick="fc(${i+1})">${flip?"Next card":"Skip"}</button>`}
 home();
 </script></body></html>
