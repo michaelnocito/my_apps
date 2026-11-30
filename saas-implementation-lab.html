@@ -12,6 +12,7 @@ h1{font-size:22px;margin:0}h2{font-size:18px;margin:0 0 8px}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .xp{background:var(--pr);color:#fff;border-radius:99px;padding:4px 12px;font-weight:700;font-size:14px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:10px 0}
+.unit{margin-top:28px;padding-top:4px}.unit h2{margin:0}
 .day{font-size:12px;font-weight:700;color:var(--pr);text-transform:uppercase;letter-spacing:.06em;margin-top:18px}
 .les{display:flex;gap:12px;align-items:center;cursor:pointer}
 .dot{width:34px;height:34px;border-radius:50%;background:var(--code);display:grid;place-items:center;font-weight:700;flex:none}
@@ -21,17 +22,27 @@ button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:11px 16p
 button.g{background:var(--code);color:var(--tx)}
 .opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--tx);border:2px solid var(--bd);font-weight:500;margin-top:8px}
 .opt.ok{border-color:var(--ok);background:rgba(22,163,74,.12)}.opt.no{border-color:var(--bad);background:rgba(220,38,38,.12)}.opt.sel{border-color:var(--pr);background:rgba(225,29,116,.1)}
-.cats{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cats button{width:auto;margin:0;padding:6px 10px;font-size:13px}.cats button.sel{background:var(--pr);color:#fff}
+.cats,.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cats button,.chips button{width:auto;margin:0;padding:6px 10px;font-size:13px}.cats button.sel{background:var(--pr);color:#fff}
 code{background:var(--code);border-radius:6px;font-size:13px;padding:1px 5px}
 .win{border:2px solid var(--ok)}.f{margin:12px 0;padding-bottom:8px;border-bottom:1px solid var(--bd)}
 .back{background:none;color:var(--mu);width:auto;padding:4px 0;margin:0}
 .fb{margin-top:10px;padding:10px;border-radius:10px;background:var(--code);font-size:15px}
 .fb div{margin:4px 0}.pl{padding:8px;margin:6px 0;border-radius:10px;background:var(--code);font-size:15px}
+.say{margin-top:8px;padding:10px;border-radius:10px;background:rgba(22,163,74,.14);border:1px solid var(--ok);font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border:1px solid var(--bd);padding:5px;text-align:left}
+.rev{border:2px solid var(--pr)}.rr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--bd)}.rr:first-of-type{border-top:0}.rr span{flex:1}.rr button{width:auto;margin:0;padding:6px 12px;font-size:14px}
+.mt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mt b{display:block;font-size:17px}
+.bar{height:6px;border-radius:9px;background:var(--code);overflow:hidden;margin-top:3px}.bar i{display:block;height:100%;background:var(--pr)}
+.row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--bd);font-size:15px}
+input{font:inherit;width:100%;padding:10px;border-radius:10px;border:2px solid var(--bd);background:var(--card);color:var(--tx);text-transform:uppercase;margin-top:4px}
+.big{font-size:44px;font-weight:800;color:var(--pr);line-height:1}
 </style></head><body><div id="app"></div>
 <script>
-const KEY="saasImpl";
-const M=[
-{g:"Process",t:"Phases in order",ty:"order",br:`An implementation turns a signed deal into a system the customer actually uses. Most projects follow the same arc, and each phase feeds the next: requirements drive configuration, and trial loads feed testing.`,o:["Discovery & kickoff","Requirements & solution design","Configuration & build","Data migration & integrations (trial loads)","Testing & UAT","Training","Go-live (cutover)","Hypercare & handoff"],perm:[4,0,6,2,7,1,5,3],why:`Discover, design, build, migrate, test, train, launch, support. Skipping ahead (like training before it's built) creates rework.`},
+/* SaaS Implementation Lab v02 (2026-11-30). Merged in: Fast-Track Implementation Lab (unit), Project Momentum Lab (unit),
+   SaaS Implementation PrepKit (sales-handoff mission, review list idea), Scenario Generator (capstone). Sources kept in 99_Archive/. */
+const KEY="saasImplLab";
+const CORE=[
+{g:"Process",t:"Phases in order",ty:"order",hint:"Tap the phases in the order they happen.",br:`An implementation turns a signed deal into a system the customer actually uses. Most projects follow the same arc, and each phase feeds the next: requirements drive configuration, and trial loads feed testing.`,o:["Discovery & kickoff","Requirements & solution design","Configuration & build","Data migration & integrations (trial loads)","Testing & UAT","Training","Go-live (cutover)","Hypercare & handoff"],perm:[4,0,6,2,7,1,5,3],why:`Discover, design, build, migrate, test, train, launch, support. Skipping ahead (like training before it's built) creates rework.`},
 {g:"Process",t:"Great discovery questions",ty:"multi",br:`Discovery sets the project up to succeed. Strong questions focus on <b>outcomes, people, systems, and constraints</b>, not features.`,pr:`Select the 4 strongest discovery questions.`,I:[
 {x:`What business problem are you solving, and how will you measure success?`,c:1,e:`Defines outcomes and success criteria.`},
 {x:`Which features do you want enabled?`,c:0,e:`Jumps to solutions before understanding goals.`},
@@ -92,34 +103,257 @@ const M=[
 {q:`A SOW defines…`,o:[`Server settings`,`Agreed scope, deliverables, and responsibilities`,`Team salaries`,`User passwords`],a:1,e:`Statement of work.`},
 {q:`A RACI chart shows…`,o:[`Who is Responsible, Accountable, Consulted, Informed`,`Revenue and costs`,`Release dates`,`Server load`],a:0,e:`Roles per task or decision.`},
 {q:`A sandbox is…`,o:[`A live production system`,`A safe test environment without live data`,`A backup`,`A dashboard`],a:1,e:`Where you test safely.`}],why:`Know the vocabulary and explain it in plain words.`}];
-let S={xp:0,done:{}};try{S=JSON.parse(localStorage.getItem(KEY))||S}catch(e){}
+const FT=[
+{g:"Foundation",t:"Right-sizing: the big idea",ty:"mc",br:`A 3 to 4 month project and a 7 to 14 day project are not the same process run faster. The short one works because <b>scope is fixed, steps are standard, and unknowns are removed before kickoff</b>.<table><tr><th></th><th>Long (months)</th><th>Fast-track (days)</th></tr><tr><td>Scope</td><td>Custom, negotiated</td><td>Fixed package</td></tr><tr><td>Setup</td><td>Designed per customer</td><td>Template + checklist</td></tr><tr><td>Data</td><td>Several trial loads</td><td>One rehearsal</td></tr><tr><td>Custom asks</td><td>In the plan</td><td>Change request, later phase</td></tr></table><p>Right-sizing means <b>keep every control, shrink the variability</b>.</p>`,Q:[
+{q:`Which change shortens a project without adding risk?`,o:[`Skip testing`,`Standardize scope and templates so fewer decisions are needed`,`Add people to every task`,`Shorten kickoff to zero`],a:1,e:`Fewer decisions means less waiting and fewer errors.`},
+{q:`What usually consumes time in long projects?`,o:[`Typing speed`,`Custom requirements, waiting on people and vendors, repeated data rounds`,`Logins`,`Meeting rooms`],a:1,e:`Waiting and variability, not effort.`},
+{q:`What stays non-negotiable in a fast track?`,o:[`Weekly steering meetings`,`Verifying data and integrations before launch`,`Custom reports`,`Long workshops`],a:1,e:`Controls stay. Ceremony shrinks.`}],why:`Right-size by removing variability and waiting, not by cutting verification.`},
+{g:"Foundation",t:"Where the time goes",ty:"tri",br:`Sort each activity: keep it, shrink or standardize it, or remove it from the fast track.`,C:["Keep","Shrink","Remove"],I:[
+{x:`Verify integration data before launch`,a:0,e:`Never cut. This is what prevents a failed go-live.`},
+{x:`Multi-week requirements workshops`,a:1,e:`Replace with a standard intake form plus one kickoff call.`},
+{x:`Custom report builds`,a:2,e:`Handle as a change request or later phase.`},
+{x:`Three trial data loads`,a:1,e:`One full rehearsal, reconciled.`},
+{x:`Rollback or pause plan`,a:0,e:`Cheap to write, costly to lack.`},
+{x:`Weekly steering committee`,a:2,e:`Use a short written status instead.`}],why:`Keep controls, shrink process, remove custom work from the base package.`},
+{g:"Foundation",t:"Intake before kickoff",ty:"multi",br:`Kickoff should confirm answers, not start the questions. Collect the basics <b>before</b> the call.`,pr:`Select the 4 items to collect before kickoff.`,I:[
+{x:`Which systems they run and who administers each`,c:1,e:`Defines integrations and who can approve access.`},
+{x:`Approval contacts for each integration`,c:1,e:`Approvals are usually the longest wait.`},
+{x:`Every report they might want in year one`,c:0,e:`Wish lists belong in a later phase.`},
+{x:`Go-live target and blackout dates`,c:1,e:`Exposes real constraints early.`},
+{x:`Which locations or accounts launch first`,c:1,e:`Sets the launch scope.`},
+{x:`Preferred brand colors`,c:0,e:`Not needed to launch.`},
+{x:`A full list of future features`,c:0,e:`Out of scope for the base package.`}],why:`Intake first, so kickoff is a confirmation call and day 1 is productive.`},
+{g:"Foundation",t:"Standard patterns",ty:"mc",br:`Fast timelines need <b>one standard setup per type of customer system</b>, a config template, and a checklist. Custom work is the exception and goes through change control.`,Q:[
+{q:`The customer's system has a supported standard connector. Best approach?`,o:[`Design a custom integration`,`Use the standard connector and template, document only the differences`,`Skip testing because it's standard`,`Build it later`],a:1,e:`Standard plus documented differences is fastest and safest.`},
+{q:`No standard connector exists, and the plan is 10 days. Best response?`,o:[`Promise it anyway`,`Flag it at kickoff: different timeline or phased scope, and the sponsor decides`,`Quietly extend the date`,`Drop the integration`],a:1,e:`Surface the trade-off early and let the sponsor choose.`},
+{q:`Why keep a configuration template?`,o:[`It looks professional`,`Fewer decisions, fewer errors, easier handoff`,`It replaces testing`,`It removes the customer's input`],a:1,e:`Repeatability is the speed.`}],why:`Standard first, custom by exception.`},
+{g:"Foundation",t:"Third parties set the pace",ty:"mc",br:`Your own tasks take hours. A third party's approval can take days. <b>Start the longest wait first</b> and run everything else in parallel.`,Q:[
+{q:`Day 1. A data feed needs the customer's vendor to approve it (often 2 to 5 days). First move?`,o:[`Configure branding`,`Submit the request now, then work in parallel`,`Wait for kickoff notes`,`Plan training`],a:1,e:`Longest dependency first.`},
+{q:`Day 5 of 10 and the approval is late. Best move?`,o:[`Say nothing`,`Escalate early with the go-live impact and options, such as launching part of the scope`,`Blame the vendor by email`,`Cancel`],a:1,e:`Escalate with options while there's still room.`},
+{q:`What can usually run while you wait?`,o:[`Go-live`,`Configuration, test scripts, data rules, admin training prep`,`Nothing`,`Final sign-off`],a:1,e:`Parallelize everything not blocked.`}],why:`Find the critical path, start it first, and escalate early.`},
+{g:"Foundation",t:"Right-sized data",ty:"mc",br:`Fast-track migration means loading only what the product needs: set a <b>history window</b> (for example 12 to 24 months), agree the mapping once, run <b>one full rehearsal</b>, reconcile, then the final load.`,Q:[
+{q:`The customer wants 10 years of history in a 10-day plan. Best response?`,o:[`Load it all`,`Agree a window for launch and offer older history as a later phase`,`Refuse`,`Load without checking`],a:1,e:`Protect launch, keep the door open.`},
+{q:`The rehearsal rejects 2% of rows. Next?`,o:[`Launch anyway`,`Find the cause, fix the rule, re-run, reconcile`,`Delete the rows`,`Ignore it`],a:1,e:`Rejected rows are mapping clues.`},
+{q:`Reconciliation in a fast track means…`,o:[`Counts only`,`Counts plus spot-checks of values and formats against source`,`Trusting the loader`,`Asking the customer to look`],a:1,e:`Equal counts can hide wrong values.`}],why:`Window, one mapping, one rehearsal, always reconcile.`},
+{g:"Foundation",t:"Test sequence",ty:"order",br:`A fast test plan is short but ordered: prove the connection, then the data, then the whole flow, then a failure case.`,o:["Confirm the connection receives data","Check key fields are mapped correctly","Run one end-to-end scenario with write-back","Test a failure case (missing or bad data)","Customer signs off the checklist","Launch"],perm:[3,0,5,2,4,1],why:`Connection, fields, end-to-end, failure, sign-off, launch.`},
+{g:"Foundation",t:"Minimum launch gates",ty:"multi",br:`A fast track still needs evidence of readiness. Tap the <b>4 gates</b> that must be met.`,pr:`Select the 4 launch gates.`,I:[
+{x:`Data is flowing and reconciled`,c:1,e:`Proof the data is right.`},
+{x:`One end-to-end test passed`,c:1,e:`Proof the flow works.`},
+{x:`Customer admin knows who to contact and how to escalate`,c:1,e:`Support is ready on day one.`},
+{x:`Rollback or pause plan agreed`,c:1,e:`Know what happens if launch fails.`},
+{x:`Every custom request delivered`,c:0,e:`Custom work goes through change control.`},
+{x:`Cosmetic polish finished`,c:0,e:`Track it for later.`},
+{x:`Every user fully trained`,c:0,e:`Admins first. Users can follow after launch.`}],why:`Gates are evidence: data, flow, support, and a way back.`},
+{g:"Foundation",t:"One-page handoff",ty:"mc",br:`Short projects hand off fast. A one-page <b>configuration summary</b> lets the next team support the customer without re-asking questions.`,Q:[
+{q:`What belongs on the summary?`,o:[`A thank-you note`,`Systems connected, settings chosen, contacts, test results, open items`,`Raw data files`,`Nothing`],a:1,e:`The next team needs the full picture.`},
+{q:`Open items at handoff should be…`,o:[`Hidden`,`Listed with an owner and a date`,`Left for the customer`,`Closed without checking`],a:1,e:`Visible, owned, dated.`}],why:`A clear summary prevents repeat questions.`},
+{g:"Tickets",t:"Ticket: Stalled approval",ty:"mc",br:`<b>Scenario:</b> Northside Group signed Monday. It's day 4 of 10 and the feed approval from their record-system vendor hasn't arrived. Go-live is day 10.`,Q:[
+{q:`First action?`,o:[`Wait`,`Chase the approval with the vendor contact and confirm who is blocking it`,`Move the date`,`Skip the integration`],a:1,e:`Find the real blocker.`},
+{q:`The vendor says "two more days". Best plan?`,o:[`Hope`,`Keep parallel work moving, set a decision point, and warn the sponsor of the risk and options`,`Cancel launch`,`Stop work`],a:1,e:`Plan around the delay and tell the sponsor early.`},
+{q:`Approval lands on day 8. What protects launch?`,o:[`Skip testing`,`Run the shortest test sequence, reconcile, then decide go or phased go`,`Launch untested`,`Redo discovery`],a:1,e:`Compress the steps, not the verification.`}],say:`I start the longest dependency first, keep parallel work moving, and escalate early with options.`,why:`Ticket done: approvals are the critical path.`},
+{g:"Tickets",t:"Ticket: Custom asks at kickoff",ty:"mc",br:`<b>Scenario:</b> On the kickoff call, the customer asks for a custom workflow and ten extra reports. The package is fixed at 10 days.`,Q:[
+{q:`Best response on the call?`,o:[`Say yes`,`Capture them, explain the base package, and offer a phase 2 estimate`,`Say no`,`Ignore them`],a:1,e:`Record the asks without derailing launch.`},
+{q:`The sponsor insists on one report before launch. What now?`,o:[`Build quietly`,`Log a change request with time and cost impact, and let the sponsor decide`,`Refuse`,`Add it for free`],a:1,e:`Change control gives a real choice.`},
+{q:`How do you keep the date safe?`,o:[`Cut testing`,`Launch the base scope on time and schedule the custom work after`,`Move the date`,`Work nights`],a:1,e:`Protect the launch, then deliver extras.`}],say:`I protect the launch with a fixed base package and route custom asks through change control.`,why:`Ticket done: log it, price it, phase it.`},
+{g:"Tickets",t:"Ticket: Test fails on day 9",ty:"mc",br:`<b>Scenario:</b> During the final test, new appointments don't write back to the customer's scheduler. Launch is tomorrow.`,Q:[
+{q:`First step?`,o:[`Launch anyway`,`Isolate where it fails: sent, received, or written back`,`Reinstall everything`,`Blame the scheduler vendor`],a:1,e:`Locate the failing hop first.`},
+{q:`You find a mapping field mismatch. Next?`,o:[`Guess a fix`,`Fix the mapping, re-run the end-to-end test, and record the result`,`Skip the retest`,`Hide it`],a:1,e:`Every fix gets re-verified.`},
+{q:`The fix needs the vendor and won't land until day 11. Decision?`,o:[`Launch broken`,`Tell the sponsor, offer a short delay or a phased launch without that feature`,`Say nothing`,`Cancel the contract`],a:1,e:`Evidence over hope. Give options early.`}],say:`I isolate the failing step, fix and retest, and give the sponsor clear options if the date is at risk.`,why:`Ticket done: isolate, fix, retest, communicate.`},
+{g:"Review",t:"Flashcards",ty:"fc",br:`Say the answer aloud first, then tap to flip.`,F:[
+{f:`Why can fast projects be safe?`,b:`Fixed scope, standard steps, unknowns removed before kickoff, controls kept.`},
+{f:`What do you keep in a fast track?`,b:`Data verification, an end-to-end test, a rollback plan, and support contacts.`},
+{f:`What do you shrink?`,b:`Workshops to intake plus one call, trial loads to one rehearsal, steering to written status.`},
+{f:`What do you remove?`,b:`Custom builds from the base package. They become change requests or phase 2.`},
+{f:`What's the critical path?`,b:`Usually third-party approvals. Start them on day 1.`},
+{f:`How do you size a history load?`,b:`Agree a window for launch, offer older data later.`},
+{f:`When do you escalate?`,b:`When a risk threatens the date and you can't fix it at your level, early, with options.`},
+{f:`What goes in the handoff?`,b:`Systems, settings, contacts, test results, and open items with owners and dates.`}],why:`If you can say these cold, you can explain right-sizing in any meeting.`}];
+const MOM=[
+{g:"Momentum",t:"Why projects stall",ty:"mc",br:`In most implementations, the customer's contact has another full-time job. The project is rarely their first hat. So momentum is something <b>you manage on purpose</b>. Industry terms: <b>stalled-project management</b>, <b>client engagement cadence</b>, and <b>dependency management</b> (customer tasks that block your tasks).`,Q:[
+{q:`Why do many projects stall right after kickoff?`,o:[`Customers don't care`,`The project isn't the contact's main job, and asks are often big or unclear`,`The software is too hard`,`Bad luck`],a:1,e:`Understanding this changes your approach: make acting on your ask easy.`},
+{q:`Best way to end a kickoff call?`,o:[`"Let me know when you can"`,`Agree owners, due dates, and the next touchpoint, then send a recap within 24 hours`,`Wait a week`,`Send a long manual`],a:1,e:`A recap turns a conversation into a written commitment.`},
+{q:`A big data request is overwhelming the customer. Best move?`,o:[`Resend the request`,`Break it into smaller steps with a template, an example, and an offered working session`,`Do nothing`,`Escalate immediately`],a:1,e:`Reduce effort before you escalate.`},
+{q:`Who drives project momentum?`,o:[`Only the customer`,`Shared, but the implementer drives the cadence and follow-up`,`Nobody`,`Sales`],a:1,e:`You can't control their schedule, but you control your cadence.`}],why:`Momentum is a managed process: clear next steps, owners, dates, and follow-through.`},
+{g:"Momentum",t:"Make the ask easy",ty:"multi",br:`People respond to asks that are <b>small, clear, and easy to start</b>. Vague asks sit in inboxes.`,pr:`Select everything that makes an ask easier to act on.`,I:[
+{x:`One clear ask per message`,c:1,e:`Focus gets action.`},
+{x:`A named owner and a due date`,c:1,e:`Without them, nobody owns it.`},
+{x:`A template or example`,c:1,e:`Shows exactly what "done" looks like.`},
+{x:`An effort estimate ("about 20 minutes")`,c:1,e:`Makes starting less intimidating.`},
+{x:`What the delay affects ("needed Friday to keep the go-live date")`,c:1,e:`Gives a reason to prioritize.`},
+{x:`An offer of a short working session`,c:1,e:`Lowers the barrier for big asks.`},
+{x:`"Let me know when you can!"`,c:0,e:`No owner, no date, no urgency.`},
+{x:`Six unrelated asks in one long email`,c:0,e:`Overwhelms and gets postponed.`},
+{x:`An attachment with "see attached"`,c:0,e:`Unexplained, so it's easy to ignore.`}],why:`One ask, an owner, a date, an example, an effort estimate, and the impact of delay. That's the formula.`},
+{g:"Momentum",t:"Diagnose the stall",ty:"tri",br:`Different stalls need different fixes. <b>Capacity</b>: too busy. <b>Clarity</b>: the ask isn't understood. <b>Ownership</b>: wrong or missing person or approval. <b>Priority</b>: the project isn't important to them right now. Match the cause, then match the response.`,C:["Capacity","Clarity","Ownership","Priority"],I:[
+{x:`The contact has asked "what exactly do you need?" three times.`,a:1,e:`Clarity: simplify with a template and a short walkthrough.`},
+{x:`The data export needs IT approval, and IT hasn't been looped in.`,a:2,e:`Ownership: identify and involve the right person.`},
+{x:`The contact says "swamped" on every call but is engaged when you talk.`,a:0,e:`Capacity: shrink asks and offer working sessions.`},
+{x:`The sponsor admits this isn't a priority this quarter.`,a:3,e:`Priority: agree a pause or revised plan in writing.`},
+{x:`The data file has arrived in the wrong format three times.`,a:1,e:`Clarity: provide a strict template and an example.`},
+{x:`The only admin is on leave and no backup was named.`,a:2,e:`Ownership: ask the sponsor to name a backup.`}],why:`Diagnose before you chase. Repeating the same email doesn't fix a clarity or ownership problem.`},
+{g:"Momentum",t:"The escalation ladder",ty:"order",br:`An <b>escalation ladder</b> is a planned sequence of increasingly visible steps. Each rung is calm, factual, and documented. It protects the relationship and your record.`,o:[`Recap email within 24 hours: owners, asks, due dates`,`Friendly check-in 2 days before the due date`,`Day after the due date: follow up on a second channel and offer a working session`,`Loop in the sponsor or a backup contact with a factual status`,`Send a formal at-risk notice with options and a decision date`,`Apply the pause policy and document the new status`],perm:[3,0,5,2,4,1],why:`Start light, add visibility with each step, and give a clear decision point before pausing.`},
+{g:"Momentum",t:"30-day simulation",ty:"mc",br:`<b>Scenario:</b> kickoff is done. You need the customer's data export by Day 7. Make the call at each stage.`,Q:[
+{q:`Day 0, right after kickoff. Best action?`,o:[`Wait for them to send it`,`Send a recap: the ask, owner, due date, template, and your contact`,`Call daily`,`Mark them unresponsive`],a:1,e:`Set expectations in writing immediately.`},
+{q:`Day 5: no reply. Best action?`,o:[`Escalate to their CEO`,`Friendly reminder: restate the ask, attach the template, offer a 15-minute working session`,`Say nothing until Day 7`,`Do their work silently`],a:1,e:`Reduce friction before escalating.`},
+{q:`Day 8: due date missed. Best action?`,o:[`Resend the same email`,`Call, then follow up in writing, log both attempts, and offer a working session`,`Pause the project`,`Complain internally`],a:1,e:`Switch channels and keep a written trail.`},
+{q:`Day 14: still silent. Best action?`,o:[`Keep waiting`,`Loop in the sponsor or backup contact with a neutral status and a clear ask`,`Blame the contact`,`Close the project`],a:1,e:`Visibility, not blame.`},
+{q:`Day 21: silent. Best action?`,o:[`Quietly stop work`,`Send a formal at-risk notice: impact on go-live, options, and a decision date`,`Delete the project`,`Wait another month`],a:1,e:`Give them clear choices and a deadline to decide.`},
+{q:`Day 30: no decision. Best action?`,o:[`Ignore it`,`Apply the pause policy: update the status, set restart expectations in writing, and log it`,`Go live without data`,`Invent the data`],a:1,e:`Follow the policy and record it.`}],why:`Every step is proportionate, timed, and documented. That's what keeps both the project and your record healthy.`},
+{g:"Records",t:"What goes in the record",ty:"multi",br:`Your <b>audit trail</b> is a dated, factual record of actions and communications kept in the official system of record (not personal notes). If anyone asks why a project took so long, this is your answer.`,pr:`Select what belongs in every outreach record.`,I:[
+{x:`Date and time of the attempt`,c:1,e:`Establishes the timeline.`},
+{x:`Channel (email, call, chat)`,c:1,e:`Shows you varied your approach.`},
+{x:`Who you contacted`,c:1,e:`Proves the right people were reached.`},
+{x:`What you asked for and the due date`,c:1,e:`Shows the ask was clear.`},
+{x:`Their response, or "no response"`,c:1,e:`The outcome of the attempt.`},
+{x:`The next step and its date`,c:1,e:`Shows continuity.`},
+{x:`Your opinion of the contact ("they're lazy")`,c:0,e:`Keep records factual and professional.`},
+{x:`Edits to older entries without noting the change`,c:0,e:`Never rewrite history. Add a dated correction instead.`}],why:`Date, channel, person, ask, outcome, next step. Facts only, and corrections added as new entries.`},
+{g:"Records",t:"Strong vs weak entries",ty:"mc",br:`Strong records are <b>specific, dated, and factual</b>. They let a stranger reconstruct what happened a year later.`,Q:[
+{q:`Which log entry holds up best?`,o:[`Chased client again. No luck.`,`Oct 3, 2:10 pm: Called J. Reyes (IT lead), voicemail. Emailed same day re: data export due Oct 5. Follow-up set for Oct 6.`,`Client is ignoring us.`,`Sent email.`],a:1,e:`Time, person, channel, ask, due date, and next step.`},
+{q:`Which project status wording is best?`,o:[`Delayed because client is slow`,`Delayed: awaiting customer data export (requested Sep 12, due Sep 19, 3 follow-ups logged)`,`Stuck`,`Customer problem`],a:1,e:`Specific, neutral, and evidence-backed.`},
+{q:`After a phone call where dates were agreed, what's best?`,o:[`Remember it`,`Send a same-day recap email confirming decisions, dates, and owners, and log it`,`Text a thumbs up`,`Wait for them to remember`],a:1,e:`Calls leave no record unless you create one.`}],why:`Specific beats vague, and a recap turns spoken agreements into proof.`},
+{g:"Records",t:"Documenting delay and accountability",ty:"mc",br:`Common tools: a <b>RAID log</b> (Risks, Assumptions, Issues, Dependencies), a <b>communication log</b>, and status reports that name customer dependencies and due dates. The goal isn't blame. It's a clear, shared understanding of what's blocking progress.`,Q:[
+{q:`How do you document that a delay is customer-side without sounding accusatory?`,o:[`Write "client is lazy"`,`State the dependency, the request and due dates, and the follow-ups made, in neutral language`,`Don't mention it`,`Tell their boss privately`],a:1,e:`Facts and dates speak for themselves.`},
+{q:`Where should records live?`,o:[`Personal notes only`,`The official project system, with emails linked or attached`,`Your memory`,`A private spreadsheet`],a:1,e:`If it isn't in the system of record, it's hard to prove.`},
+{q:`The customer finally responds after three weeks. What now?`,o:[`Pretend nothing happened`,`Log the response, confirm new dates in writing, update the plan, and assess the timeline impact`,`Criticize them`,`Wait`],a:1,e:`Re-establish momentum and reset expectations in writing.`},
+{q:`Should customers see status reports that show their open dependencies?`,o:[`Never`,`Yes. Regular, neutral reports keep everyone aligned and are part of your record`,`Only when angry`,`Only at the end`],a:1,e:`Transparency prevents surprises.`}],why:`Neutral language, dated facts, a system of record, and regular visible status. That's accountability without blame.`},
+{g:"Communication",t:"Write the right message",ty:"mc",br:`The best follow-ups are <b>short, specific, and helpful</b>. Escalation messages are <b>neutral and factual</b>.`,Q:[
+{q:`Best first reminder?`,o:[`"Hi, just checking in. Let me know!"`,`"Hi Sam, quick reminder: we need the user list (template attached, about 20 minutes) by Friday to keep the Oct 20 go-live. Happy to do a 15-minute working session. Does Thursday 2pm work?"`,`"This is the third time I'm asking."`,`"Please advise."`],a:1,e:`One ask, a date, the impact, and an easy offer of help.`},
+{q:`Best second attempt?`,o:[`Resend the same email`,`Call, plus a short email summarizing the ask, prior dates, and the impact`,`A long, urgent email in caps`,`Ask a colleague to ping them`],a:1,e:`Change channel and summarize the history.`},
+{q:`Best message when looping in a sponsor?`,o:[`Complain about the contact`,`A neutral, factual status: the ask, dates, impact, and a request for help unblocking it`,`CC the whole company`,`Hide it`],a:1,e:`Ask for help, don't assign blame.`}],why:`Specific, polite, and easy to act on. Tone stays neutral at every rung.`},
+{g:"Communication",t:"Escalation and pausing",ty:"mc",br:`A <b>pause (hold) policy</b> protects both sides: it frees your capacity, sets clear restart expectations, and records why the work stopped. Escalate <b>early with options</b>, not late with surprises.`,Q:[
+{q:`Who do you tell internally first when a project is at risk?`,o:[`Nobody`,`Your manager or project lead, early, with facts and proposed options`,`Only the customer`,`After it fails`],a:1,e:`No surprises internally.`},
+{q:`A formal at-risk notice should include…`,o:[`Threats`,`Impact on the date, options (revised date, hold, reduced scope), and a decision date`,`Blame`,`Only "please respond"`],a:1,e:`Clear options and a deadline to choose.`},
+{q:`Why have a pause policy?`,o:[`To punish customers`,`To reallocate capacity, set restart expectations, and record why work stopped`,`To hide delays`,`It's optional`],a:1,e:`It's fair, predictable, and documented.`},
+{q:`The customer returns after a pause. Best step?`,o:[`Restart silently`,`Re-kickoff: reconfirm goals, owners, and timeline, and update the plan`,`Skip planning`,`Refuse`],a:1,e:`Reset expectations before resuming.`}],why:`Early visibility, clear options, and documented pauses protect everyone.`},
+{g:"Communication",t:"Vocabulary and Q&A",ty:"mc",br:`Terms and an scenario-style question to practice.`,Q:[
+{q:`A RAID log tracks…`,o:[`Risks, Assumptions, Issues, Dependencies`,`Revenue and costs`,`Releases and deployments`,`Roles and permissions`],a:0,e:`A standard project-management log.`},
+{q:`A dependency is…`,o:[`A required task that must finish before another can proceed (often a customer deliverable)`,`A software bug`,`A contract`,`A meeting`],a:0,e:`Customer tasks are often your critical dependencies.`},
+{q:`An at-risk project is…`,o:[`One that's finished`,`One likely to miss its date, scope, or budget without intervention`,`A cancelled project`,`A new project`],a:1,e:`Flag early.`},
+{q:`Re-baselining means…`,o:[`Starting over`,`Formally resetting plan dates after a major change`,`Deleting tasks`,`Changing teams`],a:1,e:`Agree new dates in writing.`},
+{q:`Scenario: "What do you do when a client goes quiet?" Best answer?`,o:[`Wait`,`Diagnose why, make the ask easier, follow an escalation ladder, and document every step`,`Escalate to the CEO`,`Close the project`],a:1,e:`Diagnose, simplify, escalate in steps, and keep the record.`}],why:`Plain-language answers with a clear process are what people look for.`}];
+const HANDOFF={id:"core-handoff",g:"Process",t:"Sales handoff: promised vs signed",ty:"tri",br:`Sales made promises. Implementation delivers what was <b>signed</b>. Most scope surprises start at the handoff, so before kickoff, put the sales notes next to the signed SOW and sort every promise.<br><b>In scope</b>: it's in the SOW, so plan it. <b>Change request</b>: promised but not signed, so log it and let the sponsor decide. <b>Clarify</b>: the SOW is vague, so confirm what it means in writing before work starts.`,C:["In scope","Change request","Clarify"],I:[
+{x:`Sales notes: "Two-way sync with their CRM." SOW: "CRM integration, two-way sync, standard connector."`,a:0,e:`Signed and specific. Plan it.`},
+{x:`Sales notes: "We'll build them a custom commission report." SOW: no mention.`,a:1,e:`Promised but not signed. Log a change request and raise it with the sponsor at kickoff, not after go-live.`},
+{x:`Sales notes: "Live before their busy season." SOW: "Target go-live within 90 days of kickoff."`,a:2,e:`Busy season may start before day 90. Confirm the real date and whether the plan can hit it.`},
+{x:`Sales notes: "We'll migrate all their history." SOW: "Migration of active customer records."`,a:1,e:`The SOW covers active records only. Full history is extra work and goes through change control.`},
+{x:`Sales notes: "Admin training included." SOW: "Admin training, up to 2 sessions."`,a:0,e:`They match. Plan it.`},
+{x:`Sales notes: "They need reports for the board." SOW: "Standard reporting package."`,a:2,e:`Check whether the standard package covers the board's reports before anyone assumes it does.`}],why:`Sort every sales promise before kickoff. Signed items get planned, unsigned ones go to change control, and vague ones get clarified in writing. Then kickoff confirms the signed scope, not the sales pitch.`};
+const U=[
+{id:"core",n:"Core implementation",d:"The full process: discovery, scope, migration, testing, launch, and communication.",M:CORE},
+{id:"fast-track",n:"Fast-track unit",d:"Right-sizing a months-long implementation to days or weeks without cutting the controls.",M:FT},
+{id:"momentum",n:"Momentum unit",d:"Keeping projects moving when customers go quiet, and keeping records that prove your due diligence.",M:MOM}];
+U.forEach(u=>u.M.forEach((m,k)=>{m.id=u.id+"-"+k;m.u=u.id}));
+HANDOFF.u="core";CORE.splice(3,0,HANDOFF);
+const L=U.flatMap(u=>u.M);
+const today=()=>new Date().toISOString().slice(0,10);
+let S={v:2,xp:0,done:{},rev:{},sim:{runs:0,best:{}}};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.v==2)S=Object.assign(S,x);else{
+ /* first open: carry over progress from the three separate labs */
+ [["saasImpl","core"],["fastTrackImpl","fast-track"],["momLab","momentum"]].forEach(([k,p])=>{try{const o=JSON.parse(localStorage.getItem(k));if(o&&o.done){S.xp+=o.xp||0;Object.keys(o.done).forEach(i=>S.done[p+"-"+i]=1)}}catch(e){}});
+ localStorage.setItem(KEY,JSON.stringify(S))}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},$=id=>document.getElementById(id),A=$("app");
-let cur=0,won=false,mi=0,msc=0,sel=new Set(),pl=[],ch=[];
-function home(){const n=Object.keys(S.done).length;let h=`<div class=top><h1>SaaS Implementation Lab</h1><span class=xp>⚡ ${S.xp} XP</span></div><div class=mu>Hands-on practice for the software implementation process: planning, data migration, testing, launch, and communication. ${n} of ${M.length} missions done.</div>`;
-let last="";M.forEach((m,i)=>{if(m.g!=last){h+=`<div class=day>${m.g}</div>`;last=m.g}h+=`<div class="card les ${S.done[i]?"done":""}" onclick="openM(${i})"><div class=dot>${S.done[i]?"✓":i+1}</div><div><b>${m.t}</b></div></div>`});
-h+=`<button class=g onclick="if(confirm('Reset progress?')){S={xp:0,done:{}};save();home()}">Reset progress</button>`;A.innerHTML=h}
-function openM(i){if(i>=M.length)return home();cur=i;won=false;mi=0;msc=0;sel=new Set();pl=[];ch=[];const m=M[i];
+let cur=0,won=false,mi=0,msc=0,fi=0,miss=false,sel=new Set(),pl=[],ch=[];
+const idx=id=>L.findIndex(m=>m.id==id);
+function home(){const n=L.filter(m=>S.done[m.id]).length;let h=`<div class=top><h1>SaaS Implementation Lab</h1><span class=xp>⚡ ${S.xp} XP</span></div><div class=mu>Hands-on practice for the software implementation process: planning, data migration, testing, launch, right-sizing, stalled projects, and a full project simulation. ${n} of ${L.length} missions done.</div>`;
+const rv=L.filter(m=>S.rev[m.id]);
+h+=`<div class="card rev"><b>Review list</b><div class=mu>Missions where you missed an answer. Redo one with no misses to clear it.</div>`+(rv.length?rv.map(m=>`<div class=rr><span>${m.t}<br><span class=mu>Missed ${S.rev[m.id]}</span></span><button onclick="openM(${idx(m.id)})">Redo</button></div>`).join(""):`<p class=mu>Nothing to review yet.</p>`)+`</div>`;
+U.forEach(u=>{const d=u.M.filter(m=>S.done[m.id]).length;h+=`<div class=unit id="${u.id}"><h2>${u.n}</h2><div class=mu>${u.d} ${d} of ${u.M.length} done.</div></div>`;
+let last="";u.M.forEach((m,k)=>{if(m.g!=last){h+=`<div class=day>${m.g}</div>`;last=m.g}const i=idx(m.id);h+=`<div class="card les ${S.done[m.id]?"done":""}" onclick="openM(${i})"><div class=dot>${S.done[m.id]?"✓":k+1}</div><div><b>${m.t}</b></div></div>`})});
+const bs=Object.keys(S.sim.best).map(d=>`${d}: ${S.sim.best[d]}`).join(" · ");
+h+=`<div class=unit id="capstone"><h2>Capstone: project simulation</h2><div class=mu>A random implementation project with client and internal delays. Re-plan, communicate, and get graded. ${S.sim.runs} runs completed${bs?" · Best grades: "+bs:""}.</div></div><button onclick="sgHome()">Open the simulation</button>`;
+h+=`<button class=g onclick="if(confirm('Reset all progress?')){S={v:2,xp:0,done:{},rev:{},sim:{runs:0,best:{}}};save();home()}">Reset progress</button>`;A.innerHTML=h}
+function openM(i){if(i<0||i>=L.length)return home();cur=i;won=false;mi=0;msc=0;fi=0;miss=false;sel=new Set();pl=[];ch=[];const m=L[i];window.scrollTo(0,0);
 let h=`<button class=back onclick="home()">← Missions</button><h2>${m.t}</h2><div class=card>${m.br}</div>`;
-if(m.ty=="order")h+=`<div class=card><div class=mu>Tap the phases in the order they happen.</div><div id=pl></div><div id=ol></div><div id=fb></div></div>`;
+if(m.ty=="order")h+=`<div class=card><div class=mu>${m.hint||"Tap the steps in the order they happen."}</div><div id=pl></div><div id=ol></div><div id=fb></div></div>`;
 else if(m.ty=="multi")h+=`<div class=card><div class=mu>${m.pr}</div>${m.I.map((it,k)=>`<button class=opt id=i${k} onclick="tg(${k})">${it.x}</button>`).join("")}<button onclick="ckm()">Check</button><div id=fb></div></div>`;
 else if(m.ty=="tri")h+=`<div class=card>${m.I.map((it,k)=>`<div class=f>${it.x}<div class=cats>${m.C.map((c,j)=>`<button class=g id=c${k}_${j} onclick="tr(${k},${j})">${c}</button>`).join("")}</div></div>`).join("")}<button onclick="ckt()">Check</button><div id=fb></div></div>`;
 else h+=`<div id=mq></div>`;
-A.innerHTML=h+`<div id=win></div>`;if(m.ty=="order")ord();if(m.ty=="mc")mq()}
-function ord(){const m=M[cur];$("pl").innerHTML=pl.map((j,k)=>`<div class=pl>${k+1}. ${m.o[j]}</div>`).join("");
+A.innerHTML=h+`<div id=win></div>`;if(m.ty=="order")ord();if(m.ty=="mc")mq();if(m.ty=="fc")fcs()}
+function ord(){const m=L[cur];$("pl").innerHTML=pl.map((j,k)=>`<div class=pl>${k+1}. ${m.o[j]}</div>`).join("");
 $("ol").innerHTML=m.perm.filter(j=>!pl.includes(j)).map(j=>`<button class=opt onclick="po(${j})">${m.o[j]}</button>`).join("");if(pl.length==m.o.length)win()}
-function po(j){if(j==pl.length){pl.push(j);$("fb").innerHTML="";ord()}else $("fb").innerHTML=`<div class=fb>Not yet. What has to exist or be agreed before that step?</div>`}
+function po(j){if(j==pl.length){pl.push(j);$("fb").innerHTML="";ord()}else{miss=true;$("fb").innerHTML=`<div class=fb>Not yet. What has to happen or be agreed before that step?</div>`}}
 function tg(k){sel.has(k)?sel.delete(k):sel.add(k);$("i"+k).classList.toggle("sel")}
-function ckm(){const m=M[cur];let ok=true,o="";m.I.forEach((it,k)=>{const s=sel.has(k),c=!!it.c;if(s!=c)ok=false;o+=`<div>${s&&c?"✅ Right:":s?"❌ Shouldn't be selected:":c?"⚠ Missed:":"✓ Correctly left out:"} ${it.e}</div>`});
-$("fb").innerHTML=`<div class=fb>${o}${ok?"":"<div><b>Adjust and check again.</b></div>"}</div>`;if(ok)win()}
-function tr(k,j){ch[k]=j;M[cur].C.forEach((c,x)=>$(`c${k}_${x}`).classList.toggle("sel",x==j))}
-function ckt(){const m=M[cur];if(m.I.some((_,k)=>ch[k]==null)){$("fb").innerHTML=`<div class=fb>Pick a category for every item.</div>`;return}
+function ckm(){const m=L[cur];let ok=true,o="";m.I.forEach((it,k)=>{const s=sel.has(k),c=!!it.c;if(s!=c)ok=false;o+=`<div>${s&&c?"✅ Right:":s?"❌ Shouldn't be selected:":c?"⚠ Missed:":"✓ Correctly left out:"} ${it.e}</div>`});
+if(!ok)miss=true;$("fb").innerHTML=`<div class=fb>${o}${ok?"":"<div><b>Adjust and check again.</b></div>"}</div>`;if(ok)win()}
+function tr(k,j){ch[k]=j;L[cur].C.forEach((c,x)=>$(`c${k}_${x}`).classList.toggle("sel",x==j))}
+function ckt(){const m=L[cur];if(m.I.some((_,k)=>ch[k]==null)){$("fb").innerHTML=`<div class=fb>Pick a category for every item.</div>`;return}
 let ok=true,o="";m.I.forEach((it,k)=>{const r=ch[k]==it.a;if(!r)ok=false;o+=`<div>${r?"✅":"❌"} ${r?"":"Should be "+m.C[it.a]+". "}${it.e}</div>`});
-$("fb").innerHTML=`<div class=fb>${o}${ok?"":"<div><b>Adjust and check again.</b></div>"}</div>`;if(ok)win()}
-function mq(){const m=M[cur];if(mi>=m.Q.length){$("mq").innerHTML=`<div class=card>You got ${msc}/${m.Q.length}.</div>`;return win()}
-const q=m.Q[mi];$("mq").innerHTML=`<div class=card><h2>${q.q}</h2>${q.o.map((o,k)=>`<button class=opt onclick="mp(${k},this)">${o}</button>`).join("")}<div id=fb></div></div>`}
-function mp(k,el){const q=M[cur].Q[mi];if(document.querySelector(".opt.ok,.opt.no"))return;const ok=k==q.a;if(ok)msc++;el.classList.add(ok?"ok":"no");
+if(!ok)miss=true;$("fb").innerHTML=`<div class=fb>${o}${ok?"":"<div><b>Adjust and check again.</b></div>"}</div>`;if(ok)win()}
+function mq(){const m=L[cur];if(mi>=m.Q.length){$("mq").innerHTML=`<div class=card>You got ${msc}/${m.Q.length}.</div>`;return win()}
+const q=m.Q[mi];$("mq").innerHTML=`<div class=card><div class=mu>Question ${mi+1} of ${m.Q.length}</div><h2>${q.q}</h2>${q.o.map((o,k)=>`<button class=opt onclick="mp(${k},this)">${o}</button>`).join("")}<div id=fb></div></div>`}
+function mp(k,el){const q=L[cur].Q[mi];if(document.querySelector(".opt.ok,.opt.no"))return;const ok=k==q.a;if(ok)msc++;else miss=true;el.classList.add(ok?"ok":"no");
 if(!ok)document.querySelectorAll(".opt")[q.a].classList.add("ok");$("fb").innerHTML=`<div class=fb>${ok?"✅ Correct.":"❌ Not quite."} ${q.e}</div><button onclick="mi++;mq()">Next</button>`}
-function win(){if(won)return;won=true;const first=!S.done[cur];if(first){S.done[cur]=1;S.xp+=50}save();
-$("win").innerHTML=`<div class="card win"><b>✅ Mission complete!${first?" +50 XP":""}</b><p>${M[cur].why}</p><button onclick="openM(${cur+1})">${cur+1<M.length?"Next mission":"Back to missions"}</button></div>`;$("win").scrollIntoView({behavior:"smooth"})}
+function fcs(){const m=L[cur];if(fi>=m.F.length){$("mq").innerHTML=`<div class=card>Deck done.</div>`;return win()}const c=m.F[fi];
+$("mq").innerHTML=`<div class=card style="cursor:pointer" onclick="$('bk').hidden=false"><div class=mu>Card ${fi+1}/${m.F.length}. Answer aloud, then tap to flip.</div><h2>${c.f}</h2><div id=bk hidden><b>${c.b}</b></div></div><button onclick="fi++;fcs()">Next card</button>`}
+function win(){if(won)return;won=true;const m=L[cur],first=!S.done[m.id];if(first){S.done[m.id]=1;S.xp+=50}
+const was=!!S.rev[m.id];if(miss)S.rev[m.id]=today();else delete S.rev[m.id];save();
+const note=miss?`<div class=mu>Added to your review list. Redo it later with no misses to clear it.</div>`:was?`<div class=mu>No misses. Cleared from your review list.</div>`:"";
+$("win").innerHTML=`<div class="card win"><b>✅ Mission complete!${first?" +50 XP":""}</b><p>${m.why}</p>${m.say?`<div class=say>🎤 Say it out loud: ${m.say}</div>`:""}${note}<button onclick="openM(${cur+1})">${cur+1<L.length?"Next mission":"Back to missions"}</button></div>`;$("win").scrollIntoView({behavior:"smooth"})}
+
+/* Capstone: project simulation (ported from Scenario Generator) */
+const SPH=["Kickoff","Requirements","Configuration","Data migration","Testing and UAT","Training","Go-live","Post-launch support"],SBW=[1,2,4,3,3,1,1,4];
+const SCU=["Northfield Supply","Hillside Services","Brookline Partners","Cedar Point Group","Lakeview Works","Summit Ridge Co","Harbor Light Group","Maple Grove Associates"];
+const STY=["New system rollout","Data migration","Integration setup","System upgrade","Multi-department rollout"];
+const SN={Easy:3,Normal:5,Hard:7};
+// option: [label, schedule days, confidence, team load, scope creep, feedback]; b = index of best practice; d = suggested wording
+const SE=[
+{w:"c",p:[2,3],h:"Data files arrived late",t:"The customer’s data files were due Friday and haven’t arrived. The trial load is scheduled for next week.",o:[["Wait for the files and keep the plan as it is",10,-5,0,0,"Waiting with no decision leaves the date at risk and nobody owning the slip."],["Set a new due date and owner in writing, re-baseline the plan, and prep mappings with sample data meanwhile",3,5,8,0,"A dated owner plus parallel work limits the slip to the real delay."],["Ask the customer to hurry and keep the original dates",6,-8,10,0,"Pressure without a re-plan hides the risk. The trial load still can’t run without data."]],b:1,d:"Data files now due [date], owner: [name]. Plan re-baselined; mapping prep continues on sample data."},
+{w:"c",p:[1,2],h:"Sign-off is slow",t:"Requirements sign-off is a week overdue, and the configuration team is waiting to start.",o:[["Start configuration on the open items anyway, with no record",0,0,5,1,"Building on unsigned requirements risks rework and scope disputes."],["Escalate to the sponsor with options (sign by a set date, or accept a later go-live) and start on the settled items",3,3,4,0,"Early escalation with options keeps the decision with the sponsor while settled work continues."],["Pause everything until sign-off arrives",8,-4,-5,0,"A full pause makes the slip bigger than it needs to be."]],b:1,d:"Sign-off requested by [date]. If it slips further, go-live moves by [n] days; sponsor informed."},
+{w:"c",p:[2,3],h:"Requirement changed after approval",t:"After sign-off, the customer asks for a different approval workflow.",o:[["Build it quietly to keep them happy",4,3,10,1,"Unrecorded changes become scope creep and hide the real cost."],["Log a change request with the impact on time and effort, and let the sponsor decide: add it now with a new date, run it as a separate follow-on project, or drop it",2,2,3,0,"Change control gives the sponsor a clear choice. Approved additions get a new baseline; the rest stays out of this project."],["Say no, it’s too late",0,-10,0,0,"A flat refusal protects scope but costs trust. Offer the change-request path instead."]],b:1,d:"Change request logged: [item]. Impact: [days/effort]. Decision needed from the sponsor by [date]."},
+{w:"c",p:[4],h:"UAT testers unavailable",t:"Two of the three UAT testers are out for the next two weeks.",o:[["Shorten UAT to fit the one remaining tester",0,-6,4,0,"Cutting test coverage lowers the evidence behind the go-live decision."],["Agree replacement testers and dated sessions with the sponsor, re-baseline UAT, and run other work in parallel",5,4,5,0,"Named testers with dates, plus parallel work such as training prep, keep UAT complete."],["Move go-live back a month",25,-5,-8,0,"A big move without looking at options costs more than the slip requires."]],b:1,d:"UAT re-baselined: testers [names], sessions [dates]. Go-live impact: [n] days."},
+{w:"c",p:[2,3],h:"IT access delayed",t:"The customer’s IT team hasn’t issued system credentials, and the integration setup is blocked.",o:[["Resend the request and wait",7,-4,0,0,"Repeating a request with no owner or date rarely moves it."],["Ask the sponsor to name an IT owner and a date, log it as a risk, and build the parts that don’t need access",3,3,6,0,"An owner, a date, and parallel work keep the critical path moving."],["Use a shared test login a colleague offered",0,-8,3,0,"Working around access rules creates a bigger security and trust problem."]],b:1,d:"Risk logged: IT access. Owner: [name]. Needed by [date] to hold the integration date."},
+{w:"c",p:[5],h:"Trainees can’t attend",t:"Half of the scheduled trainees can’t attend next week’s training.",o:[["Cancel and reschedule everything",10,-3,-3,0,"Rescheduling everyone penalizes those who can attend."],["Train those who can, record it, and schedule a make-up session before go-live",1,4,5,0,"Training attendance is protected without moving the whole date."],["Go ahead and skip the missing people",0,-10,0,0,"Untrained users at go-live lead to support load and complaints."]],b:1,d:"Training held [date]; make-up session set for [date]. Attendance list attached."},
+{w:"i",p:[2,3],h:"Configuration lead pulled away",t:"Your configuration lead was moved to another project for a week.",o:[["Absorb the work with overtime",0,0,18,0,"Overtime hides the problem and raises team load and error risk."],["Tell the customer early, show the effect on the critical path, and ask management for cover or a revised date",3,2,6,0,"Early, specific communication with options protects trust."],["Say nothing and hope to catch up",6,-10,8,0,"Surprises hurt confidence far more than a small, early slip."]],b:1,d:"Resourcing gap: [n] days. Cover requested from [name]; revised date proposed: [date]."},
+{w:"i",p:[4,6],h:"Defect found in the build",t:"Testing uncovered a defect in a core workflow.",o:[["Hold UAT until every known defect is fixed",8,-2,-2,0,"Waiting for perfection blocks testing of unaffected areas."],["Fix and retest it, tell the customer the impact, and log it with an owner and a date",3,3,5,0,"Open, tracked defects with owners keep testing moving and trust intact."],["Keep it quiet until it’s fixed",0,-12,4,0,"Customers find out anyway, and hidden issues cost the most trust."]],b:1,d:"Defect [ID] logged: [summary]. Owner: [name]. Fix and retest by [date]."},
+{w:"i",p:[3,4],h:"Test environment down",t:"The test environment went down and won’t be back for two days.",o:[["Wait for it to come back",4,-3,0,0,"Idle time with no plan adds slip you could have avoided."],["Log the outage, move environment-free work forward (documents, training prep), and share the restore date",2,2,4,0,"Parallelizing and communicating limits the impact."],["Test in production to save time",0,-15,6,0,"Testing live risks real data and breaks the agreed plan."]],b:1,d:"Test environment outage [dates]. Work continues on [items]. Restore expected: [date]."},
+{w:"i",p:[3,4],h:"Load failed reconciliation",t:"The trial load doesn’t reconcile: 40 records are missing in the target.",o:[["Sign off the load; the count is close enough",0,-10,0,0,"Every load should reconcile to source before sign-off."],["Find the cause, fix the mapping, rerun and reconcile, and share the result",3,4,6,0,"Fixing the root cause makes the final load repeatable."],["Patch the missing records by hand and move on",1,-2,8,0,"Manual fixes can’t be repeated for the final load."]],b:1,d:"Load [n] reconciliation: 40 missing. Cause: [cause]. Rerun [date]; result to be shared."},
+{w:"i",p:[2,3,4],h:"Quick request accepted",t:"A team member agreed to an extra field on a call, with no record of it.",o:[["Quietly add it",2,1,8,1,"Unlogged commitments are how scope grows without anyone deciding."],["Log it as a change request with the impact, and agree that nothing is promised without change control",1,1,3,0,"Recording it and resetting the rule protects the baseline."],["Tell the customer the field is cancelled",0,-8,0,0,"Withdrawing without explanation hurts trust; use the change process."]],b:1,d:"Change request [ID]: extra field. Impact: [effort]. Decision pending with [sponsor]."},
+{w:"i",p:[5,6],h:"Documentation not ready",t:"Training guides aren’t finished, and training starts in three days.",o:[["Run training without guides",0,-6,4,0,"Users leave without reference material and support load rises."],["Prioritize the guides needed for day one, set a delivery date, and tell the customer which will follow",1,3,8,0,"Protect the essentials, and be clear about what follows and when."],["Delay training a week",7,-3,-4,0,"A full week is more than the gap requires."]],b:1,d:"Day-one guides delivered [date]; remaining guides due [date]."},
+{w:"n",h:"Scope change request",t:"The sponsor asks to add a second department to this go-live.",o:[["Add it; they’re the sponsor",12,2,15,1,"Adding scope with no impact review puts the date and quality at risk, and keeps the project open past its agreed scope."],["Estimate the impact and offer two options: add it now through an approved change order with a new date, or close this project at go-live as agreed and run the second department as a separate follow-on project",0,4,3,0,"Closing the original scope at go-live keeps the project closable. New work gets its own scope, plan, and approval instead of keeping this project open."],["Decline outright",0,-8,0,0,"Declining with no options costs trust. Offer the two paths instead."]],b:1,d:"Change request: add department [name]. Estimated impact: [days/effort]. Option A: change order, new go-live [date]. Option B: separate follow-on project; this project closes at go-live. Decision by [date]."},
+{w:"n",h:"Early go-live request",t:"The customer wants go-live two weeks earlier than planned.",o:[["Agree to make them happy",-14,3,18,0,"Agreeing before checking the critical path raises load and quality risk."],["Check the critical path and show what could fit, such as a reduced go-live scope with the rest tracked as a separate follow-on; they choose",0,5,4,0,"Options grounded in the plan let the customer decide with the facts."],["Refuse; the plan is fixed",0,-5,0,0,"A flat no ignores options the plan might allow."]],b:1,d:"Early go-live request reviewed. Option A: [reduced go-live scope, remainder as a separate follow-on]. Option B: [original date]. Decision by [date]."},
+{w:"n",h:"Budget question",t:"The customer asks whether the extra effort from these delays will change their cost.",o:[["Avoid the question until the end",0,-8,0,0,"Avoiding it lets a small question become a dispute."],["Answer plainly: what is in scope, what is a change request, the effort involved, and next steps in writing",0,4,2,0,"Clear lines between scope and changes keep the relationship honest."],["Say it’s all included",0,2,8,1,"Promising everything removes the change-control line and grows scope."]],b:1,d:"Cost summary: in-scope effort [n]; change requests [list]; decisions needed [date]."}
+];
+const sRng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const sHash=c=>[...c].reduce((h,x)=>Math.imul(h^x.charCodeAt(0),16777619)>>>0,2166136261);
+const sFd=ms=>new Date(ms).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}),sSg=x=>(x>0?"+":"")+x;
+let sDif="Normal",SG=null;
+function sgGen(code,d){const r=sRng(sHash(code)),pk=a=>a[Math.floor(r()*a.length)],n=SN[d],mu=.75+r()*.75;
+const wk=SBW.map(w=>Math.max(1,Math.round(w*mu))),st=new Date();st.setHours(12,0,0,0);st.setDate(st.getDate()+((8-st.getDay())%7||7));
+const proj={cust:pk(SCU),type:pk(STY),team:3+Math.floor(r()*7),dep:1+Math.floor(r()*6),rec:Math.round((500+r()*29500)/100)*100,wk,st:+st,tw:wk.reduce((a,b)=>a+b,0)};
+const used=new Set(),evs=[],all=SE.map((e,j)=>j);
+for(let i=0;i<n;i++){const ph=n>1?Math.round(1+i*4/(n-1)):3,k=r()<.4?"c":r()<.8?"i":"n",ok=j=>!used.has(j)&&(!SE[j].p||SE[j].p.includes(ph));
+let c=all.filter(j=>ok(j)&&SE[j].w==k);if(!c.length)c=all.filter(ok);if(!c.length)c=all.filter(j=>!used.has(j));
+const j=pk(c);used.add(j);const o=[0,1,2];for(let a=2;a>0;a--){const b=Math.floor(r()*(a+1));[o[a],o[b]]=[o[b],o[a]]}evs.push({j,ph,o})}
+return{code,d,n,proj,evs,i:0,m:{s:0,c:70,l:40,sc:0},log:[],bad:false}}
+function sgHome(){window.scrollTo(0,0);A.innerHTML=`<button class=back onclick="home()">← Missions</button><h2>Capstone: project simulation</h2><div class=mu>Random implementation projects with client and internal delays. Practice re-planning and communicating changes.</div>
+<div class=card><b>Difficulty</b><div class=chips>${Object.keys(SN).map(d=>`<button class="${d==sDif?"":"g"}" onclick="sDif='${d}';sgHome()">${d} · ${SN[d]} events</button>`).join("")}</div><div class=mu style="margin-top:8px">${sDif=="Hard"?"Hard stacks delays: an unresolved slip adds days to the next event.":"Each event offers 3 responses with realistic trade-offs."}</div>
+<div class=mu style="margin-top:12px">Scenario code (optional, replays the same project)</div><input id=cd maxlength=6 placeholder="e.g. K7Q2"></div>
+<button onclick="sgStart()">Generate project</button>`}
+function sgStart(code){code=(code||($("cd")&&$("cd").value.trim().toUpperCase())||Math.random().toString(36).slice(2,6).toUpperCase());SG=sgGen(code,sDif);sgPlan()}
+function sgPlan(){const p=SG.proj;window.scrollTo(0,0);A.innerHTML=`<button class=back onclick="sgHome()">← Simulation</button><h2>${p.cust}</h2><div class=card><b>${p.type}</b><div class=mu>Scenario code: ${SG.code} · ${SG.d}</div>
+<div class=row><span>Team size</span><b>${p.team}</b></div><div class=row><span>Departments</span><b>${p.dep}</b></div><div class=row><span>Records to migrate</span><b>${p.rec.toLocaleString("en-US")}</b></div><div class=row><span>Target go-live</span><b>${sFd(p.st+p.tw*7*864e5)}</b></div></div>
+<div class=card><b>Phase plan (${p.tw} weeks)</b>${SPH.map((n,i)=>`<div class=row><span>${n}</span><b>${p.wk[i]} wk</b></div>`).join("")}</div>
+<div class=mu>Your job: keep the plan on track as delays arrive. Choose how to respond to each event.</div><button onclick="sgRound()">Begin</button>`}
+function sgMeters(){const m=SG.m,b=v=>`<div class=bar><i style="width:${v}%"></i></div>`;
+return `<div class=mt><div class=mu>Schedule<b>${m.s>0?"+"+m.s+" days late":m.s<0?-m.s+" days early":"On time"}</b></div><div class=mu>Scope<b>${m.sc>0?"+"+m.sc+" creep":"Held"}</b></div><div class=mu>Customer confidence<b>${m.c}%</b>${b(m.c)}</div><div class=mu>Team load<b>${m.l}%</b>${b(m.l)}</div></div>`}
+function sgRound(){const v=SG.evs[SG.i],e=SE[v.j];window.scrollTo(0,0);
+A.innerHTML=`<button class=back onclick="if(confirm('Leave this run?'))sgHome()">← Simulation</button><div id=mt class=card>${sgMeters()}</div><div class=mu>Event ${SG.i+1} of ${SG.n} · Phase: ${SPH[v.ph]} · ${e.w=="c"?"Client delay":e.w=="i"?"Internal delay":"Project event"}</div><div class=card><h2>${e.h}</h2>${e.t}${v.o.map(k=>`<button class=opt onclick="sgPick(${k},this)">${e.o[k][0]}</button>`).join("")}<div id=fb></div></div>`}
+function sgPick(k,el){if(document.querySelector(".opt.ok,.opt.no"))return;const v=SG.evs[SG.i],e=SE[v.j],o=e.o[k],ok=k==e.b,m=SG.m;let s=o[1],ex="";
+if(SG.d=="Hard"&&SG.bad){s+=2;ex=`<div>⚠ Overlap: the earlier open slip adds 2 days.</div>`}
+m.s+=s;m.c=Math.max(0,Math.min(100,m.c+o[2]));m.l=Math.max(0,Math.min(100,m.l+o[3]));m.sc+=o[4];SG.bad=!ok;SG.log.push({h:e.h,l:o[0]});
+if(ok){S.xp+=20;save()}el.classList.add(ok?"ok":"no");if(!ok)document.querySelectorAll(".opt")[v.o.indexOf(e.b)].classList.add("ok");$("mt").innerHTML=sgMeters();
+$("fb").innerHTML=`<div class=fb><div>${ok?"✅ Best practice.":"⚠ Trade-off."} ${o[5]}</div>${ok?"":`<div><b>Best option:</b> ${e.o[e.b][0]}. ${e.o[e.b][5]}</div>`}${ex}<div><b>How to document it:</b> ${e.d}</div><div class=mu>Schedule ${sSg(s)} days · Confidence ${sSg(o[2])} · Load ${sSg(o[3])}</div></div><button onclick="SG.i++;SG.i<SG.n?sgRound():sgEnd()">${SG.i+1<SG.n?"Next event":"See report"}</button>`}
+function sgEnd(){const m=SG.m,p=SG.proj,pts=m.c-Math.max(0,m.s)*1.2-m.sc*8-Math.max(0,m.l-75)*.5,g=pts>=60?"A":pts>=45?"B":pts>=30?"C":"D",tg=p.st+p.tw*7*864e5,fg=tg+m.s*864e5,o="ABCD";
+S.sim.runs++;if(!S.sim.best[SG.d]||o.indexOf(g)<o.indexOf(S.sim.best[SG.d]))S.sim.best[SG.d]=g;S.xp+=({A:30,B:20,C:10,D:0})[g];save();window.scrollTo(0,0);
+const late=m.s>0?m.s+" days later than target":m.s<0?-m.s+" days earlier than target":"on target";
+const st=`Project: ${p.cust}, ${p.type.toLowerCase()}\nGo-live: ${sFd(fg)} (target was ${sFd(tg)}), ${late}\nWhat slipped: ${SG.log.map(x=>x.h).join("; ")}\nWhat we did:\n${SG.log.map(x=>"• "+x.h+": "+x.l).join("\n")}\nNew plan: go-live ${sFd(fg)}. Scope is ${m.sc>0?"up by "+m.sc+" unplanned item(s)":"held to the agreed baseline"}. Next update: [date].`;
+A.innerHTML=`<h2>Run report</h2><div class="card win"><div class=big>${g}</div><div class=mu>Scenario ${SG.code} · ${SG.d}</div>
+<div class=row><span>Go-live</span><b>${sFd(fg)}</b></div><div class=row><span>Target</span><b>${sFd(tg)}</b></div><div class=row><span>Customer confidence</span><b>${m.c}%</b></div><div class=row><span>Scope</span><b>${m.sc>0?"+"+m.sc+" creep":"Held"}</b></div><div class=row><span>Team load</span><b>${m.l}%</b></div>
+<div class=mu style="margin-top:8px">The grade weighs the go-live slip, customer confidence, scope, and team load.</div></div>
+<div class=card><b>Sample status update</b><div class=fb style="white-space:pre-wrap">${st}</div></div>
+<button onclick="sgStart()">New scenario</button><button class=g onclick="sgStart('${SG.code}')">Retry the same scenario</button><button class=g onclick="home()">Back to missions</button>`}
+
 home();
+{const h=location.hash.slice(1);if(h=="capstone-run")sgHome();else if(h&&$(h))$(h).scrollIntoView()}
 </script></body></html>

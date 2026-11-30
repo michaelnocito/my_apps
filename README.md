@@ -43,9 +43,7 @@ Or skip the dashboard and open any app directly from the menu: `index.html`
 - SNES SQL Practice: hands-on queries, one step at a time
 
 **Implementation**
-- SaaS Implementation Lab: process, migration, UAT, go-live
-- Fast-Track Implementation Lab: right-sizing a long implementation
-- Project Momentum Lab: unresponsive customers and records
+- SaaS Implementation Lab: process, migration, UAT, go-live, plus a Fast-track unit (right-sizing a long implementation), a Momentum unit (unresponsive customers and records), a review list, and a project-simulation capstone. The old Fast-Track and Project Momentum pages redirect here; originals are in `99_Archive/`
 
 **Learning**
 - Learn Faster, Remember Longer: memory science for tech learning
