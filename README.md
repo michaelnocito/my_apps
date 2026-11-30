@@ -38,9 +38,7 @@ Or skip the dashboard and open any app directly from the menu: `index.html`
 - API Practice Lab: a simulated API to send and fix requests
 
 **SQL**
-- SQL Fundamentals: core SQL: tables, SELECT, WHERE, JOINs, grouping
-- SQL Fundamentals 2: smarter filters, CASE, joins, subqueries, data checks
-- SNES SQL Practice: hands-on queries, one step at a time
+- Moved to [SQL for Analysts](https://michaelnocito.github.io/analyst-prep-kit/sql/) in the Analyst Prep Kit. SQL Fundamentals, SQL Fundamentals 2 and SNES SQL Practice are archived in `99_Archive/` (2026-11-30).
 
 **Implementation**
 - SaaS Implementation Lab: process, migration, UAT, go-live, plus a Fast-track unit (right-sizing a long implementation), a Momentum unit (unresponsive customers and records), a review list, and a project-simulation capstone. The old Fast-Track and Project Momentum pages redirect here; originals are in `99_Archive/`
@@ -54,7 +52,7 @@ Or skip the dashboard and open any app directly from the menu: `index.html`
 
 ## Notes
 
-- Retired apps are kept in `99_Archive/`. Their old links redirect to the app that took their content.
+- Retired apps are kept in `99_Archive/`. Their old links redirect to the app that took their content, or show an archived notice (SQL apps).
 
 - Progress is saved in your own browser on your own device. Your entries are not sent anywhere. Some pages load fonts or code libraries from outside services.
 - All people, companies, and data in the examples are fictional.
