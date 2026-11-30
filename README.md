@@ -41,9 +41,7 @@ Or skip the dashboard and open any app directly from the menu: `index.html`
 - Moved to [SQL for Analysts](https://michaelnocito.github.io/analyst-prep-kit/sql/) in the Analyst Prep Kit. SQL Fundamentals, SQL Fundamentals 2 and SNES SQL Practice are archived in `99_Archive/` (2026-11-30).
 
 **Implementation**
-- SaaS Implementation Lab: process, migration, UAT, go-live
-- Fast-Track Implementation Lab: right-sizing a long implementation
-- Project Momentum Lab: unresponsive customers and records
+- SaaS Implementation Lab: process, migration, UAT, go-live, plus a Fast-track unit (right-sizing a long implementation), a Momentum unit (unresponsive customers and records), a review list, and a project-simulation capstone. The old Fast-Track and Project Momentum pages redirect here; originals are in `99_Archive/`
 
 **Learning**
 - Learn Faster, Remember Longer: memory science for tech learning
