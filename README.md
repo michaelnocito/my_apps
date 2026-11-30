@@ -54,7 +54,7 @@ Or skip the dashboard and open any app directly from the menu: `index.html`
 
 ## Notes
 
-- Retired apps are kept in `99_Archive/`. Their old links redirect to the app that took their content.
+- Retired apps are kept in `99_Archive/`. Their old links redirect to the app that took their content, or show an archived notice (SQL apps).
 
 - Progress is saved in your own browser on your own device. Your entries are not sent anywhere. Some pages load fonts or code libraries from outside services.
 - All people, companies, and data in the examples are fictional.
