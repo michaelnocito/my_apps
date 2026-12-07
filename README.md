@@ -44,8 +44,7 @@ Or skip the dashboard and open any app directly from the menu: `index.html`
 - SaaS Implementation Lab: process, migration, UAT, go-live, plus a Fast-track unit (right-sizing a long implementation), a Momentum unit (unresponsive customers and records), a review list, and a project-simulation capstone. The old Fast-Track and Project Momentum pages redirect here; originals are in `99_Archive/`
 
 **Learning**
-- Learn Faster, Remember Longer: memory science for tech learning
-- Learning Science: Fundamentals: memory, attention, and retention
+- Learning Science: Fundamentals: memory, attention, retention, and applying it to tech (includes Learn Faster, Remember Longer)
 - Anticipation Lab: anticipation, avoidance, and practical tools
 - Study Dashboard: tracks what you studied last and schedules each review automatically using spaced repetition, a method backed by learning science. Import apps from the library or add your own, including outside apps and sites
 - Five Rings: Musashi's strategy for daily life

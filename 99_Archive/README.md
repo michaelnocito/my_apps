@@ -10,8 +10,9 @@ Retired apps, kept as they were on the day they were archived. The old links sti
 | fast-track-implementation-lab.html (Fast-Track Implementation Lab) | 2026-11-30 | saas-implementation-lab.html, Fast-track unit | redirects to saas-implementation-lab.html#fast-track |
 | project-momentum-lab.html (Project Momentum Lab) | 2026-11-30 | saas-implementation-lab.html, Momentum unit | redirects to saas-implementation-lab.html#momentum |
 | saas-implementation-lab_v01.html (SaaS Implementation Lab before the merge) | 2026-11-30 | saas-implementation-lab.html v02 | not linked |
+| memory-course.html (Learn Faster, Remember Longer) | 2026-12-07 | learning-science-fundamentals.html, Part 5 (chunking, learning code, tech flashcards) | redirects to learning-science-fundamentals.html |
 
-Saved progress in the archived API and JSON apps (browser keys apiScn, endpDD, arrDD) is not carried into the merged units. Progress in the old implementation labs (saasImpl, fastTrackImpl, momLab) is copied into the merged Lab on first open.
+Saved progress in the archived API and JSON apps (browser keys apiScn, endpDD, arrDD) is not carried into the merged units. Progress in the old implementation labs (saasImpl, fastTrackImpl, momLab) is copied into the merged Lab on first open. Progress in Learn Faster (memC) is copied into Learning Science (lsFund) on first open; only its last three lessons carry over, because the first three are covered by existing Learning Science lessons.
 
 Merges decided in the 2026-11-30 App Trim Review (v03).
 
