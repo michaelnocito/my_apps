@@ -124,9 +124,37 @@ q:[{q:"How should you organize reviews across many topics?",o:["A separate sched
 ["Dopamine and learning","Linked to reward and prediction errors that drive learning updates."],
 ["The fluency illusion","Familiar material feels known, but familiarity is not recall."],
 ["One-queue rule","Keep every item in one list with a next-review date, and do what's due today before adding new material."],
-["Drop or reset?","Effortless recall: push the next review out. A miss: back to a short interval."]]}
+["Drop or reset?","Effortless recall: push the next review out. A miss: back to a short interval."]]},
+{d:"Part 5 · Applying it to tech",t:"Chunking, analogy and the Feynman test",s:[
+["Chunking","Working memory holds only a few items at once. <b>Chunking</b> groups details into one unit. A beginner sees <code>SELECT, FROM, WHERE, GROUP BY, ORDER BY</code> as five separate things; an expert sees one pattern: <i>choose, from where, filter, group, sort</i>."],
+["Elaboration and analogy","Connect new ideas to what you already know. An API is a waiter. A JOIN is matching rows like a VLOOKUP. A Python dict is a JSON object. The more links, the more ways to retrieve it."],
+["The Feynman test","Explain the concept out loud as if to a new coworker, in plain words. Wherever you stumble or use jargon, you've found the gap. Go back, fix it, explain again."]],
+q:[{q:"Chunking means…",o:["Memorizing faster","Grouping details into a single meaningful unit","Skipping details","Taking breaks"],a:1,e:"Groups reduce load on working memory."},
+{q:"'A Python dict is like JSON' is an example of…",o:["Cramming","Analogy / elaboration","Rote repetition","Interference"],a:1,e:"Linking new to known ideas."},
+{q:"Where you stumble while explaining is…",o:["Proof you're bad at it","A gap to fix","Irrelevant","A sign to stop"],a:1,e:"Stumbles pinpoint what to study."}]},
+{d:"Part 5 · Applying it to tech",t:"Learning code that sticks",s:[
+["Type it, don't paste it","Typing code yourself forces retrieval and attention. Copy-pasting skips both. Also <b>predict the output</b> before running anything. Being wrong is useful."],
+["Interleave","Mix topics in a session (a SQL query, then a Python loop, then an API call) rather than 90 minutes of one thing. It feels harder, but it improves your ability to choose the right tool."],
+["Error journal","Keep a running list: <i>error → cause → fix</i>. Example: <code>401</code> → missing key → add the Authorization header. Reviewing your own mistakes is the best card deck you'll ever have."],
+["Build small, then bigger","Use each new concept in a tiny project within 24 hours: clean a CSV, call a public API, write a query on your own data. Use beats passive study."]],
+q:[{q:"Before running code you wrote, you should…",o:["Just run it","Predict what it will do","Copy from tutorial","Delete it"],a:1,e:"Prediction creates a useful error signal."},
+{q:"Interleaving means…",o:["Studying one topic for hours","Mixing related topics in one session","Never reviewing","Studying at night only"],a:1,e:"Mixing builds discrimination between concepts."},
+{q:"An error journal entry is…",o:["error → cause → fix","date → mood","tool → price","name → email"],a:0,e:"It becomes a personal review deck."}]},
+{d:"Part 5 · Applying it to tech",t:"Tech flashcards (SQL, API, Python)",fc:[
+["SQL: order of a query as written","SELECT, FROM, JOIN, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT."],
+["SQL: WHERE vs HAVING","WHERE filters rows before grouping; HAVING filters groups after aggregation."],
+["SQL: INNER vs LEFT JOIN","INNER keeps only matches. LEFT keeps every left-table row, with NULLs where there's no match."],
+["SQL: how do you find duplicates?","GROUP BY the column, HAVING COUNT(*) > 1."],
+["API: 401 vs 403","401: not authenticated. 403: authenticated but not allowed."],
+["API: GET vs POST","GET reads data; POST sends a body to create something."],
+["Python: list vs dict","List: ordered items by position. Dict: key → value pairs, like JSON objects."],
+["Python: list comprehension","[x*2 for x in nums if x > 0] builds a new list in one line."],
+["Python: what does a for loop do?","Runs a block once for each item in a sequence."],
+["Learning: the 4-step daily loop","1) Blank-page recall of yesterday. 2) Learn one new thing by typing it. 3) Use it in something small. 4) Add 3 cards and one error-journal line."]]}
 ];
 let S={xp:0,done:{}};try{S=JSON.parse(localStorage.getItem(KEY))||S}catch(e){}
+/* Learn Faster, Remember Longer merged in 2026-12-07: copy its saved progress once (its lessons 4, 5, 6 are now lessons 13, 14, 15 here). */
+try{if(!S.mc){const o=JSON.parse(localStorage.getItem("memC")||"null");S.mc=1;if(o&&o.done){const m={3:12,4:13,5:14};for(const k in m){if(o.done[k]!=null)S.done[m[k]]=Math.max(S.done[m[k]]||0,o.done[k])}S.xp=(S.xp||0)+(o.xp||0)}localStorage.setItem(KEY,JSON.stringify(S))}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=document.getElementById("app");
 function home(){let h=`<div class=top><h1>${TITLE}</h1><span class=xp>⚡ ${S.xp} XP</span></div><div class=mu>${SUB}</div>`;
