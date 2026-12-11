@@ -45,7 +45,7 @@ Or skip the dashboard and open any app directly from the menu: `index.html`
 
 **Learning**
 - Learning Science: Fundamentals: memory, attention, retention, and applying it to tech (includes Learn Faster, Remember Longer)
-- Anticipation Lab: anticipation, avoidance, and practical tools
+- Rewire Lab (was Anticipation Lab): anxiety, avoidance, and practical tools
 - Study Dashboard: tracks what you studied last and schedules each review automatically using spaced repetition, a method backed by learning science. Import apps from the library or add your own, including outside apps and sites
 - Five Rings: Musashi's strategy for daily life
 
@@ -55,7 +55,7 @@ Or skip the dashboard and open any app directly from the menu: `index.html`
 
 - Progress is saved in your own browser on your own device. Your entries are not sent anywhere. Some pages load fonts or code libraries from outside services.
 - All people, companies, and data in the examples are fictional.
-- The Anticipation Lab and Learning Science apps are educational only, not medical or therapy advice.
+- The Rewire Lab and Learning Science apps are educational only, not medical or therapy advice.
 
 ## License
 
