@@ -1,17 +1,26 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light"><head><meta charset="utf-8">
 <!--
-File: breath-lab.html
+File: breath-lab.html (web copy of breath-lab_v1.9.1)
 Art: Open Peeps by Pablo Stanley (CC0)
 Changelog:
-1.4.0 - Color picker open by default; one-time "New here?" color tip (shared key candy.hint.v1). Closes when a breathing session starts.
-1.3.0 - Restore a backup on My data. Web copy leaves out the unused voice clips.
+1.9.1 - Restore a backup on My data (brought over from the web copy). Same file now goes to the claude.ai artifact and to my_apps on GitHub Pages; the web copy leaves out the unused voice clips.
+1.9.0 - "Pick a session" card removed from the top of Home. Presets (Night 20 min, Night 45 min and your own) moved to a collapsed Presets row under Make it yours. Exercise is now the first thing on Home.
+1.5.8 - Chakra session screen: In/Hold/Out chips removed, shorter Breathe in/out box, ball back at full size with a small helper figure in the corner (it no longer covers the text). New view button in the top bar cycles Ball + helper, Ball only, Person only. Home has the same choice plus helper side (left or right). Darker ball edge and stronger pulse. Rings are smooth.
+1.5.1 - Chakra option sits right under the exercise and length (Off, One, All seven) and works with every program. Dark screen is a switch there too. Sound has its own page. On the breathing screen the chakra name is large, with a seated figure that glows where the chakra is, in the chakra color, plus seed sound, a calm cue and a short phrase. Chakra guide gets a How to practice card and seed sounds.
+1.5.0 - Chakra works with every breathing program: a Chakra setting in Sound (Off, One chakra, All seven). The symbol shows in the ball, the tone plays, and the screen background takes the chakra color, growing in from a corner. Home menus regrouped: Pick a session, Pacing, Sound, Ball and screen, More.
+1.4.1 - Your sessions, presets, focus words, chakra settings and options are also saved with the artifact (db), so new versions no longer reset them. Local data is copied up the first time.
+1.4.0 - Chakra meditation: each of seven chakras on its own or all seven, with a symbol in the ball and a soft tone (396 to 963 Hz). Framed as relaxation, not healing. Clearer breath stages: a progress ring around the ball and an In / Hold / Out strip. Colors strip open by default with a one-time tip. Skip link, breadcrumb, footer.
+1.3.0 - Focus words: a phrase inside the breathing ball that pulses with it. Built-in phrases and your own.
+1.2.2 - One clear sound per phase in every pack: two notes rising = breathe in, two notes falling = breathe out, one long note = hold. No counting ticks. Hold end is marked by the next breath sound.
+1.2.1 - Breath cue sound picker: Soft gong (new default), Soft bass beat, Singing bowl, Classic chimes. Softer counting tick.
 1.2.0 - Clearer exercise names. Exercise picker with pictures. A page per exercise (rhythm picture, how to,
 benefits, care). Step-by-step cards. Restyled session screen. Original SVG art.
 1.1.0 - Saves every session and hold (breath_lab.sessions.v1). Stats screen, My data (export, delete),
 SQL on your sessions (sql.js). Candy kit: palette button on every screen, 9 colors, shared key candy.theme.v1.
 --><title>breath_lab</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:search" content="Breath Lab: breathing exercises with breath-hold programs, audio cues, chakra meditation with tones, stats, SQL on your sessions and a research library. By Michael Nocito.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Nunito:wght@600;700;800&family=Cousine:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -96,6 +105,11 @@ details.card .body p{margin:8px 0}
 #orb{width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--fa),var(--fb) 60%,var(--fc));box-shadow:0 10px 26px color-mix(in srgb,var(--fb) 40%,transparent);transform:scale(.45);position:relative}
 #orb::after{content:"";position:absolute;left:14%;right:14%;top:6%;height:36%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0))}
 #orb.hd{opacity:.7}
+.stage>#orb,.stage>#fw{grid-area:1/1}
+#fw{position:relative;z-index:1;width:150px;text-align:center;font-family:var(--round);font-size:22px;line-height:1.2;color:var(--fink);text-shadow:0 1px 6px color-mix(in srgb,var(--fc) 70%,transparent);overflow-wrap:anywhere;pointer-events:none}
+#fw.long{font-size:18px}
+html[data-flavor="matrix"] #fw,html[data-flavor="tangerine"] #fw,html[data-flavor="lime"] #fw{text-shadow:none}
+html.dk #vRun #fw{color:#6a7088;text-shadow:none}
 .center{text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}
 #ct{font-family:var(--round);font-size:56px;line-height:1.1;min-height:62px;color:var(--tdeep)}
 .badge{width:76px;height:76px;border-radius:50%;margin:8px auto;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));box-shadow:0 5px 12px color-mix(in srgb,var(--fb) 35%,transparent)}
@@ -230,39 +244,103 @@ ol.seq,ul.seq{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:
 .phead{display:flex;align-items:center;justify-content:center;gap:8px}.phead .art{width:36px;height:36px}
 html.dk #vRun .phase{background:none;box-shadow:none}
 html.dk #vRun #pi,html.dk #vRun .hchip{visibility:hidden}
-/* candy color tip v1: first-visit callout under the open palette strip */
-.palhint{position:relative;display:flex;align-items:center;gap:10px;margin:8px 16px 6px;padding:8px 8px 8px 12px;border-radius:14px;background:var(--warm);color:var(--warm-ink);font-size:13px;font-weight:700;line-height:1.35}
-.palhint::before{content:"";position:absolute;top:-5px;left:24px;width:12px;height:12px;background:var(--warm);transform:rotate(45deg);border-radius:2px}
-.palhint>span{flex:1;min-width:0;position:relative}
-.palhint button{flex:none;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer;box-shadow:0 1px 3px rgba(20,50,80,.12);position:relative}
+
+/* v1.4.0 stage visuals, chakra, site musts */
+.skip{position:absolute;left:-9999px;top:0}
+.skip:focus{position:static;display:block;margin:8px 16px;padding:12px 14px;border-radius:999px;background:var(--card);color:var(--tdeep);font-weight:800;text-decoration:none;box-shadow:var(--shadow)}
+.crumb{display:flex;align-items:center;min-height:44px;padding:0 16px;font-size:13px;font-weight:800;color:var(--muted)}
+.crumb a{display:inline-flex;align-items:center;min-height:44px;color:var(--tdeep);text-decoration:none;margin-right:6px}
+footer.foot{display:flex;flex-direction:column;gap:2px;padding:4px 0 8px}
+footer.foot nav a{display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:800;color:var(--tdeep)}
+.palhint{display:flex;align-items:center;gap:10px;margin:0 16px 4px}
+.palhint span{flex:1}
+.palhint .pill{background:#fff;color:#203040}
+#vRun .stage{height:264px}
+.stage>.ring{grid-area:1/1;width:256px;height:256px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:2.6;stroke-linecap:round}
+.ring .rb{stroke:var(--pe)}
+.ring .rf{stroke:var(--fb);stroke-dasharray:100;stroke-dashoffset:100}
+.ring.h .rb{stroke-dasharray:1.2 2.4;stroke:var(--pcur)}
+.ring.h .rf{stroke:var(--pcur)}
+.stg{display:flex;justify-content:center;gap:6px}
+.stg span{display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:999px;background:var(--chipbg);color:var(--muted);font-size:13px;font-weight:800}
+.stg span[data-on="1"]{background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));color:var(--fink);box-shadow:0 3px 8px color-mix(in srgb,var(--fb) 35%,transparent)}
+#vRun .phase h1{font-size:30px}
+html.dk #vRun .ring,html.dk #vRun .stg{visibility:hidden}
+html.ckon #orb{background:radial-gradient(circle at 38% 32%,color-mix(in srgb,var(--ck) 30%,#fff),var(--ck) 46%,color-mix(in srgb,var(--ck) 46%,#000) 100%)}
+html.ckon #orb::after{background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,0))}
+#fw.sym{width:auto}
+#fw svg{display:block;width:118px;height:118px;margin:auto}
+html.dk #vRun #fw.sym{display:none}
+.cksym{width:44px;height:44px;flex:none;display:block}
+.xrow .pill{min-height:44px}
+.xrow .pvb{width:44px;height:44px}
+/* v1.5.0 chakra background, menu groups */
+.app{position:relative;z-index:1}
+#ckBg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#ckBg i{position:absolute;display:block;width:260vmax;height:260vmax;left:calc(var(--x) - 130vmax);top:calc(var(--y) - 130vmax);border-radius:50%;background:radial-gradient(circle,var(--c) 0,var(--c) 35%,transparent 70%);opacity:.26;transform:scale(.02);animation:ckgrow 3s ease-out forwards}
+@keyframes ckgrow{to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#ckBg i{transform:scale(1)}}
+html.dk #ckBg{display:none}
+
+.grp{margin:8px 4px 0;font-family:var(--round);font-weight:400;font-size:17px;color:var(--tdeep)}
+.card .grp{margin:0 0 2px}
+.linkb{border:0;background:none;padding:0;color:var(--tdeep);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;min-height:44px}
+@property --ck{syntax:"<color>";inherits:true;initial-value:#2b8a3e}
+.ckcard{position:absolute;right:0;bottom:2px;z-index:3;width:56px;padding:4px 3px 3px;border-radius:18px;background:var(--card);box-shadow:0 3px 10px rgba(0,0,0,.14)}
+#ckBody circle,#ckBody path{transition:fill 1.6s ease,opacity 1.6s ease,cy 1.6s ease,stroke 1.6s ease}
+.cksym svg,#fw.sym svg{animation:ckin 1.8s ease both}
+@keyframes ckin{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
+html.ckon #pgn{flex-direction:column;justify-content:center;height:auto;min-height:34px;padding:6px 16px;font-size:19px;font-family:var(--round);font-weight:400;text-align:center;white-space:normal;line-height:1.2}
+#tnBtn{display:none}html.ckon #tnBtn{display:inline-flex}
+#tnBtn[aria-pressed="false"] .w{display:none}
+.ckfig{flex:none}.ckfig svg{width:100%;height:auto;display:block}
+.ckaura{transform-box:fill-box;transform-origin:center}
+#ckPr{transform:rotate(-90deg);transform-origin:50px 50px;transform-box:view-box}
+html.dk #ckCard{display:none}
+#vRun .top{gap:6px}
+#ckViewB{display:none}html.ckon #ckViewB{display:inline-flex}
+.runrow{position:relative}
+.runrow.vb .ckcard{display:none!important}
+.runrow.flip .ckcard{right:auto;left:0}
+.runrow.vp .stage{display:none}
+.runrow.vp .ckcard{position:static;width:210px;margin:0 auto;padding:10px 8px 8px;border-radius:30px}
+#vRun .phase{padding:6px 12px}
+#vRun #ct{line-height:1;min-height:56px}
+#sndBody{padding:14px 16px}
 [hidden]{display:none!important}
 </style></head><body>
+<a class="skip" href="#" onclick="skipTo(event)">Skip to content</a>
+<div id="ckBg" aria-hidden="true"></div>
 <div class="app">
 
 <section class="view on" id="vHome">
- <header class="top"><span class="brand">breath_lab</span><button class="xbtn pal" aria-label="Colors" aria-expanded="false" aria-controls="palette" onclick="palT()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.9-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button><button class="pill" onclick="show('vStats')">Stats</button></header>
+ <nav class="crumb" aria-label="Breadcrumb"><a href="https://michaelnocito.github.io/" target="_blank" rel="noopener">&lsaquo; Michael Nocito</a> / breath_lab</nav>
+ <header class="top"><h1 class="brand" tabindex="-1">breath_lab</h1><button class="xbtn pal" aria-label="Colors" aria-expanded="false" aria-controls="palette" onclick="palT()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.9-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button><button class="pill" onclick="show('vStats')">Stats</button></header>
  <main>
-  <div class="card pad">
-   <div class="label">Presets</div>
-   <div class="chips" id="prs"></div>
-   <div id="prSave" hidden class="field">
-    <label class="label" for="prName">Name this preset</label>
-    <div class="row"><input id="prName" type="text" maxlength="30" placeholder="Like: Lunch reset"><button class="pill" onclick="prAdd()">Save</button></div>
-    <div class="chips" id="prMine"></div>
-   </div>
-  </div>
   <div class="card pad">
    <div class="label">Exercise</div>
    <div class="ptiles" id="pgT" role="group" aria-label="Exercise"></div>
    <div class="label">Length (minutes)</div>
    <div class="chips" id="minT" role="group" aria-label="Session length"></div>
+   <div class="label">Chakra meditation</div><div id="ckHm" class="col"></div>
+   <div id="scHm" class="col"></div>
    <div class="tiles3" aria-label="Session summary">
     <div class="stat"><b id="sLen">0</b><span>Minutes</span></div>
     <div class="stat"><b id="sRnd">0</b><span id="sRndL">Rounds</span></div>
     <div class="stat"><b id="sHold">none</b><span>Longest hold</span></div>
    </div>
   </div>
-  <details class="card" id="dHold"><summary><span class="kbt">Holds and pacing<span class="meta" id="sumHold"></span></span></summary><div class="body col">
+  <h2 class="grp">Make it yours</h2>
+ <details class="card" id="dPr"><summary><span class="kbt">Presets<span class="meta" id="sumPr"></span></span></summary><div class="body col">
+   <div class="chips" id="prs" role="group" aria-label="Presets"></div>
+   <div id="prSave" hidden class="field">
+    <label class="label" for="prName">Name this preset</label>
+    <div class="row"><input id="prName" type="text" maxlength="30" placeholder="Like: Lunch reset"><button class="pill" onclick="prAdd()">Save</button></div>
+    <div class="chips" id="prMine"></div>
+   </div>
+ </div></details>
+ <details class="card" id="dHold"><summary><span class="kbt">Pacing<span class="meta" id="sumHold"></span></span></summary><div class="body col">
    <div id="hf" class="col">
     <div class="field" id="qf"><label class="label" for="nb">Quick breaths per round (5 to 30)</label><input id="nb" type="number" inputmode="numeric" min="5" max="30" onchange="upd()"></div>
     <div class="field"><label class="label" for="h0">First hold (seconds)</label><input id="h0" type="number" inputmode="numeric" min="10" max="180" onchange="upd()"></div>
@@ -273,41 +351,56 @@ html.dk #vRun #pi,html.dk #vRun .hchip{visibility:hidden}
    <div class="field" id="bf"><label class="label" for="bt">Seconds per count</label><input id="bt" type="number" inputmode="numeric" min="2" max="10" onchange="upd()"></div>
    <div class="sum" id="noHold">This program uses fixed timing. Nothing to set here.</div>
   </div></details>
-  <details class="card" id="dSnd"><summary><span class="kbt">Sound<span class="meta" id="sumSnd"></span></span></summary><div class="body col">
+  <div class="card raised"><button class="rowbtn press" onclick="show('vSound')"><span class="rowtext"><span>Sound</span><small id="sumSnd"></small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div id="sndBody" class="card col">
+   <div class="label">Breath cue sound</div>
+   <div class="sgrid" id="csT"></div>
+   <div class="sum">Same rule in every sound: two notes rising = breathe in. Two notes falling = breathe out. One long note = hold. Soft bass beat is fullest with headphones.</div>
    <div class="label">Background</div>
    <div class="sgrid" id="bdT"></div>
    <div class="sum" id="bdn"></div>
    <div class="label">Extras</div>
    <div id="exT" class="col"></div>
    <div class="sum">Tap the play button to hear 5 seconds. Headphones help with circling and alternate nostril cues. Everything except the breath swell keeps playing when the screen locks.</div>
-  </div></details>
-  <details class="card" id="dVoice"><summary><span class="kbt">Screen<span class="meta" id="sumVoice"></span></span></summary><div class="body col">
+  </div>
+  <details class="card" id="dVoice"><summary><span class="kbt">Ball and screen<span class="meta" id="sumVoice"></span></span></summary><div class="body col">
+   <span id="sumFocus" hidden></span>
+   <div class="label">Focus words</div>
+   <div class="sum">The phrase sits inside the breathing ball and pulses with it.</div>
+   <div class="chips" id="fxT" role="group" aria-label="Focus words"></div>
+   <label class="label" for="fxNew">Write your own</label>
+   <div class="row"><input id="fxNew" type="text" maxlength="40" placeholder="Like: One breath at a time" onkeydown="if(event.key=='Enter')fxAdd()"><button class="pill" onclick="fxAdd()">Add</button></div>
+   <div class="chips" id="fxMine"></div>
    <div class="field" hidden><label class="label" for="au">Audio</label>
     <select id="au" onchange="upd()"><option value="n">Spoken counts + tones</option><option value="w">Spoken cues only</option><option value="t">Tones and ticks, no voice</option></select></div>
-   <div class="field"><label class="label" for="sc">Screen while running</label>
-    <select id="sc" onchange="upd()"><option value="v">Show visuals</option><option value="d">Dark (dim text, audio-led)</option></select></div>
+   
    <div class="sum">No sound? Check the volume and the ringer switch.</div>
   </div></details>
   <div hidden>
+   <input id="fx" type="text">
    <select id="pg"><option value="ramp"></option><option value="slow"></option><option value="power"></option><option value="box"></option><option value="sigh"></option><option value="nadi"></option><option value="478"></option><option value="steady"></option></select>
-   <select id="min"><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option></select>
+   <select id="min"><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option><option>45</option></select>
    <select id="bd"><option value="off"></option><option value="pink"></option><option value="brown"></option><option value="rain"></option><option value="pad"></option><option value="auto"></option></select>
    <select id="ev"><option value="off"></option><option value="on"></option></select>
    <select id="orbit"><option value="on"></option><option value="off"></option></select>
    <select id="sw"><option value="off"></option><option value="on"></option></select>
    <select id="g40"><option value="off"></option><option value="on"></option></select>
+   <select id="cs"><option value="gong"></option><option value="beat"></option><option value="bowl"></option><option value="classic"></option></select>
+   <select id="sc"><option value="v"></option><option value="d"></option></select>
   </div>
-  <div class="warmnote">Sit or lie down. Never practice in water, while driving, or standing. Tingling is common; cramping hands or strong dizziness means stop and breathe normally. Safety details are in Notes.</div>
-  <div class="card raised"><button class="rowbtn press" aria-expanded="false" aria-controls="moreB" onclick="rowT(this)"><span class="rowicon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span><span class="rowtext"><span>More</span><small id="sumMore">Stats, my data, SQL, library, notes</small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  <div class="warmnote">Sit or lie down. Never practice in water, while driving, or standing. Stop if your hands cramp or you feel strong dizziness. <button class="linkb" onclick="show('vNotes')">Safety notes</button></div>
+  <div class="card raised"><button class="rowbtn press" aria-expanded="false" aria-controls="moreB" onclick="rowT(this)"><span class="rowicon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span><span class="rowtext"><span>More</span><small id="sumMore">Chakra guide, stats, my data, SQL, library, notes</small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
    <div class="rowbody" id="moreB" hidden><div class="grid2">
+    <button class="tilebtn" onclick="show('vChakra')"><b>Chakra guide</b><span>Each chakra and its tone</span></button>
     <button class="tilebtn" onclick="show('vStats')"><b>Stats</b><span>Streaks and holds</span></button>
     <button class="tilebtn" onclick="show('vData')"><b>My data</b><span>Export or delete</span></button>
     <button class="tilebtn" onclick="show('vSql')"><b>SQL</b><span>Query your sessions</span></button>
     <button class="tilebtn" onclick="show('vLib');kb()"><b>Library</b><span>Research notes</span></button>
     <button class="tilebtn" onclick="show('vNotes')"><b>Notes</b><span>Safety</span></button>
    </div></div></div>
-  <div class="card raised"><button class="rowbtn press" aria-expanded="false" aria-controls="aboutB" onclick="rowT(this)"><span class="rowicon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><span class="rowtext"><span>About</span><small>Version 1.2.0, data, art credit</small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-   <div class="rowbody" id="aboutB" hidden><p class="ver">Version 1.4.0. Sessions are saved only in this browser. SQL runs on SQLite (sql.js). Art: Open Peeps by Pablo Stanley (CC0). Educational only, not medical advice.</p></div></div>
+  <div class="card raised"><button class="rowbtn press" aria-expanded="false" aria-controls="aboutB" onclick="rowT(this)"><span class="rowicon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><span class="rowtext"><span>About</span><small>Version 1.5.8, data, art credit</small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+   <div class="rowbody" id="aboutB" hidden><p class="ver">Version 1.9.1. No tracking. Sessions are saved in this browser and, when you are signed in, also with this artifact. SQL runs on SQLite (sql.js). Art: Open Peeps by Pablo Stanley (CC0). Educational only, not medical advice.</p><p class="ver" id="syNote">Saved in this browser only.</p></div></div>
+   <footer class="foot"><nav aria-label="Site"><a href="https://michaelnocito.github.io/" target="_blank" rel="noopener">Home</a></nav><p class="ver">Free to use. Names and data are fictional. &copy; 2026 Michael Nocito &middot; v1.9.1</p></footer>
  </main>
  <div class="dock"><button class="soft" id="tstB" onclick="tstOrStop()">Test audio</button><button class="go gloss" onclick="go()">Start</button></div>
 </section>
@@ -325,14 +418,28 @@ html.dk #vRun #pi,html.dk #vRun .hchip{visibility:hidden}
 </section>
 
 <section class="view" id="vRun">
- <header class="top"><button class="xbtn" aria-label="Quit session" onclick="stop()"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button><span class="mini" style="flex:1" aria-hidden="true"><i id="bar" style="width:0%"></i></span><span class="label" id="rl"></span><button class="xbtn" id="tipBtn" aria-label="Show tips" aria-pressed="false" onclick="tipT()">i</button><button class="xbtn pal" aria-label="Colors" aria-expanded="false" aria-controls="palette" onclick="palT()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.9-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button></header>
+ <header class="top"><button class="xbtn" aria-label="Quit session" onclick="stop()"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button><span class="mini" style="flex:1" aria-hidden="true"><i id="bar" style="width:0%"></i></span><span class="label" id="rl"></span><button class="xbtn" id="tnBtn" aria-label="Chakra tone" aria-pressed="true" onclick="ckTn()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button><button class="xbtn" id="ckViewB" aria-label="Change view" onclick="ckView()"></button><button class="xbtn" id="tipBtn" aria-label="Show tips" aria-pressed="false" onclick="tipT()">i</button><button class="xbtn pal" aria-label="Colors" aria-expanded="false" aria-controls="palette" onclick="palT()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.9-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button></header>
  <main>
   <div class="center"><span class="hchip" id="pgn"></span></div>
-  <div class="stage"><div id="orb"></div></div>
+  
+  <div class="runrow" id="runrow"><div class="stage"><svg class="ring" id="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="rb" cx="50" cy="50" r="47"/><circle class="rf" id="rf" cx="50" cy="50" r="47" pathLength="100"/></svg><div id="orb"></div><div id="fw"></div></div></div>
   <div class="card center phase"><div class="phead"><span id="pi" aria-hidden="true"></span><h1 id="pn"></h1></div><div id="ct"></div><div class="label" id="pc"></div></div>
+  <div class="card ckcard" id="ckCard" hidden aria-label="Where the current chakra is"><div class="ckfig"><svg id="ckBody" viewBox="0 0 100 130" role="img" aria-label="Seated figure with the current chakra glowing"><defs><radialGradient id="ckGl"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".4" id="ckGs" stop-color="#2b8a3e" stop-opacity=".9"/><stop offset="1" id="ckGe" stop-color="#2b8a3e" stop-opacity="0"/></radialGradient></defs><ellipse cx="50" cy="121" rx="40" ry="7" style="fill:color-mix(in srgb,var(--muted) 26%,#fff);stroke:var(--muted);stroke-width:1" opacity=".7"/><path d="M50 60C34 60 26 72 24 92C20 100 22 110 30 112C42 115 58 115 70 112C78 110 80 100 76 92C74 72 66 60 50 60Z" style="fill:color-mix(in srgb,var(--muted) 26%,#fff);stroke:var(--muted);stroke-width:1"/><path d="M36 54Q50 46 64 54L68 90Q50 98 32 90Z" style="fill:color-mix(in srgb,var(--muted) 26%,#fff);stroke:var(--muted);stroke-width:1"/><rect x="45" y="32" width="10" height="12" rx="4" style="fill:color-mix(in srgb,var(--muted) 26%,#fff);stroke:var(--muted);stroke-width:1"/><circle cx="50" cy="20" r="14" style="fill:color-mix(in srgb,var(--muted) 26%,#fff);stroke:var(--muted);stroke-width:1"/><path d="M50 8V108" stroke="var(--todo)" stroke-width="1.2" stroke-dasharray="1.5 3" fill="none"/><circle id="ckAura" class="ckaura" cx="50" cy="62" r="24" fill="url(#ckGl)" opacity=".7"/><circle id="ckPb" cx="50" cy="62" r="13" fill="none" stroke="var(--todo)" stroke-width="2.4"/><circle id="ckPr" cx="50" cy="62" r="13" fill="none" stroke="#2b8a3e" stroke-width="2.4" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/><circle id="ckd0" cx="50" cy="110" r="3"/><circle id="ckd1" cx="50" cy="96" r="3"/><circle id="ckd2" cx="50" cy="80" r="3"/><circle id="ckd3" cx="50" cy="62" r="3"/><circle id="ckd4" cx="50" cy="40" r="3"/><circle id="ckd5" cx="50" cy="19" r="3"/><circle id="ckd6" cx="50" cy="8" r="3"/></svg></div></div>
   <div class="warmnote" id="tip" hidden></div>
  </main>
  <div class="dock"><button class="go gloss" id="sk" onclick="nx()">Skip step</button></div>
+</section>
+
+<section class="view" id="vChakra">
+ <header class="top"><button class="pill" onclick="ckLeave()">Back</button><span class="ttl">Chakra</span><button class="xbtn pal" aria-label="Colors" aria-expanded="false" aria-controls="palette" onclick="palT()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.9-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button></header>
+ <main id="ckB"></main>
+ <div class="dock"><button class="go gloss" id="ckAll" onclick="ckGo([0,1,2,3,4,5,6])">All seven</button></div>
+</section>
+
+<section class="view" id="vSound">
+ <header class="top"><button class="pill" onclick="show('vHome')">Back</button><span class="ttl">Sound</span></header>
+ <main id="sndMain"></main>
+ <div class="dock"><button class="go gloss" onclick="show('vHome')">Done</button></div>
 </section>
 
 <section class="view" id="vNotes">
@@ -433,7 +540,7 @@ html.dk #vRun #pi,html.dk #vRun .hchip{visibility:hidden}
 </section>
 
 <div class="palette" id="palette" role="group" aria-label="Colors and light mode" hidden></div>
-<div class="palhint" id="palhint" data-for="palette" role="note" hidden><span><b>New here?</b> Tap a color to make it yours. It follows you to every page.</span><button type="button" aria-label="Got it, hide the color tip">Got it</button></div>
+<div class="warmnote palhint" id="palHint" hidden><span><b>New here?</b> Tap a color to make it yours. It follows you to every page.</span><button class="pill" onclick="hintDone()">Got it</button></div>
 </div>
 <div class="sr" id="live" aria-live="polite"></div>
 <script>
@@ -451,26 +558,34 @@ const TK="candy.theme.v1",TKOLD="breath_lab.theme.v1";
 function themeLoad(){let t=null;for(const k of[TK,TKOLD]){try{const v=JSON.parse(localStorage.getItem(k));if(v&&FLAVORS.some(f=>f.id==v.flavor)){t=v;break}}catch(e){}}
  t=t||{};const saved=t.mode=="dark"||t.mode=="light";
  return{flavor:t.flavor||"aqua",saved,mode:saved?t.mode:(window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light"}}
-let TH=themeLoad(),palOpen=true;
+let TH=themeLoad(),palOpen=true,palWas=null,HINT=1;try{HINT=localStorage.getItem("candy.hint.v1")=="1"?0:1}catch(e){}
+function hintDone(){HINT=0;try{localStorage.setItem("candy.hint.v1","1")}catch(e){}$("palHint").hidden=true}
 function themeSave(){try{localStorage.setItem(TK,JSON.stringify(TH.saved?{flavor:TH.flavor,mode:TH.mode}:{flavor:TH.flavor}))}catch(e){}}
 function applyLook(){const f=FLAVORS.find(x=>x.id==TH.flavor)||FLAVORS[0],r=document.documentElement;
   r.dataset.theme=TH.mode;r.dataset.flavor=f.id;
   [["--fa",f.a],["--fb",f.b],["--fc",f.c],["--fink",f.ink],["--fsoft",f.soft],["--fdeep",f.deep]].forEach(([k,v])=>r.style.setProperty(k,v));
   $("palette").innerHTML=FLAVORS.map(x=>`<button class="dot" aria-label="${x.name} flavor" aria-pressed="${x.id==f.id}" onclick="setFlavor('${x.id}')"><span style="background:linear-gradient(160deg,${x.a},${x.b} 60%,${x.c})"></span></button>`).join("")+
   `<span class="fname">${f.name}</span><button class="xbtn" id="lights" aria-label="Dark mode" aria-pressed="${TH.mode=="dark"}" onclick="toggleMode()">${TH.mode=="dark"?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>':'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/></svg>'}</button>`}
-function palPlace(){const v=document.querySelector(".view.on");v.querySelector(".top").after($("palette"));$("palette").hidden=!palOpen;
+function palPlace(){const v=document.querySelector(".view.on");v.querySelector(".top").after($("palette"));$("palette").hidden=!palOpen;$("palette").after($("palHint"));$("palHint").hidden=!(palOpen&&HINT);
  document.querySelectorAll(".pal").forEach(b=>b.setAttribute("aria-expanded",palOpen))}
 function palT(){palOpen=!palOpen;palPlace()}
-function setFlavor(id){TH.flavor=id;themeSave();applyLook();$("live").textContent=FLAVORS.find(f=>f.id==id).name}
-function toggleMode(){TH.mode=TH.mode=="dark"?"light":"dark";TH.saved=true;themeSave();applyLook()}
+function setFlavor(id){hintDone();TH.flavor=id;themeSave();applyLook();$("live").textContent=FLAVORS.find(f=>f.id==id).name}
+function toggleMode(){hintDone();TH.mode=TH.mode=="dark"?"light":"dark";TH.saved=true;themeSave();applyLook()}
 
-const $=id=>document.getElementById(id),K="breathLab3",F=["pg","min","h0","st","cap","lung","bt","au","sc","nb","bd","ev","orbit","sw","g40"];
-let S={pg:"ramp",min:"15",h0:30,st:10,cap:120,lung:"empty",bt:4,au:"t",sc:"v",nb:30,bd:"off",ev:"off",orbit:"on",sw:"off",g40:"off"};
+const $=id=>document.getElementById(id),K="breathLab3",F=["pg","min","h0","st","cap","lung","bt","au","sc","nb","bd","ev","orbit","sw","g40","cs","fx"];
+let S={pg:"ramp",min:"15",h0:30,st:10,cap:120,lung:"empty",bt:4,au:"t",sc:"v",nb:30,bd:"off",ev:"off",orbit:"on",sw:"off",g40:"off",cs:"gong",fx:""};
 try{S={...S,...JSON.parse(localStorage.getItem(K))}}catch(e){}
 F.forEach(k=>$(k).value=S[k]);
 const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
-function show(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==v));armed="";openS=0;palPlace();if(v=="vStats")statsR();if(v=="vData")dataR();if(v=="vSql")sqlR();if(v=="vEx")exR();if(v=="vStep")stepR();window.scrollTo(0,0)}
-function mk(){
+function show(v){if(v=="vRun"){if(palWas===null)palWas=palOpen;palOpen=false}else if(palWas!==null){palOpen=palWas;palWas=null}
+  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==v));armed="";openS=0;palPlace();if(v=="vStats")statsR();if(v=="vData")dataR();if(v=="vSql")sqlR();if(v=="vEx")exR();if(v=="vStep")stepR();if(v=="vChakra")ckR();if(v=="vHome")ckHomeR();window.scrollTo(0,0);if(v!="vRun"){const h=document.querySelector("#"+v+" h1");if(h){h.setAttribute("tabindex","-1");h.focus({preventScroll:true})}}}
+function skipTo(e){e.preventDefault();const m=document.querySelector(".view.on main");if(m){m.setAttribute("tabindex","-1");m.focus()}}
+let SEQ=null;
+const SEQD={night:[["478",1/3],["ramp",1/3],["478",1/3]]};
+function mkSeq(){const keep={pg:S.pg,min:S.min},T=+S.min,o=[];let off=0;SEQD[S.seq].forEach(([pg,f],sg)=>{S.pg=pg;S.min=String(Math.max(1,Math.round(T*f)));try{const x=mk0(),mr=x[x.length-1].r;x.forEach(p=>o.push({...p,r:p.r+off,pg,sg}));off+=mr}finally{S.pg=keep.pg;S.min=keep.min}});return o}
+function seqEnd(){if(!SEQ)return;S.pg=SEQ.keep;$("pg").value=SEQ.keep;SEQ=null}
+function mk(){return CKRUN?ckProg():S.seq&&SEQD[S.seq]?mkSeq():mk0()}
+function mk0(){
  const T=+S.min*60,h0=+S.h0||30,st=+S.st||0,cap=Math.max(h0,+S.cap||120);
  const add=(a,t,n,c,r,k,b)=>({a,t,n,c,r,k,b});
  const pace=(q,r,ti,to,c)=>{const o=[];for(let j=0;j<q;j++)o.push(add("in",ti,"Breathe in",c,r,0,ti<3?j+1:0),add("out",to,"Breathe out",c,r));return o};
@@ -504,7 +619,7 @@ function cue(s){const p=P[i],m=S.au;
  if(p.t<3){if(s==0&&p.b&&m=="n")say(p.b);return}
  const gen=p.n=="Breathe in"||p.n=="Breathe out"||p.a=="hold",per=p.t<=12;
  const w=p.a=="hold"?"hold":p.n=="Breathe in"?"in":p.n=="Breathe out"?"out":p.n.toLowerCase();
- if(m=="t"){if(s>0&&(per||s%10==0))cueP("tick");return}
+ if(m=="t")return
  if(s==0){if(m=="w"||!gen||!per)say(w);else say(1);return}
  if(m=="n"){if(per)say(s+1);else if(s%10==0)say(s)}}
 const CL={}; /* voice clips left out of the web copy; voice is off */
@@ -569,12 +684,31 @@ function marimba(f,lv,dur=.45,dk=14){const n=Math.ceil(dur*SR),s=new Float32Arra
  norm(s,lv);const ft=Math.floor(.03*SR);for(let i=0;i<ft;i++)s[n-1-i]*=i/ft;return s}
 // 40 Hz pulsing tone: a soft 220 Hz tone pulsed 40 times a second, 2 s seamless loop
 function g40Data(){const n=2*SR,s=new Float32Array(n);for(let i=0;i<n;i++){const t=i/SR;s[i]=.1*(1-Math.cos(2*Math.PI*40*t))/2*Math.sin(2*Math.PI*220*t)}return s}
-const CUE={rIn:()=>[rhodes(440,659.25,.42)],rOut:()=>[rhodes(659.25,440,.42)],
- qIn:()=>[marimba(659.25,.32)],qOut:()=>[marimba(523.25,.3)],tick:()=>[marimba(1800,.14,.06,80)],
- bowlS:()=>[norm(bowlData(220),.5)],bowlE:()=>[norm(bowlData(329.63),.45)]};
-[["rInL",-.9],["rInR",.9]].forEach(([k,p])=>CUE[k]=()=>pan2(rhodes(440,659.25,.42),p,1));
-[["rOutL",-.9],["rOutR",.9]].forEach(([k,p])=>CUE[k]=()=>pan2(rhodes(659.25,440,.42),p,1));
-const cueEl=k=>getEl("cue_"+k,()=>wav(CUE[k]()));
+// v1.2.1 cue sound packs. Low, soft sounds; fundamentals kept near 150 Hz or higher harmonics so a phone speaker still carries them.
+function fadeT(s,sec){const ft=Math.min(s.length,Math.floor(sec*SR));for(let i=0;i<ft;i++)s[s.length-1-i]*=i/ft;return s}
+function gong(f,lv,dur=2.2,soft=.015){const n=Math.ceil(dur*SR),s=new Float32Array(n),Rt=[1,1.52,2.03,2.74,3.4],A=[1,.45,.3,.16,.1],D=[1.6,2.6,3.4,4.6,6],k2=2.2/dur;
+ for(let i=0;i<n;i++){const t=i/SR,a=Math.min(1,t/soft);let v=0;for(let k=0;k<5;k++)v+=A[k]*Math.exp(-t*D[k]*k2)*Math.sin(2*Math.PI*f*Rt[k]*t+(k?0:.6*Math.sin(2*Math.PI*.8*t)));s[i]=a*a*(3-2*a)*v}
+ norm(s,lv);return fadeT(s,.25)}
+function thump(f,lv,dur=.6){const n=Math.ceil(dur*SR),s=new Float32Array(n);let ph=0;
+ for(let i=0;i<n;i++){const t=i/SR,fr=f*(1+.6*Math.exp(-t*30));ph+=2*Math.PI*fr/SR;const e=Math.min(1,t/.004)*Math.exp(-t*4.2/dur);s[i]=e*(Math.sin(ph)+.45*Math.sin(2*ph)+.15*Math.sin(3*ph))}
+ norm(s,lv);return fadeT(s,.05)}
+function sbowl(f,lv,dur){const s=bowlData(f).slice(0,Math.ceil(dur*SR));for(let i=0;i<s.length;i++)s[i]*=Math.exp(-i/SR*2.5/dur);norm(s,lv);return fadeT(s,.15)}
+function pair(mk,f1,f2,gap,lv){const a=mk(f1),b=mk(f2),off=Math.floor(gap*SR),n=Math.max(a.length,off+b.length),s=new Float32Array(n);
+ for(let i=0;i<a.length;i++)s[i]+=a[i]*.8;for(let i=0;i<b.length;i++)s[off+i]+=b[i];norm(s,lv);return fadeT(s,.1)}
+// Every pack follows one rule: two notes rising = breathe in, two notes falling = breathe out, one long note = hold.
+const gL=f=>gong(f,1,2),gS=f=>gong(f,1,.9),tL=f=>thump(f,1,.6),tS=f=>thump(f,1,.35),bL=f=>sbowl(f,1,1.8),bS=f=>sbowl(f,1,.9),mS=f=>marimba(f,1,.4);
+const CSND={
+ gong:{rIn:()=>pair(gL,146.83,220,.2,.42),rOut:()=>pair(gL,220,146.83,.2,.42),qIn:()=>pair(gS,146.83,220,.12,.34),qOut:()=>pair(gS,220,146.83,.12,.34),hold:()=>gong(185,.36,3.2,.08)},
+ beat:{rIn:()=>pair(tL,82.41,110,.22,.55),rOut:()=>pair(tL,110,82.41,.22,.55),qIn:()=>pair(tS,82.41,110,.14,.5),qOut:()=>pair(tS,110,82.41,.14,.5),hold:()=>thump(98,.5,1.4)},
+ bowl:{rIn:()=>pair(bL,220,329.63,.2,.4),rOut:()=>pair(bL,329.63,220,.2,.4),qIn:()=>pair(bS,220,329.63,.12,.32),qOut:()=>pair(bS,329.63,220,.12,.32),hold:()=>sbowl(277.18,.36,3)},
+ classic:{rIn:()=>rhodes(440,659.25,.42),rOut:()=>rhodes(659.25,440,.42),qIn:()=>pair(mS,523.25,659.25,.1,.32),qOut:()=>pair(mS,659.25,523.25,.1,.3),hold:()=>marimba(554.37,.36,1.4,3)}};
+const CSI=[["gong","Soft gong"],["beat","Soft bass beat"],["bowl","Singing bowl"],["classic","Classic chimes"]];
+const csK=()=>CSND[S.cs]?S.cs:"gong";
+const CUE={bowlS:()=>[norm(bowlData(220),.5)],bowlE:()=>[norm(bowlData(329.63),.45)]};
+["rIn","rOut","qIn","qOut","hold"].forEach(k=>CUE[k]=()=>[CSND[csK()][k]()]);
+[["rInL","rIn",-.9],["rInR","rIn",.9],["rOutL","rOut",-.9],["rOutR","rOut",.9]].forEach(([k,b,p])=>CUE[k]=()=>pan2(CSND[csK()][b](),p,1));
+const cueEl=k=>getEl("cue_"+(/^bowl/.test(k)?"":csK()+"_")+k,()=>wav(CUE[k]()));
+const csEl=(pk,k)=>getEl("cue_"+pk+"_"+k,()=>wav([CSND[pk][k]()]));
 function cueP(k){if(CUE[k])playEl(cueEl(k))}
 function cueBreath(p){if(p.t<3)return cueP(p.a=="in"?"qIn":"qOut");
  const side=S.pg=="nadi"?(/left/i.test(p.n)?"L":/right/i.test(p.n)?"R":""):"";cueP((p.a=="in"?"rIn":"rOut")+side)}
@@ -600,25 +734,48 @@ function sndStep(p,prev){if(!SC)return;
  if(SC.sg){const g=SC.sg.gain,t=SC.x.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);
   if(p.a=="in")g.linearRampToValueAtTime(1,t+p.t);else if(p.a=="out")g.linearRampToValueAtTime(0,t+p.t)}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&SC&&SC.x)try{SC.x.resume()}catch(e){}});
-function go(){recEnd("quit");P=mk();i=-1;longest=0;pos=0;tot=P.reduce((a,p)=>a+p.t,0);cum=[];P.reduce((a,p,k)=>(cum[k]=a,a+p.t),0);
- palOpen=false;show("vRun");$("pgn").textContent=PN[S.pg];$("sk").style.display="flex";
- const o=$("orb");o.style.transition="none";o.style.transform="scale(.45)";void o.offsetWidth;
+// ball and focus words pulse together; the ball stays bigger when it holds words
+function orbSet(big,t){const ck=CKRUN||CKOV,tr=t?"transform "+t+"s ease-in-out":"none",o=$("orb"),w=$("fw");w.style.transition=tr;o.style.transition=ck?(t?"transform "+t+"s ease-in-out,box-shadow "+t+"s ease-in-out,":"transform 0s,")+"--ck 2s ease":tr;
+ o.style.transform="scale("+(big?1:ck?.55:S.fx?.65:.45)+")";w.style.transform="scale("+(big?1:.75)+")";
+ if(ck){o.style.boxShadow=big?"inset 0 0 26px 4px rgba(0,0,0,.3),0 0 0 5px rgba(255,255,255,.9),0 0 80px 26px color-mix(in srgb,var(--ck) 70%,transparent)":"inset 0 0 22px 3px rgba(0,0,0,.25),0 0 0 5px rgba(255,255,255,.9),0 6px 14px color-mix(in srgb,var(--ck) 25%,transparent)";
+  const a=$("ckAura");if(a){a.style.transition=t?"transform "+t+"s ease-in-out,opacity "+t+"s ease-in-out":"none";a.style.transform=big?"scale(1.75)":"scale(1)";a.style.opacity=big?".95":".45"}}}
+// focus words: built-in plus your own (saved on this device)
+const FXB=["I am calm","Let it go","Right here, right now","I am enough","Soft and strong","One thing at a time"];
+const FK="breath_lab.phrases.v1";let FXU=[];try{const v=JSON.parse(localStorage.getItem(FK));if(Array.isArray(v))FXU=v}catch(e){}
+const fxEsc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+function fxSaveU(){try{localStorage.setItem(FK,JSON.stringify(FXU))}catch(e){}}
+function fxPick(j){setv("fx",j<0?"":[...FXB,...FXU][j]);$("live").textContent=S.fx||"Focus words off"}
+function fxAdd(){const t=$("fxNew").value.trim();if(!t)return $("fxNew").focus();if(![...FXB,...FXU].includes(t)){FXU.push(t);fxSaveU()}$("fxNew").value="";setv("fx",t);$("live").textContent=t+" added"}
+function fxDel(j){const t=FXU.splice(j,1)[0];fxSaveU();if(S.fx==t)setv("fx","");else fxR();$("live").textContent=t+" deleted"}
+function fxR(){const all=[...FXB,...FXU];
+ $("fxT").innerHTML=`<button class="chip" aria-pressed="${!S.fx}" onclick="fxPick(-1)">Off</button>`+all.map((t,j)=>`<button class="chip" aria-pressed="${S.fx==t}" onclick="fxPick(${j})">${fxEsc(t)}</button>`).join("");
+ $("fxMine").innerHTML=FXU.length?'<span class="sum">Remove yours:</span>'+FXU.map((t,j)=>`<button class="chip" aria-label="Delete phrase ${fxEsc(t)}" onclick="fxDel(${j})">${fxEsc(t)} &times;</button>`).join(""):"";
+ $("sumFocus").textContent=S.fx||"Off"}
+function go(){recEnd("quit");SEQ=!CKRUN&&S.seq&&SEQD[S.seq]?{keep:S.pg}:null;P=mk();if(SEQ){S.pg=P[0].pg;$("pg").value=S.pg}i=-1;longest=0;pos=0;tot=P.reduce((a,p)=>a+p.t,0);cum=[];P.reduce((a,p,k)=>(cum[k]=a,a+p.t),0);
+ CKOV=!CKRUN&&CKS.m!="off"?{tone:CKS.tone==1}:null;if(CKOV)ckCtx();ckCur=-1;show("vRun");$("pgn").textContent=PN[S.pg];$("sk").style.display="flex";
+ const o=$("orb"),w=$("fw");w.textContent=S.fx;w.className=S.fx.length>22?"long":"";orbSet(false,0);void o.offsetWidth;
  try{navigator.wakeLock.request("screen")}catch(e){}
- document.documentElement.classList.toggle("dk",S.sc=="d");pvStop();recStart();sndStart();cueP("bowlE");nx();clearInterval(tm);tm=setInterval(tk,100)}
+ document.documentElement.classList.toggle("dk",S.sc=="d");pvStop();recStart();sndStart();cueP("bowlE");nx();clearInterval(tm);tm=setInterval(tk,100);cancelAnimationFrame(RAF);RAF=requestAnimationFrame(raf)}
+let RAF=0;
+function raf(){if(i<0||i>=P.length||!document.getElementById("vRun").classList.contains("on"))return;const e=(Date.now()-st0)/1000,f=Math.min(1,e/P[i].t);
+ $("rf").style.strokeDashoffset=100*(1-(P[i].a=="out"?1-f:f));
+ const pr=$("ckPr");if(pr&&(CKRUN||CKOV)&&!$("ckCard").hidden){const fr=Math.min(1,(cum[i]+e)/tot);pr.style.strokeDashoffset=100*(1-Math.max(0,Math.min(1,ckSegP(fr))))}
+ RAF=requestAnimationFrame(raf)}
 function nx(){if(i>=P.length)return;recStep();if(i>=0&&P[i].a=="hold")longest=Math.max(longest,Math.min(P[i].t,Math.round((Date.now()-st0)/1000)));
- i++;if(i>=P.length)return fin();const p=P[i],o=$("orb");
- if(p.a!="hold"){o.style.transition="transform "+p.t+"s ease-in-out";o.style.transform=p.a=="in"?"scale(1)":"scale(.45)"}
+ i++;if(i>=P.length)return fin();const p=P[i],o=$("orb");if(SEQ){if(p.pg!==S.pg){S.pg=p.pg;$("pg").value=p.pg}if(p.sg!==SEQ.sg){SEQ.sg=p.sg;ckCur=-1}}
+ if(p.a!="hold")orbSet(p.a=="in",p.t);
  o.className=p.a=="hold"?"hd":"";st0=Date.now();ls=-1;end=st0+p.t*1000;
  $("pn").textContent=p.n;$("pi").innerHTML=art(phaseArt(p));$("pc").textContent=p.c;$("tip").textContent=tipFor(p);$("live").textContent=p.n;
- $("rl").textContent=S.pg=="steady"?"":"Round "+p.r+" of "+P[P.length-1].r;
+ $("rl").textContent=SEQ?PN[p.pg]+" · "+(p.sg+1)+" of "+SEQD[S.seq].length:CKRUN?"Chakra "+(p.sg+1)+" of "+CKRUN.list.length:S.pg=="steady"?"":"Round "+p.r+" of "+P[P.length-1].r;
+  document.querySelectorAll("#stg span").forEach(x=>x.dataset.on=x.dataset.s==p.a?1:0);$("ring").classList.toggle("h",p.a=="hold");if(CKRUN&&p.ch!==ckCur)ckSeg(p);else if(CKOV){const x=ckIdx();if(x!==ckCur)ckShow(x,CKOV.tone,1)}
  $("sk").textContent=p.a=="hold"?"End hold early":"Skip step";
- sndStep(p);if(p.a=="hold")cueP("bowlS");else if(i&&P[i-1].k)cueP("bowlE");else cueBreath(p)}
+ sndStep(p);if(p.a=="hold")cueP("hold");else cueBreath(p)}
 function tk(){const l=(end-Date.now())/1000;if(l<=0)return nx();const s=Math.floor((Date.now()-st0)/1000);if(s!=ls){ls=s;cue(s)}
- $("ct").textContent=P[i].t<3?"":Math.ceil(l);$("bar").style.width=Math.min(100,(cum[i]+(Date.now()-st0)/1000)/tot*100)+"%"}
-function fin(){clearInterval(tm);const R=recEnd("done");document.documentElement.classList.remove("dk");sndStop();cueP("bowlS");if(S.au!="t")say("Session complete");
+ $("ct").textContent=P[i].t<3?"":Math.ceil(l);$("bar").style.width=Math.min(100,(cum[i]+(Date.now()-st0)/1000)/tot*100)+"%";}
+function fin(){seqEnd();ckEnd();clearInterval(tm);cancelAnimationFrame(RAF);const R=recEnd("done");document.documentElement.classList.remove("dk");sndStop();cueP("bowlS");if(S.au!="t")say("Session complete");
  $("dLen").textContent=R?mins(R.time_spent_seconds):Math.max(1,Math.round(tot/60));$("dRnd").textContent=R?R.round_count:P[P.length-1].r;$("dLong").textContent=longest?fmt(longest):"none";
  $("live").textContent="Session complete";show("vDone")}
-function stop(){clearInterval(tm);recEnd("quit");q=[];try{A.pause()}catch(e){}sndStop();document.documentElement.classList.remove("dk");show("vHome")}
+function stop(){seqEnd();ckEnd();clearInterval(tm);recEnd("quit");q=[];try{A.pause()}catch(e){}sndStop();document.documentElement.classList.remove("dk");show("vHome")}
 let tipOn=false;try{tipOn=localStorage.getItem("breath_lab.tip")=="1"}catch(e){}
 function tipSet(){$("tip").hidden=!tipOn;$("tipBtn").setAttribute("aria-pressed",tipOn)}
 function tipT(){tipOn=!tipOn;try{localStorage.setItem("breath_lab.tip",tipOn?"1":"0")}catch(e){}tipSet()}
@@ -655,7 +812,8 @@ const KB=[
 {t:"Who should skip holds",topic:"Safety",tag:"s",s:"Skip holds if pregnant or if you have epilepsy, a heart or blood pressure condition, or lung disease, unless your doctor agrees.",why:"Educational only, not medical advice."},
 {t:"Full-lung holds",topic:"Safety",tag:"s",s:"Don't bear down or strain. Keep throat, face, and belly soft."},
 {t:"Endel soundscapes and focus",topic:"Sound",tag:"u",s:"A 2022 study found Endel's personalized soundscapes raised focus during work above silence. Focus music playlists did not.",why:"One study, run by Arctop, a brain-decoding company, and promoted by Endel as its proof. It hasn't been repeated by independent researchers.",tr:"Background sound: Auto changes with the time of day, a simple version of the same idea.",src:"Haruvi et al. 2022, Front Comput Neurosci (Arctop)"},
-{t:"40 Hz sound",topic:"Sound",tag:"u",s:"In mice, sound pulsing 40 times a second reduced Alzheimer's-related brain changes.",why:"Human studies are small and early. Claims that 40 Hz tones boost focus aren't established.",tr:"40 Hz pulsing tone in the sound settings. Keep it quiet.",src:"Martorell et al. 2019, Cell; Chan et al. 2022, PLoS ONE"}];
+{t:"40 Hz sound",topic:"Sound",tag:"u",s:"In mice, sound pulsing 40 times a second reduced Alzheimer's-related brain changes.",why:"Human studies are small and early. Claims that 40 Hz tones boost focus aren't established.",tr:"40 Hz pulsing tone in the sound settings. Keep it quiet.",src:"Martorell et al. 2019, Cell; Chan et al. 2022, PLoS ONE"},
+{t:"Chakra tones (Solfeggio set)",topic:"Sound",tag:"p",s:"Chakra apps pair seven tones with seven chakras, root to crown: 396, 417, 528, 639, 741, 852 and 963 Hz.",why:"This is a tradition, not a research finding. No solid evidence shows these tones heal or balance anything. Treat them as a calm cue, like a soft timer you can hear.",tr:"Chakra meditation from Home. Try one tone for a minute with easy breathing, at a low volume."}];
 const TG={v:["Verified","tv"],u:["Unproven but promising","tu"],p:["Popular feedback","tp"],n:["Not yet studied","tp"],s:["Safety rule","tu"]},TPS=["Body","Mind","Techniques","Sound","Safety"];
 let kbT="all",kbP="all";
 const kf=(h,x)=>x?`<h3>${h}</h3><p>${x}</p>`:"";
@@ -672,24 +830,25 @@ const PGI=[["ramp","Quick Breath Ladder","Fast breaths, then holds that grow"],[
 const BDI=[["off","Off"],["pink","Pink noise"],["brown","Brown noise"],["rain","Rain"],["pad","Warm pad"],["auto","Auto"]];
 const PLAY='<svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M3 1.8v10.4L12 7z"/></svg>',
  STOPI='<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><rect x="1" y="1" width="10" height="10" rx="2"/></svg>';
-function setv(id,v){$(id).value=v;upd()}
+function setv(id,v){if(id=="pg"||id=="min")S.seq="";$(id).value=v;upd()}
 function pvBtn(k,lbl){const on=PV&&PV.k==k;return`<button class="pvb" aria-label="${on?"Stop":"Preview"} ${lbl}" aria-pressed="${on}" onclick="pv('${k}')">${on?STOPI:PLAY}</button>`}
 function swBtn(id,lbl){return`<button class="swt" role="switch" aria-label="${lbl}" aria-pressed="${S[id]=="on"}" aria-checked="${S[id]=="on"}" onclick="setv('${id}','${S[id]=="on"?"off":"on"}')"></button>`}
 function homeR(){
  $("pgT").innerHTML=PGI.map(([k,n,d])=>`<div class="ptile" data-on="${S.pg==k?1:0}"><button class="psel" aria-pressed="${S.pg==k}" onclick="setv('pg','${k}')">${art(k)}<b>${n}</b><span class="d">${d}</span></button><button class="how" aria-label="How to do ${n}" onclick="exOpen('${k}')">How to do it ${CHEV}</button></div>`).join("");
- $("minT").innerHTML=["5","10","15","20","30"].map(m=>`<button class="chip" aria-pressed="${S.min==m}" onclick="setv('min','${m}')">${m}</button>`).join("");
+ $("minT").innerHTML=["5","10","15","20","30","45"].map(m=>`<button class="chip" aria-pressed="${S.min==m}" onclick="setv('min','${m}')">${m}</button>`).join("");
  const bk=bedKind();
+ $("csT").innerHTML=CSI.map(([k,n])=>`<div class="sopt" data-on="${csK()==k?1:0}"><button class="nm" aria-pressed="${csK()==k}" onclick="setv('cs','${k}')">${n}</button>${pvBtn("cs:"+k,n)}</div>`).join("");
  $("bdT").innerHTML=BDI.map(([k,n])=>`<div class="sopt" data-on="${S.bd==k?1:0}"><button class="nm" aria-pressed="${S.bd==k}" onclick="setv('bd','${k}')">${n}</button>${k=="off"?"":pvBtn("bed:"+k,n)}</div>`).join("");
- const X=[["ev","Evolving bowls","Soft bowl notes every 4 to 9 seconds",1],["cues","Breath cues","Rising in, falling out, quick notes, bowls",0],
+ const X=[["ev","Evolving bowls","Soft bowl notes every 4 to 9 seconds",1],["cues","Breath cues","Rising = in, falling = out, one long note = hold",0],
   ["orbit","Circling during holds","Background circles your head on longer holds",1,1],["sw","Breath swell","Background rises on the inhale. Screen on only.",1,1],
   ["g40","40 Hz pulsing tone",'A soft tone pulsing 40 times a second<br><span class="tag tu">Unproven but promising</span>',1]];
  $("exT").innerHTML=X.filter(x=>!x[4]||bk).map(([k,n,d,sw])=>`<div class="xrow"><div class="t"><b>${n}</b><span>${d}</span></div>${pvBtn(k,n.replace(/<span.*<\/span>/,""))}${sw?swBtn(k,n.replace(/<span.*<\/span>/,"")):""}</div>`).join("");
  const hp=S.pg=="ramp"||S.pg=="power"||S.pg=="slow",bp=S.pg=="box"||S.pg=="nadi";
  $("noHold").style.display=hp||bp?"none":"block";
  $("sumHold").textContent=hp?(S.pg!="slow"?S.nb+" breaths · ":"")+"hold "+fmt(+S.h0)+", +"+S.st+" s, up to "+fmt(+S.cap)+(S.pg=="power"?" · empty lungs":" · "+(S.lung=="full"?"full":"empty")+" lungs"):bp?S.bt+" s per count":"Fixed timing";
- $("sumSnd").textContent=[bk?(S.bd=="auto"?"Auto: ":"")+BEDNAME[bk]:"No background",S.ev=="on"?"bowls":"",bk&&S.orbit=="on"?"circling":"",bk&&S.sw=="on"?"swell":"",S.g40=="on"?"40 Hz":""].filter(Boolean).join(" · ");
- $("sumVoice").textContent=S.sc=="d"?"Dark screen":"Visuals";
- prR();$("tstB").textContent=PV?"Stop preview":"Test audio";$("tstB").setAttribute("aria-pressed",!!PV)}
+ $("sumSnd").textContent=[CSI.find(c=>c[0]==csK())[1],bk?(S.bd=="auto"?"Auto: ":"")+BEDNAME[bk]:"No background",S.ev=="on"?"bowls":"",bk&&S.orbit=="on"?"circling":"",bk&&S.sw=="on"?"swell":"",S.g40=="on"?"40 Hz":""].filter(Boolean).join(" · ");
+ $("sumVoice").textContent=S.fx?"“"+S.fx+"”":"Off";
+ prR();fxR();ckHomeR();$("tstB").textContent=PV?"Stop preview":"Test audio";$("tstB").setAttribute("aria-pressed",!!PV)}
 // previews: 5 seconds, one at a time, Stop in the dock
 let PV=null;
 function pvStop(){if(!PV)return;PV.tt.forEach(clearTimeout);PV.els.forEach(a=>{try{a.pause()}catch(e){}});try{PV.x&&PV.x.close()}catch(e){}PV=null;homeR()}
@@ -699,7 +858,8 @@ function pv(key){const same=PV&&PV.k==key;pvStop();if(same||SC)return;sndInit();
  const bk=key.startsWith("bed:")?(key=="bed:auto"?bedKind()||"pink":key.slice(4)):bedKind()||"pad";
  if(key.startsWith("bed:")){const b=getEl("bed_"+bk,()=>wav([bedData(bk)]));b.loop=true;add(b)}
  else if(key=="ev"){[0,1700,3400].forEach(ms=>at(()=>add(evEl(EVN[Math.floor(Math.random()*5)],EVP[Math.floor(Math.random()*3)])),ms))}
- else if(key=="cues"){const side=S.pg=="nadi";[[side?"rInL":"rIn",0],[side?"rOutR":"rOut",1300],["qIn",2600],["qOut",3000],["bowlS",3500]].forEach(([c,ms])=>at(()=>add(cueEl(c)),ms))}
+ else if(key.startsWith("cs:")){const pk=key.slice(3);[["rIn",0],["rOut",1400],["hold",2800]].forEach(([c,ms])=>at(()=>add(csEl(pk,c)),ms))}
+ else if(key=="cues"){const side=S.pg=="nadi";[[side?"rInL":"rIn",0],[side?"rOutR":"rOut",1400],["hold",2800]].forEach(([c,ms])=>at(()=>add(cueEl(c)),ms))}
  else if(key=="orbit"){const c=getEl("circ_"+bk,()=>wav(circleData(bedData(bk))));c.loop=true;add(c)}
  else if(key=="sw"){const b=getEl("bed_"+bk,()=>wav([bedData(bk)]));b.loop=true;add(b);
   try{const C=window.AudioContext||window.webkitAudioContext,x=new C(),m=bedData(bk),ab=x.createBuffer(1,m.length,SR);ab.copyToChannel(m,0);
@@ -711,14 +871,17 @@ function pv(key){const same=PV&&PV.k==key;pvStop();if(same||SC)return;sndInit();
 const PRB=[{n:"Morning energize",v:{pg:"power",min:"10",bd:"pink",ev:"off",orbit:"on",sw:"on",g40:"off",au:"n",sc:"v"}},
  {n:"Calm reset",v:{pg:"sigh",min:"5",bd:"pad",ev:"on",sw:"off",g40:"off",au:"n",sc:"v"}},
  {n:"Focus",v:{pg:"box",min:"10",bd:"rain",ev:"off",sw:"off",g40:"off",au:"n",sc:"v"}},
- {n:"Wind down",v:{pg:"478",min:"10",bd:"brown",ev:"on",orbit:"on",sw:"off",g40:"off",au:"w",sc:"d"}}];
+ {n:"Wind down",v:{pg:"478",min:"10",bd:"brown",ev:"on",orbit:"on",sw:"off",g40:"off",au:"w",sc:"d"}},
+ {n:"Night 20 min",v:{pg:"478",min:"20",bd:"pad",ev:"on",orbit:"on",sw:"off",g40:"off",seq:"night"}},
+ {n:"Night 45 min",v:{pg:"478",min:"45",bd:"pad",ev:"on",orbit:"on",sw:"off",g40:"off",seq:"night"}}];
 const PK="breath_lab.presets.v1";let PRU=[];try{PRU=JSON.parse(localStorage.getItem(PK))||[]}catch(e){}
 const prMatch=p=>Object.keys(p.v).every(k=>k=="au"||String(S[k])==String(p.v[k]));
-function prApply(j){const p=j<PRB.length?PRB[j]:PRU[j-PRB.length];Object.entries(p.v).forEach(([k,v])=>{if($(k))$(k).value=v});pvStop();upd();
+function prApply(j){const p=j<PRB.length?PRB[j]:PRU[j-PRB.length];Object.entries(p.v).forEach(([k,v])=>{if($(k))$(k).value=v});S.seq=p.v.seq||"";if(p.v.seq){CKS.m="all";CKS.grp=1;CKS.tone=1;ckSave()}pvStop();upd();ckHomeR();
  $("live").textContent=p.n+" preset applied"}
 function prR(){const all=[...PRB,...PRU];
  $("prs").innerHTML=all.map((p,j)=>`<button class="chip" aria-pressed="${prMatch(p)}" onclick="prApply(${j})">${p.n.replace(/</g,"&lt;")}</button>`).join("")+
-  `<button class="chip mine" aria-expanded="${!$("prSave").hidden}" onclick="$('prSave').hidden=!$('prSave').hidden;prR()">${$("prSave").hidden?"+ Save current":"Close"}</button>`;
+  `<button class="chip mine" aria-expanded="${!$("prSave").hidden}" onclick="$('prSave').hidden=!$('prSave').hidden;prR()">${$("prSave").hidden?"+ Save current":"Close"}</button>`+(S.seq?`<div class="sum" style="flex-basis:100%">Playlist: 4-7-8, then Quick Breath Ladder, then 4-7-8, a third of the time each. Chakra runs root to crown, then the groups. Picking another exercise or length turns the playlist off.</div>`:"");
+ {const on=all.find(prMatch);$("sumPr").textContent=on?on.n:"Night 20 and 45 min, and your own"}
  $("prMine").innerHTML=PRU.map((p,j)=>`<button class="chip" aria-label="Delete preset ${p.n.replace(/"/g,"")}" onclick="prDel(${j})">${p.n.replace(/</g,"&lt;")} &times;</button>`).join("")}
 function prSaveU(){try{localStorage.setItem(PK,JSON.stringify(PRU))}catch(e){}}
 function prAdd(){const n=$("prName").value.trim();if(!n)return $("prName").focus();const v={};F.forEach(k=>v[k]=S[k]);
@@ -727,7 +890,7 @@ function prDel(j){const n=PRU[j].n;PRU.splice(j,1);prSaveU();$("live").textConte
 // ---- v1.1.0: session log, stats, My data, SQL ----
 // Tables (shared naming for every app: app prefix + table; query them together later):
 //   breath_lab_programs, breath_lab_sessions, breath_lab_holds
-const VERSION="1.4.0",SKEY="breath_lab.sessions.v1",CAP=2000,APP_ID="breath_lab";
+const VERSION="1.4.1",SKEY="breath_lab.sessions.v1",CAP=2000,APP_ID="breath_lab";
 const PCOLS=[["program_id","TEXT"],["program_name","TEXT"],["has_holds","INTEGER"]];
 const SCOLS=[["session_id","INTEGER"],["program_id","TEXT"],["session_date","TEXT"],["started_at","TEXT"],["ended_at","TEXT"],
  ["planned_time_seconds","INTEGER"],["time_spent_seconds","INTEGER"],["planned_round_count","INTEGER"],["round_count","INTEGER"],
@@ -768,7 +931,7 @@ function recStart(){
  const pr=[...PRB,...PRU].find(prMatch),h0=+S.h0||30;
  const row={session_id:d.next_session_id++,program_id:pg,session_date:dstr(now),started_at:tstr(now),ended_at:null,
   planned_time_seconds:Math.round(tot),time_spent_seconds:0,planned_round_count:P[P.length-1].r,round_count:0,hold_count:0,longest_hold_seconds:null,is_ended_early:1,
-  preset_name:pr?pr.n:null,background_name:S.bd,background_played_name:bk||"off",has_evolving_bowls:on(S.ev=="on"),has_circling:on(bk&&S.orbit=="on"),
+  preset_name:CKRUN?CKRUN.label:pr?pr.n:null,background_name:S.bd,background_played_name:bk||"off",has_evolving_bowls:on(S.ev=="on"),has_circling:on(bk&&S.orbit=="on"),
   has_breath_swell:on(bk&&S.sw=="on"),has_40_hz_tone:on(S.g40=="on"),audio_mode:{n:"counts_and_tones",w:"spoken_cues",t:"tones_only"}[S.au]||S.au,screen_mode:S.sc=="d"?"dark":"visual",
   lung_state:pg=="power"?"empty":pg=="ramp"||pg=="slow"?S.lung:null,quick_breath_count:qk?Math.max(5,Math.min(30,+S.nb||30)):null,
   first_hold_seconds:hp?h0:null,hold_step_seconds:hp?+S.st||0:null,hold_cap_seconds:hp?Math.max(h0,+S.cap||120):null,count_time_seconds:ct?+S.bt||4:null};
@@ -989,7 +1152,7 @@ const EX_INFO={
   steps:v=>[SIT,["in","In for 5","Easy breath in through the nose for 5 seconds."],["out","Out for 5","Let it fall for 5 seconds."],["repeat","Keep the pace","About 6 breaths a minute."]]}
 };
 // phases of the first round (or cycle), built from the same timing the session uses
-function firstRound(k){const keep=S.pg;S.pg=k;let x;try{x=mk()}finally{S.pg=keep}
+function firstRound(k){const keep=S.pg;S.pg=k;let x;try{x=mk0()}finally{S.pg=keep}
  if(k=="steady")return x.slice(0,2);return x.filter(p=>p.r==x[0].r)}
 // groups runs of identical breaths, so 30 quick breaths read as one line
 function grouped(ph){const o=[];for(let j=0;j<ph.length;){const a=ph[j],b=ph[j+1];
@@ -1023,20 +1186,137 @@ function stepR(){const L=EX_INFO[EX].steps(hv()),[a,t,x]=L[STI];
  $("stPrev").hidden=STI==0;$("stNext").textContent=STI==L.length-1?"Start session":"Next";$("live").textContent="Step "+(STI+1)+". "+t+". "+x}
 function stepGo(d){const n=EX_INFO[EX].steps(hv()).length;if(d>0&&STI==n-1){setv("pg",EX);return go()}
  STI=Math.max(0,Math.min(n-1,STI+d));stepR();window.scrollTo(0,0)}
+
+// ---- v1.4.0 chakra meditation ----
+// Tones: the Solfeggio set that chakra apps use, root to crown. A relaxation tradition; no solid evidence for healing claims.
+const CK=[
+ {n:"Root",hz:396,col:"#c62828",pet:4,loc:"the base of the spine",inner:"sq"},
+ {n:"Sacral",hz:417,col:"#d9480f",pet:6,loc:"below the navel",inner:"cr"},
+ {n:"Solar plexus",hz:528,col:"#a87400",pet:10,loc:"the upper belly",inner:"tri"},
+ {n:"Heart",hz:639,col:"#2b8a3e",pet:12,loc:"the center of the chest",inner:"hex"},
+ {n:"Throat",hz:741,col:"#1971c2",pet:16,loc:"the throat",inner:"dot"},
+ {n:"Third eye",hz:852,col:"#4c4fd6",pet:2,loc:"between the eyebrows",inner:"eye"},
+ {n:"Crown",hz:963,col:"#9c36b5",pet:24,loc:"the top of the head",inner:"dot"}];
+function ckDk(h,f){const n=parseInt(h.slice(1),16);return"#"+[16,8,0].map(q=>Math.round(((n>>q)&255)*f).toString(16).padStart(2,"0")).join("")}
+function ckSym(c){const k=c.col,d=ckDk(k,.7),n=c.pet,rx=n>16?2.4:n>12?3.4:n>6?5.5:8,ry=n>16?8:n>12?9:11,off=n==2?90:0;
+ let o=`<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="ckg" cx="50%" cy="48%" r="55%"><stop offset="0" stop-color="#fff"/><stop offset=".62" stop-color="#fff"/><stop offset="1" stop-color="${k}" stop-opacity=".35"/></radialGradient></defs><circle cx="50" cy="50" r="49" fill="url(#ckg)"/><circle cx="50" cy="50" r="46.5" fill="none" stroke="${d}" stroke-width="1.8" opacity=".6"/>`;
+ for(let j=0;j<n;j++)o+=`<ellipse cx="50" cy="20" rx="${rx}" ry="${ry}" transform="rotate(${360/n*j+off} 50 50)" fill="${k}" fill-opacity=".14" stroke="${d}" stroke-width="2.2"/>`;
+ const st=`fill="none" stroke="${d}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"`;
+ o+={sq:`<rect x="38" y="38" width="24" height="24" rx="3" ${st}/>`,
+  cr:`<path d="M57 38a13 13 0 1 0 0 24a9.5 9.5 0 1 1 0-24z" fill="${k}"/>`,
+  tri:`<path d="M35 39h30L50 63z" ${st}/>`,
+  hex:`<path d="M50 35L65 58H35zM50 65L35 42h30z" ${st}/>`,
+  dot:`<circle cx="50" cy="50" r="11" ${st}/><circle cx="50" cy="50" r="3.5" fill="${k}"/>`,
+  eye:`<circle cx="50" cy="50" r="14" ${st}/><path d="M50 57L41 43h18z" ${st}/>`}[c.inner];
+ return o+"</svg>"}
+const CKPG=[["steady","Even 5-5"],["box","Box"],["478","4-7-8"],["sigh","Double sigh"]],CKK="breath_lab.chakra.v1";
+let CKS={pg:"steady",ck:"2",tone:1,grp:1,m:"off",one:3,view:"both",side:"r"},CKRUN=null,CKOV=null,ckCur=-1,CKT=null,CKX=null,CKP=-1,ckPt=0;
+try{const v=JSON.parse(localStorage.getItem(CKK));if(v)CKS={...CKS,...v}}catch(e){}
+if(!CKPG.some(x=>x[0]==CKS.pg))CKS.pg="steady";if(!["1","2","3"].includes(String(CKS.ck)))CKS.ck="2";CKS.ck=String(CKS.ck);CKS.tone=CKS.tone==0?0:1;CKS.grp=CKS.grp==0?0:1;if(!["off","one","all"].includes(CKS.m))CKS.m="off";CKS.one=Math.max(0,Math.min(6,+CKS.one||0));if(!["both","b","p"].includes(CKS.view))CKS.view="both";if(CKS.side!="l")CKS.side="r";
+function ckSave(){try{localStorage.setItem(CKK,JSON.stringify(CKS))}catch(e){}}
+function ckSet(k,v){CKS[k]=v;ckSave();ckR()}
+function ckCtx(){if(!CKX){try{const C=window.AudioContext||window.webkitAudioContext;CKX=new C()}catch(e){}}if(CKX)try{CKX.resume()}catch(e){}return CKX}
+function ckTone(hz,vol,fade){ckToneStop(.2);const x=ckCtx();if(!x)return;const t=x.currentTime,g=x.createGain(),H=[].concat(hz),vs=1/Math.sqrt(H.length);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+fade);g.connect(x.destination);
+ const os=H.flatMap(h=>[[1,1],[2,.22],[3,.08]].map(([m,a])=>{const o=x.createOscillator(),og=x.createGain();o.type="sine";o.frequency.value=h*m;og.gain.value=a*vs;o.connect(og);og.connect(g);o.start(t);return o}));
+ CKT={g,os,x}}
+function ckToneStop(fade){const T=CKT;if(!T)return;CKT=null;const t=T.x.currentTime;try{T.g.gain.cancelScheduledValues(t);T.g.gain.setValueAtTime(T.g.gain.value,t);T.g.gain.linearRampToValueAtTime(0,t+fade)}catch(e){}
+ setTimeout(()=>T.os.forEach(o=>{try{o.stop()}catch(e){}}),fade*1000+150)}
+function ckPrev(j){clearTimeout(ckPt);if(CKP==j){CKP=-1;ckToneStop(.3);return ckR()}
+ CKP=j;ckTone(CK[j].hz,.1,.4);ckPt=setTimeout(()=>{CKP=-1;ckToneStop(.5);if(document.getElementById("vChakra").classList.contains("on"))ckR()},5000);ckR()}
+function ckLeave(){clearTimeout(ckPt);CKP=-1;ckToneStop(.2);show("vHome")}
+function ckR(){
+ $("ckAll").textContent="Start all seven";
+ $("ckB").innerHTML=`<div class="exhead"><span class="spot">${ckSym(CK[3]).replace("<svg",'<svg class="art"')}</span><div><h1>Chakra meditation</h1><div class="sum">Pick one chakra, or go through all seven from root to crown.</div></div></div>
+ <div class="warmnote"><b>A relaxation practice, not a treatment.</b> Chakras and these tones come from yoga and sound traditions. There is no solid evidence that the tones heal or change anything in the body, so use them as a calm cue. This is not therapy or medical care. Keep the volume low. <span class="tag tp">Popular feedback</span></div>
+ <div class="card pad"><div class="label">How it works</div><div>Pick a breathing exercise on the home screen, then turn on Chakra under Length. Starting a chakra here uses your home exercise and length. Chakra, tone and dark screen are all set there.</div></div>
+ <div class="card pad"><div class="label">Each chakra, root to crown</div>${CK.map((c,j)=>`<div class="xrow"><span class="cksym">${ckSym(c)}</span><div class="t"><b>${c.n}</b><span>${c.hz} Hz · seed sound ${c.sd} · ${c.loc}</span></div><button class="pvb" aria-label="${CKP==j?"Stop":"Hear"} the ${c.n} tone" aria-pressed="${CKP==j}" onclick="ckPrev(${j})">${CKP==j?STOPI:PLAY}</button><button class="pill" aria-label="Start ${c.n} chakra with your exercise" onclick="ckGo([${j}])">Start</button></div>`).join("")}
+  <div class="src">Tap the play button to hear 5 seconds of a tone. Frequencies are the Solfeggio set used by chakra apps.</div></div>
+ <div class="card pad"><div class="label">How to practice <span class="tag tp">Popular feedback</span></div><ol class="seq"><li>Sit tall on a chair or the floor, or lie down. Comfort matters most.</li><li>Breathe slow and even. Picture energy rising from the root to the crown.</li><li>Picture each chakra as a spinning wheel or flower in its color, brighter as you focus on it.</li><li>Say the seed sound silently or softly on the exhale. Crown: silence, or Ah.</li><li>Give each chakra one to three minutes. A short daily practice beats a long rare one.</li><li>Notice what you feel without judging it. Feeling nothing is fine too.</li><li>Keep the volume low. Headphones help.</li></ol><div class="src">Based on common guides: Calm, Insight Timer and the Chakra Meditation Balancing app listing. Seed sounds differ a little between sources. Traditional practice; there is no solid evidence it changes health. A relaxation cue, not treatment.</div></div>`}
+function ckGo(list){clearTimeout(ckPt);CKP=-1;ckToneStop(.1);CKS.m=list.length==7?"all":"one";if(list.length==1)CKS.one=list[0];ckSave();upd();go()}
+function ckProg(){const out=[];let off=0;CKRUN.list.forEach((idx,sg)=>{const seg=mk0(),mr=seg[seg.length-1].r;seg.forEach(p=>out.push({...p,r:p.r+off,ch:idx,sg}));off+=mr});return out}
+function ckSeg(p){ckShow(p.ch,CKRUN.tone,0)}
+function ckShowG(idx,tone,ov){ckCur=idx;const g=CKG[idx-7],w=$("fw");
+ if(g.one!=null){const c=CK[g.one];ckBg(c.col);ckCardSet(c,g.one,[g.one]);w.innerHTML=ckSym(c);w.className="sym";$("orb").style.setProperty("--ck",c.col);document.documentElement.classList.add("ckon");
+  $("pgn").innerHTML=(ov?'<small style="display:block;font-size:12px;font-weight:800;color:var(--muted)">'+PN[S.pg]+' · together</small>':"")+c.n+" · "+c.sd+" ("+CKPH[g.one]+")";if(tone)ckTone(c.hz,.1,1.2);$("live").textContent=c.n+" chakra";return}
+ ckBg(g.col);ckCardSet(CK[g.l[0]],g.l[0],g.l);$("ckPr").style.stroke=g.col;$("ckGs").setAttribute("stop-color",g.col);$("ckGe").setAttribute("stop-color",g.col);w.innerHTML=ckGSym(g);w.className="sym";$("orb").style.setProperty("--ck",g.col);document.documentElement.classList.add("ckon");
+ $("pgn").innerHTML=(ov?'<small style="display:block;font-size:12px;font-weight:800;color:var(--muted)">'+PN[S.pg]+' · together</small>':"")+g.n+(g.l.length<7?" · "+g.l.map(j=>CK[j].n).join(", "):"");
+ if(tone)ckTone(g.l.map(j=>CK[j].hz),.1,1.2);$("live").textContent=g.n+" chakras"}
+function ckGSym(g){const k=g.l.map(j=>CK[j].col),n=k.length;let o='<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="ckg" cx="50%" cy="48%" r="55%"><stop offset="0" stop-color="#fff"/><stop offset=".62" stop-color="#fff"/><stop offset="1" stop-color="'+g.col+'" stop-opacity=".3"/></radialGradient></defs><circle cx="50" cy="50" r="49" fill="url(#ckg)"/>';
+ k.forEach((c,j)=>{const a=2*Math.PI*j/n-Math.PI/2,b=2*Math.PI*(j+1)/n-Math.PI/2,g2=.06,x1=50+40*Math.cos(a+g2),y1=50+40*Math.sin(a+g2),x2=50+40*Math.cos(b-g2),y2=50+40*Math.sin(b-g2);o+=`<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}A40 40 0 ${n==1?1:0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round"/>`});
+ k.forEach((c,j)=>{const a=2*Math.PI*(j+.5)/n-Math.PI/2,r=n>1?17:0;o+=`<circle cx="${(50+r*Math.cos(a)).toFixed(1)}" cy="${(50+r*Math.sin(a)).toFixed(1)}" r="${n>4?5.5:7}" fill="${c}"/>`});
+ return o+'<circle cx="50" cy="50" r="46.5" fill="none" stroke="'+ckDk(g.col,.7)+'" stroke-width="1.6" opacity=".5"/></svg>'}
+function ckShow(idx,tone,ov){if(idx>=7)return ckShowG(idx,tone,ov);ckCur=idx;const c=CK[idx],w=$("fw");ckBg(c.col);ckCardSet(c,idx);w.innerHTML=ckSym(c);w.className="sym";$("orb").style.setProperty("--ck",c.col);document.documentElement.classList.add("ckon");
+ $("pgn").innerHTML=(ov?'<small style="display:block;font-size:12px;font-family:var(--body,inherit);font-weight:800;color:var(--muted)">'+PN[S.pg]+'</small>':"")+c.n+" · "+c.sd+(c.sd!="AH, or silence"?" ("+CKPH[idx]+")":" (ah)");if(tone)ckTone(c.hz,.1,1.2);$("live").textContent=c.n+" chakra, "+c.hz+" hertz tone"}
+const CKX2=[["LAM","Grounded and safe","I am safe. I am supported."],["VAM","Creative and flowing","I move with ease."],["RAM","Strong and steady","I act with calm confidence."],["YAM","Open and kind","I give and receive with an open heart."],["HAM","Clear and true","I speak what is true, calmly."],["OM","Intuitive and clear","I see clearly. I trust what I notice."],["AH, or silence","Open and still","I am still. I am here."]];
+CK.forEach((c,j)=>{c.sd=CKX2[j][0];c.th=CKX2[j][1];c.af=CKX2[j][2]});
+const CKPH=["lahm","vahm","rahm","yahm","hahm","ohm","ah"];
+function ckCardSet(c,idx,gl){const Y=[110,96,80,62,40,19,8],L=gl||[idx];for(let j=0;j<7;j++){const d=$("ckd"+j),on=L.includes(j);d.style.fill=on?CK[j].col:"var(--todo)";d.style.opacity=on&&L.length==1?0:1;d.setAttribute("r",on&&L.length>1?4.5:3)}
+ const a=$("ckAura"),y=Math.round(L.reduce((q,j)=>q+Y[j],0)/L.length);a.style.cy=y+"px";a.setAttribute("cy",y);for(const q of ["ckPb","ckPr"]){const e=$(q);e.style.cy=y+"px";e.setAttribute("cy",y)}
+ $("ckPr").style.stroke=c.col;$("ckGs").setAttribute("stop-color",c.col);$("ckGe").setAttribute("stop-color",c.col);
+ const tb=$("tnBtn"),on=(CKRUN||CKOV)&&(CKRUN||CKOV).tone;tb.setAttribute("aria-pressed",on?"true":"false");
+ $("ckCard").hidden=false;ckViewUi()}
+const CKVI={both:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><circle cx="19" cy="19" r="3" fill="currentColor"/></svg>',
+ b:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>',
+ p:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/></svg>'},
+ CKVL={both:"Showing ball and helper. Tap for ball only",b:"Showing ball only. Tap for person only",p:"Showing person only. Tap for ball and helper"};
+function ckViewUi(){const r=$("runrow"),b=$("ckViewB");if(!r||!b)return;const v=["both","b","p"].includes(CKS.view)?CKS.view:"both";r.className="runrow v"+v+(CKS.side=="l"?" flip":"");b.innerHTML=CKVI[v];b.setAttribute("aria-label",CKVL[v])}
+function ckView(){const v=["both","b","p"].includes(CKS.view)?CKS.view:"both";CKS.view={both:"b",b:"p",p:"both"}[v];ckSave();ckViewUi();$("live").textContent=CKVL[CKS.view]}
+function ckTn(){const R=CKRUN||CKOV;if(!R)return;R.tone=!R.tone;CKS.tone=R.tone?1:0;ckSave();$("tnBtn").setAttribute("aria-pressed",R.tone?"true":"false");if(R.tone&&ckCur>=0)ckTone(ckCur>=7?(CKG[ckCur-7].l.map(j=>CK[j].hz)):CK[ckCur].hz,.1,1.2);else ckToneStop(.4);$("live").textContent=R.tone?"Chakra tone on":"Chakra tone off"}
+let CKBN=0;
+function ckBg(col){const h=$("ckBg");if(!h)return;const cs=[["0%","0%"],["100%","0%"],["100%","100%"],["0%","100%"]][CKBN++%4],i=document.createElement("i");i.style.setProperty("--c",col);i.style.setProperty("--x",cs[0]);i.style.setProperty("--y",cs[1]);h.appendChild(i);setTimeout(()=>{while(h.children.length>1)h.removeChild(h.firstChild)},3200)}
+function ckBgOff(){const h=$("ckBg");if(h)h.innerHTML=""}
+const CKG=[{n:"Lower three",l:[0,1,2],col:"#d9480f"},{n:"Heart",l:[3],one:3},{n:"Upper three",l:[4,5,6],col:"#4c4fd6"},{n:"All seven together",l:[0,1,2,3,4,5,6],col:"#9c36b5"}];
+function ckIdx(){if(CKS.m!="all")return +CKS.one;const f=cum[i]/tot;if(CKS.grp==0)return Math.min(6,Math.floor(f*7));if(f<.7)return Math.min(6,Math.floor(f/.7*7));return 7+Math.min(3,Math.floor((f-.7)/.3*4))}
+function ckSegP(fr){if(CKRUN)return fr*CKRUN.list.length-P[i].sg;if(CKS.m!="all")return fr;if(CKS.grp==0)return fr*7-ckCur;if(ckCur<7)return fr/.7*7-ckCur;return (fr-.7)/.3*4-(ckCur-7)}
+function ckHm(k,v){CKS[k]=v;ckSave();upd()}
+function ckHomeR(){const el=$("ckHm");if(!el)return;const m=CKS.m,on=CKS.tone==1;
+ el.innerHTML=`<div class="chips" role="group" aria-label="Chakra mode">${[["off","Off"],["one","One chakra"],["all","All seven"]].map(([k,n])=>`<button class="chip" aria-pressed="${m==k}" onclick="ckHm('m','${k}')">${n}</button>`).join("")}</div>`+(m=="one"?`<div class="chips" role="group" aria-label="Which chakra">${CK.map((c,j)=>`<button class="chip" aria-pressed="${+CKS.one==j}" onclick="ckHm('one',${j})"><span aria-hidden="true" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${c.col};margin-right:6px"></span>${c.n}</button>`).join("")}</div>`:"")+(m!="off"?`<div class="xrow"><div class="t"><b>Chakra tone</b><span>${m=="all"?"Moves root to crown"+(CKS.grp==1?", then groups":"")+".":CK[+CKS.one].hz+" Hz, soft."} Plays with the screen on.</span></div><button class="swt" role="switch" aria-label="Chakra tone" aria-pressed="${on}" aria-checked="${on}" onclick="ckHm('tone',${on?0:1})"></button></div>`:"")+(m=="all"?`<div class="xrow"><div class="t"><b>Finish with groups</b><span>After the crown: lower three, Heart, upper three, then all seven together.</span></div><button class="swt" role="switch" aria-label="Finish with groups" aria-pressed="${CKS.grp==1}" aria-checked="${CKS.grp==1}" onclick="ckHm('grp',${CKS.grp==1?0:1})"></button></div>`:"")+(m!="off"?`<div class="label">In the session</div><div class="chips" role="group" aria-label="What to show">${[["both","Ball + helper"],["b","Ball only"],["p","Person only"]].map(([k,n])=>`<button class="chip" aria-pressed="${CKS.view==k}" onclick="ckHm('view','${k}')">${n}</button>`).join("")}</div>`+(CKS.view=="both"?`<div class="chips" role="group" aria-label="Helper corner">${[["r","Helper right"],["l","Helper left"]].map(([k,n])=>`<button class="chip" aria-pressed="${CKS.side==k}" onclick="ckHm('side','${k}')">${n}</button>`).join("")}</div>`:""):"")+`<div class="sum">Shows the chakra symbol in the ball, tints the background, and plays its tone. Relaxation, not treatment.</div>`;const sh=$("scHm");if(sh)sh.innerHTML=`<div class="xrow"><div class="t"><b>Dark screen while running</b><span>Dim text, audio-led. Works with every exercise.</span></div><button class="swt" role="switch" aria-label="Dark screen while running" aria-pressed="${S.sc=="d"}" aria-checked="${S.sc=="d"}" onclick="setv('sc','${S.sc=="d"?"v":"d"}')"></button></div>`}
+function ckEnd(){if(!CKRUN&&!CKOV)return;ckToneStop(.8);ckBgOff();$("ckCard").hidden=true;$("orb").style.boxShadow="";if(CKRUN){S.pg=CKRUN.keep.pg;S.min=CKRUN.keep.min}CKRUN=null;CKOV=null;ckCur=-1;document.documentElement.classList.remove("ckon");const w=$("fw");w.innerHTML="";w.className=""}
+
+// ---- v1.4.1 keep your data across new versions ----
+// localStorage can reset when a new version is published. These keys are mirrored to the artifact's own saved data
+// (private to you, data/users/<id>/kv<n>) and copied back when the local copy is empty or older.
+const SYNCK=[K,SKEY,FK,PK,CKK,"breath_lab.tip","candy.hint.v1"],SYNS="breath_lab.sync.at.v1",SYCH=90000;
+const SY={db:null,uid:null,on:0,q:new Set(),t:null,chain:Promise.resolve(),stamp:{}};
+try{SY.stamp=JSON.parse(localStorage.getItem(SYNS))||{}}catch(e){}
+const _si=Storage.prototype.setItem;
+Storage.prototype.setItem=function(k,v){_si.apply(this,arguments);try{if(this===localStorage&&SYNCK.includes(k)){SY.stamp[k]=Date.now();_si.call(localStorage,SYNS,JSON.stringify(SY.stamp));syQueue(k)}}catch(e){}};
+function syQueue(k,ms){if(!SY.on)return;SY.q.add(k);clearTimeout(SY.t);SY.t=setTimeout(syFlush,ms||4000)}
+function syFlush(){clearTimeout(SY.t);const ks=[...SY.q];SY.q.clear();ks.forEach(k=>{SY.chain=SY.chain.then(()=>syPush(k)).catch(()=>syQueue(k,30000))})}
+const syCol=()=>SY.db.collection("data/users/"+SY.uid),syBase=k=>"kv"+SYNCK.indexOf(k);
+async function syPush(k){let v=null;try{v=localStorage.getItem(k)}catch(e){}if(v==null)return;
+  const b=syBase(k),col=syCol(),n=Math.max(1,Math.ceil(v.length/SYCH));let old=0;
+  const m=await col.doc(b).get();if(m.exists)old=+m.data().n||0;
+  for(let j=0;j<n;j++)await col.doc(b+"_"+j).set({p:v.slice(j*SYCH,(j+1)*SYCH)});
+  await col.doc(b).set({k,n,at:SY.stamp[k]||Date.now()});
+  for(let j=n;j<old;j++)await col.doc(b+"_"+j).delete()}
+async function syPull(k){const b=syBase(k),col=syCol(),m=await col.doc(b).get();if(!m.exists)return null;
+  const{n,at}=m.data();let v="";for(let j=0;j<n;j++){const c=await col.doc(b+"_"+j).get();if(!c.exists)return null;v+=c.data().p}return{v,at:+at||0}}
+function syApply(ks){const run=!!CUR,get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+  ks.forEach(k=>{try{
+    if(k==K){if(!run){S={...S,...JSON.parse(get(K))};F.forEach(f=>$(f).value=S[f]);upd()}}
+    else if(k==SKEY){MEM=null;saveBad=false}
+    else if(k==FK){const v=JSON.parse(get(FK));if(Array.isArray(v))FXU=v;fxR()}
+    else if(k==PK){const v=JSON.parse(get(PK));if(Array.isArray(v))PRU=v;prR()}
+    else if(k==CKK){const v=JSON.parse(get(CKK));if(v&&typeof v=="object")CKS={...CKS,...v};ckR();ckHomeR()}
+    else if(k=="breath_lab.tip"){tipOn=get(k)=="1";tipSet()}
+    else if(k=="candy.hint.v1"){HINT=0;$("palHint").hidden=true}
+  }catch(e){}})}
+async function syInit(){try{
+  const[db,user]=await Promise.all([claude.use("db"),claude.use("user")]);if(!db||!user)return;
+  const uid=await user.id();if(!uid)return;SY.db=db;SY.uid=uid;const hyd=[];
+  for(const k of SYNCK){let loc=null;try{loc=localStorage.getItem(k)}catch(e){}
+    const ls=SY.stamp[k]||0,r=await db.doc("data/users/"+uid+"/"+syBase(k)).get(),at=r.exists?+r.data().at||0:0;
+    if(!r.exists){if(loc!=null){if(!ls)SY.stamp[k]=Date.now();await syPush(k)}}
+    else if(loc==null||at>ls){const p=await syPull(k);if(p){_si.call(localStorage,k,p.v);SY.stamp[k]=p.at;hyd.push(k)}}
+    else if(ls>at)await syPush(k)}
+  try{_si.call(localStorage,SYNS,JSON.stringify(SY.stamp))}catch(e){}
+  SY.on=1;$("syNote").textContent="Saved in this browser and with this artifact, so new versions keep your history.";
+  if(hyd.length)syApply(hyd)}catch(e){}}
+addEventListener("pagehide",()=>{if(SY.on&&SY.q.size)syFlush()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&SY.on&&SY.q.size)syFlush()});
+if(typeof claude!="undefined"&&claude&&claude.use)syInit();
+$("sndMain").appendChild($("sndBody"));$("runrow").appendChild($("ckCard"));
 $("dFace").innerHTML=face("smile",84);
 applyLook();upd();palPlace();
-</script><script>
-/* candy color tip v1: shown under the open palette until the visitor taps Got it or picks a color/mode. Shared key candy.hint.v1 = "1". */
-(function(){
-  var K='candy.hint.v1',h=document.getElementById('palhint');if(!h)return;
-  var pid=h.getAttribute('data-for')||'palette',seen=false;
-  try{seen=localStorage.getItem(K)==='1'}catch(e){}
-  function sync(){var p=document.getElementById(pid),show=!seen&&!!p&&!p.hidden&&p.offsetParent!==null;
-    if(p&&p.nextElementSibling!==h)p.after(h);if(h.hidden===show)h.hidden=!show}
-  function done(){if(seen)return;seen=true;try{localStorage.setItem(K,'1')}catch(e){}sync()}
-  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(b&&(h.contains(b)||b.closest('#'+pid)))done()},true);
-  if(window.MutationObserver)new MutationObserver(sync).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class']});
-  sync();
-})();
-</script>
-</body></html>
+</script></body></html>
