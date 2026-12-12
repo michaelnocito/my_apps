@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light"><head><meta charset="utf-8">
 <!--
-File: inner-lab.html (web copy of Inner-Lab_v1.10.1)
+File: inner-lab.html (web copy of Inner-Lab_v1.11.0)
 Art: Open Peeps by Pablo Stanley (CC0)
 Changelog:
+1.11.0 - Chakra lessons: seven short lessons, one per chakra, each a little info and three questions (recognize, apply, fix it), with sources from the tradition and from research. Guided steps for chakra sessions (settle, find the place, picture it, seed sound, phrase, rest), timed to the session; a Guided steps switch on Home. The chakra name and tone (Hz) are saved with each session and shown in Stats and My data. New tables breath_lab_chakras, breath_lab_lesson_attempts and breath_lab_lesson_results, and a JOIN example. Saved data keys unchanged; lessons save under a new key.
 1.10.1 - Fix: a new version no longer replaces your saved settings with the defaults when it first opens in Claude. Saved settings now load before anything is written back.
 1.10.0 - Renamed from Breath Lab to Inner Lab. Saved data, backups and table names are unchanged.
 1.9.1 - Restore a backup on My data (brought over from the web copy). Same file now goes to the claude.ai artifact and to my_apps on GitHub Pages; the web copy leaves out the unused voice clips.
@@ -310,6 +311,35 @@ html.dk #ckCard{display:none}
 #vRun .phase{padding:6px 12px}
 #vRun #ct{line-height:1;min-height:56px}
 #sndBody{padding:14px 16px}
+.ckgd{margin:2px auto 0;max-width:420px;padding:8px 14px;border-radius:14px;background:var(--tile);text-align:center;font-size:15px;line-height:1.4}
+.ckgd small{display:block;font-size:11px;font-weight:800;color:var(--tdeep);text-transform:uppercase;letter-spacing:.04em}
+.ckgd.in{animation:gdin .6s ease}
+@keyframes gdin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+html.dk #ckGd{background:transparent;color:#6a7088}html.dk #ckGd small{color:#6a7088}
+.lls{display:flex;flex-direction:column;margin-top:6px}
+.lrow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 2px;border:0;border-top:1px solid var(--sep);background:none;text-align:left;cursor:pointer}
+.lrow:first-child{border-top:0}
+.lrow .t{flex:1;display:flex;flex-direction:column;min-width:0}
+.lrow .t span{font-size:12px;font-weight:700;color:var(--muted)}
+.lrow .cksym svg{width:30px;height:30px;display:block}
+.mark{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid var(--todo);display:flex;align-items:center;justify-content:center;color:#fff}
+.mark.next{border-color:var(--fb)}
+.mark.done{border-color:var(--pf);background:var(--pf)}
+.lsp p{margin:0 0 8px}.lsp p:last-child{margin:0}
+.lsx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.qh{font-size:22px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:block;width:100%;text-align:left;padding:12px 14px;border:2px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);cursor:pointer;font-weight:700}
+.opt.pick{border-color:var(--fb);background:var(--tile)}
+.opt.right{border-color:#7cc242;background:#e4f5d3;color:#203040}
+.opt.wrong{border-color:#e44a6c;background:#fde6ec;color:#203040}
+.dock.ok{background:linear-gradient(160deg,#c9eda6,#9ad466);color:#1f3d0c;flex-wrap:wrap}
+.dock.bad{background:linear-gradient(160deg,#fbc3cf,#f593aa);color:#5a0f22;flex-wrap:wrap}
+html.dk .dock.ok,html.dk .dock.bad{box-shadow:none}
+.fbrow{display:flex;gap:10px;align-items:center;width:100%}.fbrow p{margin:0;font-size:15px;line-height:1.35}.fbrow .peep{flex:none;background:rgba(255,255,255,.55);border-radius:50%}
+.dock .cont{flex:1;min-height:54px;border:0;border-radius:999px;background:#fff;color:#203040;font-weight:800;font-size:17px;cursor:pointer}
+.ckdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.row.wrap{flex-wrap:wrap}
 [hidden]{display:none!important}
 </style></head><body>
 <a class="skip" href="#" onclick="skipTo(event)">Skip to content</a>
@@ -391,8 +421,9 @@ html.dk #ckCard{display:none}
    <select id="sc"><option value="v"></option><option value="d"></option></select>
   </div>
   <div class="warmnote">Sit or lie down. Never practice in water, while driving, or standing. Stop if your hands cramp or you feel strong dizziness. <button class="linkb" onclick="show('vNotes')">Safety notes</button></div>
-  <div class="card raised"><button class="rowbtn press" aria-expanded="false" aria-controls="moreB" onclick="rowT(this)"><span class="rowicon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span><span class="rowtext"><span>More</span><small id="sumMore">Chakra guide, stats, my data, SQL, library, notes</small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  <div class="card raised"><button class="rowbtn press" aria-expanded="false" aria-controls="moreB" onclick="rowT(this)"><span class="rowicon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span><span class="rowtext"><span>More</span><small id="sumMore">Chakra lessons and guide, stats, my data, SQL, library, notes</small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
    <div class="rowbody" id="moreB" hidden><div class="grid2">
+    <button class="tilebtn" onclick="lsList()"><b>Chakra lessons</b><span>Seven 2-minute lessons</span></button>
     <button class="tilebtn" onclick="show('vChakra')"><b>Chakra guide</b><span>Each chakra and its tone</span></button>
     <button class="tilebtn" onclick="show('vStats')"><b>Stats</b><span>Streaks and holds</span></button>
     <button class="tilebtn" onclick="show('vData')"><b>My data</b><span>Export or delete</span></button>
@@ -400,9 +431,9 @@ html.dk #ckCard{display:none}
     <button class="tilebtn" onclick="show('vLib');kb()"><b>Library</b><span>Research notes</span></button>
     <button class="tilebtn" onclick="show('vNotes')"><b>Notes</b><span>Safety</span></button>
    </div></div></div>
-  <div class="card raised"><button class="rowbtn press" aria-expanded="false" aria-controls="aboutB" onclick="rowT(this)"><span class="rowicon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><span class="rowtext"><span>About</span><small>Version 1.10.1, data, art credit</small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-   <div class="rowbody" id="aboutB" hidden><p class="ver">Version 1.10.1. No tracking. Sessions are saved in this browser and, when you are signed in, also with this artifact. SQL runs on SQLite (sql.js). Art: Open Peeps by Pablo Stanley (CC0). Educational only, not medical advice.</p><p class="ver" id="syNote">Saved in this browser only.</p></div></div>
-   <footer class="foot"><nav aria-label="Site"><a href="https://michaelnocito.github.io/" target="_blank" rel="noopener">Home</a></nav><p class="ver">Free to use. Names and data are fictional. &copy; 2026 Michael Nocito &middot; v1.10.1</p></footer>
+  <div class="card raised"><button class="rowbtn press" aria-expanded="false" aria-controls="aboutB" onclick="rowT(this)"><span class="rowicon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><span class="rowtext"><span>About</span><small>Version 1.11.0, data, art credit</small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+   <div class="rowbody" id="aboutB" hidden><p class="ver">Version 1.11.0. No tracking. Sessions are saved in this browser and, when you are signed in, also with this artifact. SQL runs on SQLite (sql.js). Art: Open Peeps by Pablo Stanley (CC0). Educational only, not medical advice.</p><p class="ver" id="syNote">Saved in this browser only.</p></div></div>
+   <footer class="foot"><nav aria-label="Site"><a href="https://michaelnocito.github.io/" target="_blank" rel="noopener">Home</a></nav><p class="ver">Free to use. Names and data are fictional. &copy; 2026 Michael Nocito &middot; v1.11.0</p></footer>
  </main>
  <div class="dock"><button class="soft" id="tstB" onclick="tstOrStop()">Test audio</button><button class="go gloss" onclick="go()">Start</button></div>
 </section>
@@ -422,7 +453,7 @@ html.dk #ckCard{display:none}
 <section class="view" id="vRun">
  <header class="top"><button class="xbtn" aria-label="Quit session" onclick="stop()"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button><span class="mini" style="flex:1" aria-hidden="true"><i id="bar" style="width:0%"></i></span><span class="label" id="rl"></span><button class="xbtn" id="tnBtn" aria-label="Chakra tone" aria-pressed="true" onclick="ckTn()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button><button class="xbtn" id="ckViewB" aria-label="Change view" onclick="ckView()"></button><button class="xbtn" id="tipBtn" aria-label="Show tips" aria-pressed="false" onclick="tipT()">i</button><button class="xbtn pal" aria-label="Colors" aria-expanded="false" aria-controls="palette" onclick="palT()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.9-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button></header>
  <main>
-  <div class="center"><span class="hchip" id="pgn"></span></div>
+  <div class="center"><span class="hchip" id="pgn"></span></div><p class="ckgd" id="ckGd" aria-live="polite" hidden></p>
   
   <div class="runrow" id="runrow"><div class="stage"><svg class="ring" id="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="rb" cx="50" cy="50" r="47"/><circle class="rf" id="rf" cx="50" cy="50" r="47" pathLength="100"/></svg><div id="orb"></div><div id="fw"></div></div></div>
   <div class="card center phase"><div class="phead"><span id="pi" aria-hidden="true"></span><h1 id="pn"></h1></div><div id="ct"></div><div class="label" id="pc"></div></div>
@@ -438,6 +469,7 @@ html.dk #ckCard{display:none}
  <div class="dock"><button class="go gloss" id="ckAll" onclick="ckGo([0,1,2,3,4,5,6])">All seven</button></div>
 </section>
 
+<section class="view" id="vLes"><header class="top" id="lsTop"></header><main id="lsB"></main><div class="dock" id="lsDock"></div></section>
 <section class="view" id="vSound">
  <header class="top"><button class="pill" onclick="show('vHome')">Back</button><span class="ttl">Sound</span></header>
  <main id="sndMain"></main>
@@ -580,7 +612,7 @@ try{S={...S,...JSON.parse(localStorage.getItem(K))}}catch(e){}
 F.forEach(k=>$(k).value=S[k]);
 const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 function show(v){if(v=="vRun"){if(palWas===null)palWas=palOpen;palOpen=false}else if(palWas!==null){palOpen=palWas;palWas=null}
-  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==v));armed="";openS=0;palPlace();if(v=="vStats")statsR();if(v=="vData")dataR();if(v=="vSql")sqlR();if(v=="vEx")exR();if(v=="vStep")stepR();if(v=="vChakra")ckR();if(v=="vHome")ckHomeR();window.scrollTo(0,0);if(v!="vRun"){const h=document.querySelector("#"+v+" h1");if(h){h.setAttribute("tabindex","-1");h.focus({preventScroll:true})}}}
+  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==v));armed="";openS=0;palPlace();if(v=="vStats")statsR();if(v=="vData")dataR();if(v=="vSql")sqlR();if(v=="vEx")exR();if(v=="vStep")stepR();if(v=="vChakra")ckR();if(v=="vLes")lsR();else lsToneOff();if(v=="vHome")ckHomeR();window.scrollTo(0,0);if(v!="vRun"){const h=document.querySelector("#"+v+" h1");if(h){h.setAttribute("tabindex","-1");h.focus({preventScroll:true})}}}
 function skipTo(e){e.preventDefault();const m=document.querySelector(".view.on main");if(m){m.setAttribute("tabindex","-1");m.focus()}}
 let SEQ=null;
 const SEQD={night:[["478",1/3],["ramp",1/3],["478",1/3]]};
@@ -773,7 +805,7 @@ function nx(){if(i>=P.length)return;recStep();if(i>=0&&P[i].a=="hold")longest=Ma
  $("sk").textContent=p.a=="hold"?"End hold early":"Skip step";
  sndStep(p);if(p.a=="hold")cueP("hold");else cueBreath(p)}
 function tk(){const l=(end-Date.now())/1000;if(l<=0)return nx();const s=Math.floor((Date.now()-st0)/1000);if(s!=ls){ls=s;cue(s)}
- $("ct").textContent=P[i].t<3?"":Math.ceil(l);$("bar").style.width=Math.min(100,(cum[i]+(Date.now()-st0)/1000)/tot*100)+"%";}
+ $("ct").textContent=P[i].t<3?"":Math.ceil(l);ckGdT();$("bar").style.width=Math.min(100,(cum[i]+(Date.now()-st0)/1000)/tot*100)+"%";}
 function fin(){seqEnd();ckEnd();clearInterval(tm);cancelAnimationFrame(RAF);const R=recEnd("done");document.documentElement.classList.remove("dk");sndStop();cueP("bowlS");if(S.au!="t")say("Session complete");
  $("dLen").textContent=R?mins(R.time_spent_seconds):Math.max(1,Math.round(tot/60));$("dRnd").textContent=R?R.round_count:P[P.length-1].r;$("dLong").textContent=longest?fmt(longest):"none";
  $("live").textContent="Session complete";show("vDone")}
@@ -899,7 +931,7 @@ const SCOLS=[["session_id","INTEGER"],["program_id","TEXT"],["session_date","TEX
  ["hold_count","INTEGER"],["longest_hold_seconds","INTEGER"],["is_ended_early","INTEGER"],["preset_name","TEXT"],
  ["background_name","TEXT"],["background_played_name","TEXT"],["has_evolving_bowls","INTEGER"],["has_circling","INTEGER"],
  ["has_breath_swell","INTEGER"],["has_40_hz_tone","INTEGER"],["audio_mode","TEXT"],["screen_mode","TEXT"],["lung_state","TEXT"],
- ["quick_breath_count","INTEGER"],["first_hold_seconds","INTEGER"],["hold_step_seconds","INTEGER"],["hold_cap_seconds","INTEGER"],["count_time_seconds","INTEGER"]];
+ ["quick_breath_count","INTEGER"],["first_hold_seconds","INTEGER"],["hold_step_seconds","INTEGER"],["hold_cap_seconds","INTEGER"],["count_time_seconds","INTEGER"],["chakra_mode","TEXT"],["chakra_name","TEXT"],["tone_hz","INTEGER"],["is_guided","INTEGER"]];
 const HCOLS=[["hold_id","INTEGER"],["session_id","INTEGER"],["round_number","INTEGER"],["hold_number","INTEGER"],["started_at","TEXT"],
  ["planned_time_seconds","INTEGER"],["time_spent_seconds","INTEGER"],["lung_state","TEXT"],["is_ended_early","INTEGER"]];
 const cols=c=>c.map(x=>x[0]);
@@ -936,7 +968,7 @@ function recStart(){
   preset_name:CKRUN?CKRUN.label:pr?pr.n:null,background_name:S.bd,background_played_name:bk||"off",has_evolving_bowls:on(S.ev=="on"),has_circling:on(bk&&S.orbit=="on"),
   has_breath_swell:on(bk&&S.sw=="on"),has_40_hz_tone:on(S.g40=="on"),audio_mode:{n:"counts_and_tones",w:"spoken_cues",t:"tones_only"}[S.au]||S.au,screen_mode:S.sc=="d"?"dark":"visual",
   lung_state:pg=="power"?"empty":pg=="ramp"||pg=="slow"?S.lung:null,quick_breath_count:qk?Math.max(5,Math.min(30,+S.nb||30)):null,
-  first_hold_seconds:hp?h0:null,hold_step_seconds:hp?+S.st||0:null,hold_cap_seconds:hp?Math.max(h0,+S.cap||120):null,count_time_seconds:ct?+S.bt||4:null};
+  first_hold_seconds:hp?h0:null,hold_step_seconds:hp?+S.st||0:null,hold_cap_seconds:hp?Math.max(h0,+S.cap||120):null,count_time_seconds:ct?+S.bt||4:null,...ckRec()};
  d.sessions.push(row);logSave(d);CUR={row,holds:[],spent:0}}
 function stepNow(){const p=P[i],el=Math.max(0,Math.min(p.t,(Date.now()-st0)/1000)),last=!P[i+1]||P[i+1].r!=p.r;
  let h=null;if(p.a=="hold"&&el>=1)h={round_number:p.r,started_at:tstr(new Date(st0)),planned_time_seconds:Math.round(p.t),time_spent_seconds:Math.round(Math.min(el,p.t)),
@@ -1003,7 +1035,7 @@ function statsR(){
  const cal=Array.from({length:42},(_,k)=>{const day=dayAdd(start,k),v=m[day]||0,fut=day>today,lab=short(day)+(v>=60?": "+mins(v)+" min":": no practice");
   return`<span class="day${v>=60?" on":""}${day==today?" today":""}${fut?" fut":""}"${fut?' aria-hidden="true"':` role="img" aria-label="${lab}" title="${lab}"`}>${+day.slice(8)}</span>`}).join("");
  const hist=ss.slice(-15).reverse().map(s=>{const open=openS==s.session_id,h=H.filter(h=>h.session_id==s.session_id);
-  return`<div class="hrow"><button class="rowbtn" aria-expanded="${open}" onclick="histOpen(${s.session_id})"><span class="rowtext"><span>${esc(progName(s.program_id))}</span><small>${short(s.session_date)} ${esc(s.started_at.slice(11,16))} · ${mins(s.time_spent_seconds)} min${s.longest_hold_seconds?" · hold "+fmt(s.longest_hold_seconds):""}${s.is_ended_early?" · ended early":""}</small></span>${CHEV}</button>
+  return`<div class="hrow"><button class="rowbtn" aria-expanded="${open}" onclick="histOpen(${s.session_id})"><span class="rowtext"><span>${esc(progName(s.program_id))}</span><small>${short(s.session_date)} ${esc(s.started_at.slice(11,16))} · ${mins(s.time_spent_seconds)} min${s.longest_hold_seconds?" · hold "+fmt(s.longest_hold_seconds):""}${s.chakra_name?" · "+esc(s.chakra_name)+(s.tone_hz?" "+s.tone_hz+" Hz":""):""}${s.is_ended_early?" · ended early":""}</small></span>${CHEV}</button>
   ${open?`<div class="rowbody"><div class="sum">${s.round_count} of ${s.planned_round_count} ${["ramp","slow","power"].includes(s.program_id)?"rounds":"cycles"}${s.preset_name?" · preset "+esc(s.preset_name):""} · background ${esc(s.background_played_name)}</div>
   ${h.length?`<div class="sum">Holds: ${h.map(x=>fmt(x.time_spent_seconds)+(x.is_ended_early?" (early)":"")).join(", ")}</div>`:""}
   <button class="pill" onclick="delOne(${s.session_id})">${armed=="s"+s.session_id?"Tap again to delete":"Delete session"}</button></div>`:""}</div>`}).join("");
@@ -1015,13 +1047,14 @@ function statsR(){
  <div class="card pad"><div class="label">Hold trend (last 20 sessions with holds)</div>${ht.length?`<div class="chips">${[["best","Best hold"],["avg","Average hold"]].map(([k,l])=>`<button class="chip" aria-pressed="${holdK==k}" onclick="holdK='${k}';statsR()">${l}</button>`).join("")}</div>${bars("cH",ht,holdK=="best"?"Best hold":"Average hold")}`:'<div class="sum">No holds recorded yet.</div>'}</div>
  ${rk.length?`<div class="card pad"><div class="label">Holds by round (ladders and empty hold)</div>${rk.map(r=>{const a=RR[r],av=Math.round(a.reduce((x,y)=>x+y,0)/a.length),b=Math.max(...a);return`<div class="rrow"><div class="rtop"><b>Round ${r}</b><span>average ${fmt(av)} · best ${fmt(b)}</span></div><span class="mini" aria-hidden="true"><i style="width:${av/rmax*100}%"></i></span></div>`}).join("")}</div>`:""}
  <div class="card pad"><div class="label">By program</div>${progs.map(p=>`<div class="rrow"><div class="rtop"><b>${esc(p.n)}</b><span>${p.b?"best "+fmt(p.b)+" · ":""}${p.c} session${p.c==1?"":"s"} · ${mins(p.t)} min</span></div></div>`).join("")}</div>
+ ${ckStatsCard(ss)}
  <div class="card pad"><div class="label">Practice calendar (6 weeks)</div><div class="cal">${["S","M","T","W","T","F","S"].map(x=>`<span class="dow" aria-hidden="true">${x}</span>`).join("")}${cal}</div></div>
  <div class="card pad"><div class="label">Recent sessions</div><div>${hist}</div></div>`}
 function histOpen(id){openS=openS==id?0:id;armed="";statsR()}
 function delOne(id){if(armed!="s"+id){armed="s"+id;return statsR()}armed="";openS=0;const d=logLoad();d.sessions=d.sessions.filter(s=>s.session_id!=id);d.holds=d.holds.filter(h=>h.session_id!=id);logSave(d);$("live").textContent="Session deleted";statsR()}
 
 // ---- My data ----
-function tables(){const d=logLoad();return[["breath_lab_sessions",SCOLS,d.sessions],["breath_lab_holds",HCOLS,d.holds],["breath_lab_programs",PCOLS,programRows()]]}
+function tables(){const d=logLoad();return[["breath_lab_sessions",SCOLS,d.sessions],["breath_lab_holds",HCOLS,d.holds],["breath_lab_programs",PCOLS,programRows()],["breath_lab_chakras",CKCOLS,chakraRows()],["breath_lab_lesson_attempts",LCOLS_A,lsLoad().attempts],["breath_lab_lesson_results",LCOLS_R,lsLoad().results]]}
 const csvCell=v=>{if(v===null||v===undefined)return"";let s=String(v);if(typeof v=="string"&&/^[=+\-@\t\r]/.test(s))s="'"+s;return/[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
 const toCsv=(c,rows)=>[c.join(","),...rows.map(r=>c.map(k=>csvCell(r[k])).join(","))].join("\n");
 const backup=()=>JSON.stringify({app_id:APP_ID,schema_version:1,exported_at:tstr(new Date()),tables:Object.fromEntries(tables().map(([n,c,r])=>[n,{columns:cols(c),rows:r}]))});
@@ -1064,7 +1097,8 @@ const QS=[["SELECT","Recent sessions","SELECT session_date, program_id, time_spe
  ["ORDER BY","Longest holds","SELECT started_at, time_spent_seconds, lung_state\nFROM breath_lab_holds\nORDER BY time_spent_seconds DESC\nLIMIT 10;"],
  ["JOIN","Holds with program","SELECT p.program_name, s.session_date, h.round_number, h.time_spent_seconds\nFROM breath_lab_holds AS h\nJOIN breath_lab_sessions AS s ON s.session_id = h.session_id\nJOIN breath_lab_programs AS p ON p.program_id = s.program_id\nORDER BY h.hold_id DESC\nLIMIT 20;"],
  ["GROUP BY","Minutes by program","SELECT program_id, COUNT(*) AS session_count,\n  ROUND(SUM(time_spent_seconds) / 60.0, 1) AS time_spent_minutes\nFROM breath_lab_sessions\nGROUP BY program_id;"],
- ["HAVING","Days with 10+ minutes","SELECT session_date,\n  ROUND(SUM(time_spent_seconds) / 60.0, 1) AS time_spent_minutes\nFROM breath_lab_sessions\nGROUP BY session_date\nHAVING SUM(time_spent_seconds) >= 600;"]];
+ ["HAVING","Days with 10+ minutes","SELECT session_date,\n  ROUND(SUM(time_spent_seconds) / 60.0, 1) AS time_spent_minutes\nFROM breath_lab_sessions\nGROUP BY session_date\nHAVING SUM(time_spent_seconds) >= 600;"],
+ ["JOIN","Chakra sessions with their tone","SELECT c.chakra_name, c.tone_hz,\n  COUNT(*) AS session_count,\n  ROUND(SUM(s.time_spent_seconds) / 60.0, 1) AS time_spent_minutes\nFROM breath_lab_sessions AS s\nJOIN breath_lab_chakras AS c ON c.chakra_name = s.chakra_name\nGROUP BY c.chakra_name, c.tone_hz\nORDER BY c.chakra_id;"]];
 function sqlLoad(){if(SQL||sqlState=="loading")return;sqlState="loading";sqlUi();
  const fail=()=>{sqlState="fail";sqlUi()},init=()=>{try{window.initSqlJs().then(x=>{SQL=x;sqlState="ready";sqlUi()}).catch(fail)}catch(e){fail()}};
  if(window.initSqlJs)return init();const s=document.createElement("script");s.src=SQLJS;s.async=true;s.onload=init;s.onerror=()=>{s.remove();fail()};document.head.appendChild(s)}
@@ -1075,7 +1109,7 @@ function buildDb(){const db=new SQL.Database();
  db.run("CREATE TABLE breath_lab_programs(program_id TEXT PRIMARY KEY,program_name TEXT,has_holds INTEGER);");
  const mk=(n,c,ref)=>db.run(`CREATE TABLE ${n}(${c.map(([k,t],j)=>k+" "+t+(j==0?" PRIMARY KEY":"")).join(",")}${ref});`);
  mk("breath_lab_sessions",SCOLS,",FOREIGN KEY(program_id) REFERENCES breath_lab_programs(program_id)");
- mk("breath_lab_holds",HCOLS,",FOREIGN KEY(session_id) REFERENCES breath_lab_sessions(session_id)");
+ mk("breath_lab_holds",HCOLS,",FOREIGN KEY(session_id) REFERENCES breath_lab_sessions(session_id)");mk("breath_lab_chakras",CKCOLS,"");mk("breath_lab_lesson_attempts",LCOLS_A,"");mk("breath_lab_lesson_results",LCOLS_R,"");
  tables().forEach(([n,c,rows])=>{const k=cols(c),st=db.prepare(`INSERT INTO ${n}(${k.join(",")}) VALUES(${k.map(()=>"?").join(",")})`);db.run("BEGIN");rows.forEach(r=>st.run(k.map(h=>r[h])));db.run("COMMIT");st.free()});
  return db}
 function sqlRun(){
@@ -1230,6 +1264,7 @@ function ckR(){
  $("ckAll").textContent="Start all seven";
  $("ckB").innerHTML=`<div class="exhead"><span class="spot">${ckSym(CK[3]).replace("<svg",'<svg class="art"')}</span><div><h1>Chakra meditation</h1><div class="sum">Pick one chakra, or go through all seven from root to crown.</div></div></div>
  <div class="warmnote"><b>A relaxation practice, not a treatment.</b> Chakras and these tones come from yoga and sound traditions. There is no solid evidence that the tones heal or change anything in the body, so use them as a calm cue. This is not therapy or medical care. Keep the volume low. <span class="tag tp">Popular feedback</span></div>
+ <div class="card pad"><div class="label">Chakra lessons</div><div>Seven short lessons, one per chakra: a little info, then three questions. ${lsDone().size} of 7 done.</div><div class="row wrap"><button class="pill" onclick="lsList()">Open lessons</button></div></div>
  <div class="card pad"><div class="label">How it works</div><div>Pick a breathing exercise on the home screen, then turn on Chakra under Length. Starting a chakra here uses your home exercise and length. Chakra, tone and dark screen are all set there.</div></div>
  <div class="card pad"><div class="label">Each chakra, root to crown</div>${CK.map((c,j)=>`<div class="xrow"><span class="cksym">${ckSym(c)}</span><div class="t"><b>${c.n}</b><span>${c.hz} Hz · seed sound ${c.sd} · ${c.loc}</span></div><button class="pvb" aria-label="${CKP==j?"Stop":"Hear"} the ${c.n} tone" aria-pressed="${CKP==j}" onclick="ckPrev(${j})">${CKP==j?STOPI:PLAY}</button><button class="pill" aria-label="Start ${c.n} chakra with your exercise" onclick="ckGo([${j}])">Start</button></div>`).join("")}
   <div class="src">Tap the play button to hear 5 seconds of a tone. Frequencies are the Solfeggio set used by chakra apps.</div></div>
@@ -1272,13 +1307,148 @@ function ckIdx(){if(CKS.m!="all")return +CKS.one;const f=cum[i]/tot;if(CKS.grp==
 function ckSegP(fr){if(CKRUN)return fr*CKRUN.list.length-P[i].sg;if(CKS.m!="all")return fr;if(CKS.grp==0)return fr*7-ckCur;if(ckCur<7)return fr/.7*7-ckCur;return (fr-.7)/.3*4-(ckCur-7)}
 function ckHm(k,v){CKS[k]=v;ckSave();upd()}
 function ckHomeR(){const el=$("ckHm");if(!el)return;const m=CKS.m,on=CKS.tone==1;
- el.innerHTML=`<div class="chips" role="group" aria-label="Chakra mode">${[["off","Off"],["one","One chakra"],["all","All seven"]].map(([k,n])=>`<button class="chip" aria-pressed="${m==k}" onclick="ckHm('m','${k}')">${n}</button>`).join("")}</div>`+(m=="one"?`<div class="chips" role="group" aria-label="Which chakra">${CK.map((c,j)=>`<button class="chip" aria-pressed="${+CKS.one==j}" onclick="ckHm('one',${j})"><span aria-hidden="true" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${c.col};margin-right:6px"></span>${c.n}</button>`).join("")}</div>`:"")+(m!="off"?`<div class="xrow"><div class="t"><b>Chakra tone</b><span>${m=="all"?"Moves root to crown"+(CKS.grp==1?", then groups":"")+".":CK[+CKS.one].hz+" Hz, soft."} Plays with the screen on.</span></div><button class="swt" role="switch" aria-label="Chakra tone" aria-pressed="${on}" aria-checked="${on}" onclick="ckHm('tone',${on?0:1})"></button></div>`:"")+(m=="all"?`<div class="xrow"><div class="t"><b>Finish with groups</b><span>After the crown: lower three, Heart, upper three, then all seven together.</span></div><button class="swt" role="switch" aria-label="Finish with groups" aria-pressed="${CKS.grp==1}" aria-checked="${CKS.grp==1}" onclick="ckHm('grp',${CKS.grp==1?0:1})"></button></div>`:"")+(m!="off"?`<div class="label">In the session</div><div class="chips" role="group" aria-label="What to show">${[["both","Ball + helper"],["b","Ball only"],["p","Person only"]].map(([k,n])=>`<button class="chip" aria-pressed="${CKS.view==k}" onclick="ckHm('view','${k}')">${n}</button>`).join("")}</div>`+(CKS.view=="both"?`<div class="chips" role="group" aria-label="Helper corner">${[["r","Helper right"],["l","Helper left"]].map(([k,n])=>`<button class="chip" aria-pressed="${CKS.side==k}" onclick="ckHm('side','${k}')">${n}</button>`).join("")}</div>`:""):"")+`<div class="sum">Shows the chakra symbol in the ball, tints the background, and plays its tone. Relaxation, not treatment.</div>`;const sh=$("scHm");if(sh)sh.innerHTML=`<div class="xrow"><div class="t"><b>Dark screen while running</b><span>Dim text, audio-led. Works with every exercise.</span></div><button class="swt" role="switch" aria-label="Dark screen while running" aria-pressed="${S.sc=="d"}" aria-checked="${S.sc=="d"}" onclick="setv('sc','${S.sc=="d"?"v":"d"}')"></button></div>`}
-function ckEnd(){if(!CKRUN&&!CKOV)return;ckToneStop(.8);ckBgOff();$("ckCard").hidden=true;$("orb").style.boxShadow="";if(CKRUN){S.pg=CKRUN.keep.pg;S.min=CKRUN.keep.min}CKRUN=null;CKOV=null;ckCur=-1;document.documentElement.classList.remove("ckon");const w=$("fw");w.innerHTML="";w.className=""}
+ el.innerHTML=`<div class="chips" role="group" aria-label="Chakra mode">${[["off","Off"],["one","One chakra"],["all","All seven"]].map(([k,n])=>`<button class="chip" aria-pressed="${m==k}" onclick="ckHm('m','${k}')">${n}</button>`).join("")}</div>`+(m=="one"?`<div class="chips" role="group" aria-label="Which chakra">${CK.map((c,j)=>`<button class="chip" aria-pressed="${+CKS.one==j}" onclick="ckHm('one',${j})"><span aria-hidden="true" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${c.col};margin-right:6px"></span>${c.n}</button>`).join("")}</div>`:"")+(m!="off"?`<div class="xrow"><div class="t"><b>Chakra tone</b><span>${m=="all"?"Moves root to crown"+(CKS.grp==1?", then groups":"")+".":CK[+CKS.one].hz+" Hz, soft."} Plays with the screen on.</span></div><button class="swt" role="switch" aria-label="Chakra tone" aria-pressed="${on}" aria-checked="${on}" onclick="ckHm('tone',${on?0:1})"></button></div>`:"")+(m!="off"?`<div class="xrow"><div class="t"><b>Guided steps</b><span>Short words on screen: ${m=="one"?"settle, find the place, picture it, seed sound, phrase, rest":"for each chakra, its place, seed sound and phrase"}.</span></div><button class="swt" role="switch" aria-label="Guided steps" aria-pressed="${CKS.gd!=0}" aria-checked="${CKS.gd!=0}" onclick="ckHm('gd',${CKS.gd!=0?0:1})"></button></div>`:"")+(m=="all"?`<div class="xrow"><div class="t"><b>Finish with groups</b><span>After the crown: lower three, Heart, upper three, then all seven together.</span></div><button class="swt" role="switch" aria-label="Finish with groups" aria-pressed="${CKS.grp==1}" aria-checked="${CKS.grp==1}" onclick="ckHm('grp',${CKS.grp==1?0:1})"></button></div>`:"")+(m!="off"?`<div class="label">In the session</div><div class="chips" role="group" aria-label="What to show">${[["both","Ball + helper"],["b","Ball only"],["p","Person only"]].map(([k,n])=>`<button class="chip" aria-pressed="${CKS.view==k}" onclick="ckHm('view','${k}')">${n}</button>`).join("")}</div>`+(CKS.view=="both"?`<div class="chips" role="group" aria-label="Helper corner">${[["r","Helper right"],["l","Helper left"]].map(([k,n])=>`<button class="chip" aria-pressed="${CKS.side==k}" onclick="ckHm('side','${k}')">${n}</button>`).join("")}</div>`:""):"")+`<div class="sum">Shows the chakra symbol in the ball, tints the background, and plays its tone. Relaxation, not treatment.</div>`;const sh=$("scHm");if(sh)sh.innerHTML=`<div class="xrow"><div class="t"><b>Dark screen while running</b><span>Dim text, audio-led. Works with every exercise.</span></div><button class="swt" role="switch" aria-label="Dark screen while running" aria-pressed="${S.sc=="d"}" aria-checked="${S.sc=="d"}" onclick="setv('sc','${S.sc=="d"?"v":"d"}')"></button></div>`}
+function ckEnd(){if(!CKRUN&&!CKOV)return;ckToneStop(.8);ckBgOff();$("ckCard").hidden=true;{const g=$("ckGd");if(g){g.hidden=true;g.dataset.k=""}}$("orb").style.boxShadow="";if(CKRUN){S.pg=CKRUN.keep.pg;S.min=CKRUN.keep.min}CKRUN=null;CKOV=null;ckCur=-1;document.documentElement.classList.remove("ckon");const w=$("fw");w.innerHTML="";w.className=""}
 
+// ---- v1.11.0 chakra lessons, guided steps, chakra in Stats and My data ----
+// Tradition facts: Sat-Chakra-Nirupana (Purnananda, 1577), in English as The Serpent Power (Arthur Avalon, 1919).
+// Colors and life themes are 20th-century Western additions; the Hz tones are the modern Solfeggio set.
+const CKI=[
+ {sk:"Muladhara",mean:"root support",el:"Earth",shape:"a square"},
+ {sk:"Svadhisthana",mean:"one's own place",el:"Water",shape:"a crescent moon"},
+ {sk:"Manipura",mean:"city of jewels",el:"Fire",shape:"a downward triangle"},
+ {sk:"Anahata",mean:"unstruck",el:"Air",shape:"a six-pointed star"},
+ {sk:"Vishuddha",mean:"especially pure",el:"Space",shape:"a circle"},
+ {sk:"Ajna",mean:"command, or perceive",el:"Mind",shape:"two petals"},
+ {sk:"Sahasrara",mean:"thousand-petaled",el:"Beyond the elements",shape:"a thousand petals"}];
+CK.forEach((c,j)=>Object.assign(c,CKI[j]));
+CKS.gd=CKS.gd==0?0:1;
+// Guided steps: settle, find the place, picture it, seed sound, phrase, rest (the shape most guided chakra meditations follow)
+const GDN=["Settle","Find the place","Picture it","Seed sound","Phrase","Rest"],GDA=[0,.1,.25,.45,.7,.88];
+const GD=[
+ ["Sit tall and soft. Feel the floor or the seat holding you up.","Rest your attention at the base of the spine, where you touch the seat.","Picture a red square of earth under you, steady and heavy. Let roots sink down with each out-breath.","On each out-breath, hum LAM (lahm) softly or silently. Feel the low buzz.","On the in-breath, think: I am safe. On the out-breath, let the body get heavy.","Let the sound go. Stay with the weight of your body. Notice how you feel."],
+ ["Sit tall and soft. Let the hips and the lower belly relax.","Rest your attention below the navel, in the lower belly.","Picture orange water there, moving in slow waves with your breath.","On each out-breath, hum VAM (vahm). Let it roll out like a wave.","Think: I move with ease. Let the belly rise and fall on its own.","Let the sound go. Feel the easy movement of the breath. Notice what is here."],
+ ["Sit tall. Let the shoulders drop and the belly soften.","Rest your attention in the upper belly, just above the navel.","Picture a small yellow flame there, warm and steady, never straining.","On each out-breath, hum RAM (rahm). Feel the warmth spread out.","Think: I act with calm confidence. Keep the effort easy.","Let the sound go. Feel the steady warmth. Notice your energy now."],
+ ["Sit tall. Let the chest feel wide and the shoulders soft.","Rest your attention at the center of the chest.","Picture green light there, and air moving in and out freely.","On each out-breath, hum YAM (yahm). Feel it in the chest.","Think of someone you care about and wish them well. Then wish yourself well too.","Let the sound go. Rest in the open chest. Notice how you feel."],
+ ["Sit tall. Let the jaw loosen and the tongue rest.","Rest your attention at the throat, soft and open.","Picture a clear blue circle there, like open sky.","On each out-breath, hum HAM (hahm). Feel the buzz in the throat and nose.","Think: I speak what is true, calmly. Keep the throat relaxed.","Let the sound go. Sit in the quiet after the hum. Notice the space."],
+ ["Sit tall. Close the eyes, or rest them softly on one spot.","Rest your attention between the eyebrows. Keep the eyes and forehead relaxed.","Picture a deep indigo light there, calm and clear.","On each out-breath, hum OM (ohm). Let the M linger, then fade.","Think: I see clearly. Watch thoughts come and go without following them.","Let the sound go. Rest in the stillness behind the eyes."],
+ ["Sit tall, as if a thread lifts the top of your head.","Rest your attention at the top of the head, then just above it.","Picture soft violet light opening there, wide and quiet.","Stay silent, or breathe out a soft AH. Listen to the quiet.","Think: I am still. I am here. Let each breath be enough.","Let everything go. Rest in silence. Notice how you feel."]];
+const GDG=["Feel the lower three together, from the seat up to the upper belly. Hum softly on the out-breath.","Come back to the heart, in the middle. Hum YAM softly, or rest in silence.","Feel the upper three together, from the throat to the crown. Let the out-breath be quiet.","Feel the whole line, from the seat to the crown, each in its color. Rest in silence."];
+function ckGdT(){const el=$("ckGd");if(!el)return;
+ if(!CKOV||CKS.gd==0||ckCur<0||i<0||i>=P.length){if(!el.hidden){el.hidden=true;el.dataset.k=""}return}
+ const fr=Math.min(1,(cum[i]+(Date.now()-st0)/1000)/tot),sp=Math.max(0,Math.min(.999,ckSegP(fr)));let k,lab,txt;
+ if(ckCur>=7){k="g";lab="Together";txt=GDG[ckCur-7]}
+ else if(CKS.m=="one"){k=GDA.filter(a=>sp>=a).length-1;lab=GDN[k]+" · "+(k+1)+" of 6";txt=GD[ckCur][k]}
+ else{const s=[1,3,4];k=sp<.34?0:sp<.67?1:2;lab=GDN[s[k]];txt=GD[ckCur][s[k]]}
+ const key=ckCur+"|"+k;if(el.dataset.k==key)return;el.dataset.k=key;el.innerHTML=`<small>${esc(lab)}</small>${esc(txt)}`;el.hidden=false;el.classList.remove("in");void el.offsetWidth;el.classList.add("in")}
+function ckRec(){const m=CKOV?CKS.m:"off";if(m=="off")return{chakra_mode:null,chakra_name:null,tone_hz:null,is_guided:null};
+ const c=m=="one"?CK[+CKS.one]:null;return{chakra_mode:m,chakra_name:c?c.n:"All seven",tone_hz:c?c.hz:null,is_guided:CKS.gd==0?0:1}}
+function ckStatsCard(ss){const L=lsDone().size,x=ss.filter(s=>s.chakra_name);
+ const rows=[...CK.map(c=>({n:c.n,hz:c.hz,col:c.col})),{n:"All seven",hz:null,col:null}].map(r=>{const y=x.filter(s=>s.chakra_name==r.n);return y.length?{...r,c:y.length,t:y.reduce((a,s)=>a+(s.time_spent_seconds||0),0)}:null}).filter(Boolean);
+ return`<div class="card pad" id="ckStats"><div class="label">By chakra</div>${rows.length?rows.map(r=>`<div class="rrow"><div class="rtop"><b>${r.col?`<span class="ckdot" style="background:${r.col}" aria-hidden="true"></span>`:""}${esc(r.n)}${r.hz?" · "+r.hz+" Hz":""}</b><span>${r.c} session${r.c==1?"":"s"} · ${mins(r.t)} min</span></div></div>`).join(""):'<div class="sum">No chakra sessions yet. Sessions from before version 1.11.0 don\'t record the chakra.</div>'}<div class="sum">Chakra lessons: ${L} of 7 done.</div></div>`}
+
+// lessons: a little info, then three questions (recognize, apply, fix it). Saved under its own key; the other keys are unchanged.
+const LK="breath_lab.lessons.v1";
+const LCOLS_A=[["attempt_id","INTEGER"],["lesson_id","TEXT"],["chakra_name","TEXT"],["question_number","INTEGER"],["attempt_number","INTEGER"],["attempted_at","TEXT"],["is_correct","INTEGER"],["time_spent_seconds","INTEGER"]];
+const LCOLS_R=[["result_id","INTEGER"],["lesson_id","TEXT"],["chakra_name","TEXT"],["finished_at","TEXT"],["first_try_correct_count","INTEGER"],["question_count","INTEGER"],["time_spent_seconds","INTEGER"]];
+const CKCOLS=[["chakra_id","INTEGER"],["chakra_name","TEXT"],["sanskrit_name","TEXT"],["name_meaning","TEXT"],["element_name","TEXT"],["seed_sound","TEXT"],["tone_hz","INTEGER"],["body_area","TEXT"]];
+const chakraRows=()=>CK.map((c,j)=>({chakra_id:j+1,chakra_name:c.n,sanskrit_name:c.sk,name_meaning:c.mean,element_name:c.el,seed_sound:c.sd,tone_hz:c.hz,body_area:c.loc}));
+const lsBlank=()=>({version:1,next_attempt_id:1,next_result_id:1,attempts:[],results:[]});
+function lsLoad(){let d=null;try{d=JSON.parse(localStorage.getItem(LK))}catch(e){}
+ if(!d||!Array.isArray(d.attempts)||!Array.isArray(d.results))return lsBlank();
+ const a=d.attempts.map(r=>cleanRow(r,LCOLS_A)).filter(r=>r&&r.attempt_id),rs=d.results.map(r=>cleanRow(r,LCOLS_R)).filter(r=>r&&r.result_id),mx=(x,k)=>x.reduce((m,r)=>Math.max(m,r[k]),0);
+ return{version:1,next_attempt_id:Math.max(+d.next_attempt_id||1,mx(a,"attempt_id")+1),next_result_id:Math.max(+d.next_result_id||1,mx(rs,"result_id")+1),attempts:a,results:rs}}
+function lsSave(d){if(d.attempts.length>1000)d.attempts=d.attempts.slice(-1000);if(d.results.length>500)d.results=d.results.slice(-500);try{localStorage.setItem(LK,JSON.stringify(d))}catch(e){}}
+const LID=j=>CK[j].n.toLowerCase().replace(/ /g,"_");
+const lsDone=()=>new Set(lsLoad().results.map(r=>r.lesson_id));
+const QK=["Recognize","Apply","Fix it"];
+// each question: p prompt, o options (first is right; shown shuffled), ok and no feedback, h hint
+const LS=[
+ {ex:["The chakra map comes from Tantric yoga. The best-known source is a Sanskrit text from 1577, put into English in 1919 by Arthur Avalon. Its first center is Muladhara, \"root support,\" at the base of the spine. Its element is earth, its symbol a square, and its seed sound LAM.","Modern guides link the root with feeling grounded and safe. Inner Lab shows it in red with a 396 Hz tone. Treat it as a place to rest your attention, not a body part. There is no solid evidence that chakras exist in the body."],
+  q:[{p:"Which seed sound goes with the root chakra?",o:["LAM","VAM","HAM","OM"],ok:"Yes. LAM for the root, then VAM, RAM, YAM, HAM and OM going up.",no:"Not that one. That sound belongs higher up. The root's sound starts like the word land.",h:"Think earth, land."},
+   {p:"You start a root meditation. Where do you rest your attention?",o:["Where your body meets the seat","Between the eyebrows, eyes soft","In the center of the chest","At the very top of the head"],ok:"Right. The root sits lowest. Feeling your weight on the seat is an easy way in.",no:"That spot belongs to another chakra. The root sits at the base of the spine.",h:"A root is at the bottom of a tree."},
+   {p:"A friend says: \"The root chakra is a gland, and a 396 Hz tone repairs it.\" What's the slip?",o:["No evidence for chakra glands or tone repair","The root's tone is really 963 Hz, not 396","The root chakra actually sits in the middle of the chest","The root's element is fire in the old texts, not earth"],ok:"Yes. Chakras are a meditation map from tradition, and the tone is a calm cue, not a fix.",no:"That part isn't the problem. Look at what the claim says the tone does.",h:"Is there research showing a tone repairs a body part?"}]},
+ {ex:["Svadhisthana means \"one's own place.\" It sits below the navel, in the lower belly. Its element is water, its symbol a crescent moon, and its seed sound VAM.","Modern guides link it with flow, play and creativity. Inner Lab shows it in orange with a 417 Hz tone. The Hz numbers come from the modern Solfeggio set, made popular in the late 1990s. The old texts name seed sounds, not frequencies."],
+  q:[{p:"What is the sacral chakra's element?",o:["Water","Earth","Fire","Space"],ok:"Yes. Water fits its theme of flow and ease.",no:"Not quite. That element goes with another chakra. Think of its crescent moon and the tides.",h:"Its symbol is a crescent moon."},
+   {p:"In a sacral meditation, which picture fits best?",o:["Slow waves in the lower belly","Roots growing down into the ground below you","A small, steady flame in the upper belly","Open blue sky at the throat"],ok:"Right. Water moving with the breath, just below the navel.",no:"That picture fits a different chakra. Think water, below the navel.",h:"Match the element and the place."},
+   {p:"Someone says: \"Old Sanskrit texts give the sacral chakra a 417 Hz tone.\" What's wrong?",o:["Old texts give seed sounds, and the Hz set is modern","Old texts give the sacral chakra a 528 Hz tone instead","The sacral chakra has no seed sound at all in old texts","Old texts put the sacral chakra at the throat"],ok:"Yes. VAM is in the old texts. The 417 Hz tone is a modern pairing.",no:"Not that. Ask whether the old texts name frequencies at all.",h:"When did the Solfeggio tones become popular?"}]},
+ {ex:["Manipura means \"city of jewels.\" It sits in the upper belly, just above the navel. Its element is fire, its symbol a downward triangle, and its seed sound RAM.","Modern guides link it with will and steady confidence. Inner Lab shows it in yellow with a 528 Hz tone. Keep the fire gentle: a soft belly and easy effort help you relax, while straining works against it."],
+  q:[{p:"What does Manipura mean?",o:["City of jewels","Root support","Unstruck","Thousand-petaled"],ok:"Yes. A city of jewels, glowing like a small fire.",no:"That name belongs to another chakra. This one is about something bright and precious.",h:"Think of treasure."},
+   {p:"You picture a warm glow in the upper belly. Which seed sound do you hum?",o:["RAM","LAM","YAM","OM"],ok:"Right. RAM for the solar plexus, hummed on the out-breath.",no:"That sound goes with another chakra. This one rhymes with the root's and the sacral's.",h:"LAM, VAM, then..."},
+   {p:"A video says: \"Tighten your belly and push hard to power up this chakra.\" What would Inner Lab change?",o:["Keep the belly soft and the effort easy","Push even harder, for longer each day","Swap the flame for cool water to calm it","Hum the sound as loudly as you can"],ok:"Yes. Strain works against relaxation. Easy effort is the point.",no:"That still adds effort. The practice works better soft.",h:"Is straining relaxing?"}]},
+ {ex:["Anahata means \"unstruck,\" a sound that happens without anything striking it. It sits at the center of the chest. Its element is air, its symbol a six-pointed star, and its seed sound YAM.","It is the middle of the seven, between the lower three and the upper three. Modern guides link it with kindness and connection. Inner Lab shows it in green with a 639 Hz tone. In the all-seven session, the groups finish has the heart on its own."],
+  q:[{p:"Where is the heart chakra?",o:["Center of the chest","Upper belly","Throat","Between the eyebrows"],ok:"Yes. Center of the chest, the middle of the seven.",no:"That's another chakra's place. The heart sits in the middle of the line.",h:"It's the fourth of seven."},
+   {p:"During a heart meditation, someone hard to be around comes to mind. What fits the practice?",o:["Wish them well, then return to the breath","Stop the session, since it isn't working","Breathe faster to push the thought away","Hold your breath until the thought passes"],ok:"Right. Kind wishes, then back to the breath. A wandering mind is part of practice.",no:"That fights the thought. The heart practice softens instead.",h:"The heart is about kindness and connection."},
+   {p:"A note says: \"The heart chakra's element is fire, and its sound is RAM.\" What's the slip?",o:["Those are the solar plexus; heart is air and YAM","The heart chakra has no element at all","The heart's sound is LAM, and its element is fire","The heart's element is earth, and its sound is RAM"],ok:"Yes. Fire and RAM belong to the solar plexus, one step lower.",no:"Not that. Check the element and the sound against the lesson.",h:"Which chakra had the flame?"}]},
+ {ex:["Vishuddha means \"especially pure.\" It sits at the throat. Its element is space (also called ether), its symbol a circle, and its seed sound HAM.","Modern guides link it with clear, honest speech. Inner Lab shows it in blue with a 741 Hz tone. Humming is the part with real research: a 2002 study found that humming raised nitric oxide in the nose about 15 times compared with a quiet out-breath."],
+  q:[{p:"What is the throat chakra's seed sound?",o:["HAM","YAM","VAM","OM"],ok:"Yes. HAM for the throat, felt as a buzz in the throat and nose.",no:"That sound belongs to another chakra. This one starts with H.",h:"It starts with H."},
+   {p:"How do you use HAM in a throat meditation?",o:["Hum it softly on the out-breath","Shout it on the in-breath","Say it while holding your breath","Whisper it as fast as you can"],ok:"Right. Soft and slow on the out-breath, feeling the buzz.",no:"That adds strain. Seed sounds go soft, on the out-breath.",h:"Sounds ride on the out-breath."},
+   {p:"A post says: \"Science proves humming clears your chakras.\" What does the 2002 study actually show?",o:["Humming raised nitric oxide in the nose","Humming lowered nitric oxide in the nose","Humming cleared the chakras of everyone tested","Humming had no measurable effect at all"],ok:"Yes. It measured nitric oxide in the nose. Chakras were not part of it.",no:"That isn't what the study found. It measured a gas in the nose.",h:"The study measured a gas in the nose."}]},
+ {ex:["Ajna means \"command\" or \"perceive.\" It sits between the eyebrows. The old texts place it beyond the five elements, as the seat of the mind. Its symbol has two petals and its seed sound is OM.","Modern guides link it with insight and focus. Inner Lab shows it in indigo with an 852 Hz tone. A small 2011 brain-scan study of 12 people found that chanting OM quieted some emotion-related areas, while saying \"ssss\" did not. It was a pilot study, so treat it as a hint, not proof."],
+  q:[{p:"How many petals does the Ajna symbol have?",o:["Two","Four","Twelve","Sixteen"],ok:"Yes. Two petals, the fewest of all.",no:"That petal count goes with another chakra. This one has the fewest.",h:"It has the fewest petals of all seven."},
+   {p:"Where do you rest your attention for the third eye?",o:["Between the eyebrows, eyes soft","On the tip of the nose, eyes crossed","At the top of the head","In the center of the chest"],ok:"Right. Between the eyebrows, with the eyes and forehead relaxed.",no:"Not that spot. And never strain the eyes to look at it.",h:"The name third eye is a clue."},
+   {p:"A friend says the OM brain-scan study proves chanting rewires your brain. What's the slip?",o:["It was a one-time pilot study of 12 people","The study found that chanting OM had no effect at all","The study tested 1,200 people every day for a year","The study tested only the \"ssss\" sound, not OM"],ok:"Yes. Small and short, so it hints at an effect but can't prove a lasting change.",no:"That isn't the slip. Look at the size and length of the study.",h:"How many people, and for how long?"}]},
+ {ex:["Sahasrara means \"thousand-petaled.\" It sits at the top of the head. The old texts treat it as beyond the elements, where the climb of the practice ends. Many guides use silence here; some use AH or OM.","The rainbow colors and the life themes are recent. Colors were added between the 1920s and 1950s, and the themes came together in 1970s America. Inner Lab shows the crown in violet with a 963 Hz tone."],
+  q:[{p:"What sound do many guides use for the crown?",o:["Silence, or a soft AH","LAM, low and heavy like the root","VAM, rolling like a wave","RAM, warm like a small flame"],ok:"Yes. Many guides end in silence here, or a soft AH.",no:"That sound belongs to a lower chakra. The crown is often the quietest.",h:"The crown is where sound fades."},
+   {p:"In the last part of a crown meditation, what do you do?",o:["Let the sound go and rest in stillness","Count each breath as fast as you possibly can","Hum louder and louder so you finish strong","Tense the shoulders so you can sit up taller"],ok:"Right. Let go and rest. Notice how you feel.",no:"That adds effort. The crown step is about letting go.",h:"The last guided step is called Rest."},
+   {p:"Someone says the rainbow chakra colors come straight from the 1577 text. What's the slip?",o:["The rainbow colors were added in the 1900s","The 1577 text uses only shades of blue for all seven","The 1577 text is only about breathing, not chakras","The colors were first made up by a phone app in 2020"],ok:"Yes. Spectrum colors were added between the 1920s and 1950s.",no:"Not that. Think about when the rainbow colors were added.",h:"The colors are a 20th-century addition."}]}];
+var LX={m:"list",j:0,q:0,pick:-1,miss:0,fb:"",ord:[],first:[],t0:0,qt0:0,arm:0,hint:0,tone:0},LST=0;
+const lsPal=()=>document.querySelector("#vHome .pal").outerHTML,lsX=()=>document.querySelector("#vRun .top .xbtn").innerHTML;
+const shuf=a=>{const o=[...a];for(let k=o.length-1;k>0;k--){const r=Math.floor(Math.random()*(k+1));[o[k],o[r]]=[o[r],o[k]]}return o};
+function lsToneOff(){clearTimeout(LST);if(LX.tone){LX.tone=0;ckToneStop(.3)}}
+function lsList(){lsToneOff();LX.m="list";LX.arm=0;show("vLes")}
+function lsOpen(j){lsToneOff();LX={m:"ex",j,q:0,pick:-1,miss:0,fb:"",ord:[],first:[],t0:Date.now(),qt0:0,arm:0,hint:0,tone:0};show("vLes")}
+function lsNextOpen(){const d=lsDone();let j=CK.findIndex((c,k)=>!d.has(LID(k)));lsOpen(j<0?0:j)}
+function lsTone(){if(LX.tone){lsToneOff();return lsR()}LX.tone=1;ckTone(CK[LX.j].hz,.1,.4);LST=setTimeout(()=>{LX.tone=0;ckToneStop(.5);if($("vLes").classList.contains("on"))lsR()},5000);lsR()}
+function lsQ(q){lsToneOff();LX.m="q";LX.q=q;LX.pick=-1;LX.miss=0;LX.fb="";LX.hint=0;LX.ord=shuf([0,1,2,3]);LX.qt0=Date.now();lsR();window.scrollTo(0,0)}
+function lsPick(k){if(LX.fb=="ok"||LX.fb=="shown")return;if(LX.fb=="bad")LX.fb="";LX.pick=k;lsR()}
+function lsCheck(){if(LX.pick<0)return;const ok=LX.ord[LX.pick]==0,d=lsLoad();
+ d.attempts.push({attempt_id:d.next_attempt_id++,lesson_id:LID(LX.j),chakra_name:CK[LX.j].n,question_number:LX.q+1,attempt_number:LX.miss+1,attempted_at:tstr(new Date()),is_correct:ok?1:0,time_spent_seconds:Math.round((Date.now()-LX.qt0)/1000)});lsSave(d);
+ if(ok){if(LX.first[LX.q]===undefined)LX.first[LX.q]=LX.miss==0;LX.fb="ok"}else{LX.miss++;LX.first[LX.q]=false;LX.fb=LX.miss>=2?"shown":"bad"}
+ lsR();$("live").textContent=ok?"Correct":LX.fb=="shown"?"Not yet. The answer is shown.":"Not yet. Try again."}
+function lsAgain(){LX.fb="";LX.pick=-1;LX.qt0=Date.now();lsR()}
+function lsCont(){if(LX.q<2)return lsQ(LX.q+1);const d=lsLoad();
+ d.results.push({result_id:d.next_result_id++,lesson_id:LID(LX.j),chakra_name:CK[LX.j].n,finished_at:tstr(new Date()),first_try_correct_count:LX.first.filter(Boolean).length,question_count:3,time_spent_seconds:Math.round((Date.now()-LX.t0)/1000)});lsSave(d);
+ LX.m="done";lsR();window.scrollTo(0,0);$("live").textContent="Lesson complete"}
+function lsMed(){lsToneOff();ckGo([LX.j])}
+function lsReset(){if(!LX.arm){LX.arm=1;return lsR()}LX.arm=0;const d=lsLoad();d.attempts=[];d.results=[];lsSave(d);$("live").textContent="Lessons reset";lsR()}
+function lsBar(n){return`<span class="steps" aria-hidden="true">${[0,1,2,3].map(k=>`<span class="${k<n?"f":k==n?"c":""}"></span>`).join("")}</span><span class="label">${n+1} of 4</span>`}
+function lsR(){const T=$("lsTop"),B=$("lsB"),D=$("lsDock"),j=LX.j,c=CK[j],L=LS[j];D.className="dock";
+ const quit=`<button class="xbtn" aria-label="Quit lesson" onclick="lsList()">${lsX()}</button>`;
+ if(LX.m=="list"){const d=lsDone(),nx=CK.findIndex((x,k)=>!d.has(LID(k)));
+  T.innerHTML=`<button class="pill" onclick="lsToneOff();show('vChakra')">Back</button><span class="ttl">Lessons</span>${lsPal()}`;
+  B.innerHTML=head("Chakra lessons")+`<div class="sum">Seven short lessons, one for each chakra. A little info, then three questions. About two minutes each.</div>
+  <div class="card pad"><div class="label">${d.size} of 7 done</div><span class="mini" aria-hidden="true"><i style="width:${d.size/7*100}%"></i></span>
+  <div class="lls">${CK.map((x,k)=>`<button class="lrow press" onclick="lsOpen(${k})"><span class="mark ${d.has(LID(k))?"done":k==nx?"next":""}" aria-hidden="true">${d.has(LID(k))?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>':""}</span><span class="cksym">${ckSym(x)}</span><span class="t"><b>${k+1}. ${esc(x.n)}</b><span>${esc(x.sk)} · ${esc(x.el)}${d.has(LID(k))?" · done":""}</span></span>${CHEV}</button>`).join("")}</div></div>
+  <div class="warmnote">Chakras come from yoga tradition. These lessons teach the tradition and what research does and doesn't show. Educational only, not medical advice.</div>
+  <div class="row wrap"><button class="pill danger" onclick="lsReset()">${LX.arm?"Tap again to reset lessons":"Reset lessons"}</button>${LX.arm?`<button class="pill" onclick="LX.arm=0;lsR()">Keep them</button>`:""}</div>`;
+  D.innerHTML=`<button class="go gloss" onclick="lsNextOpen()">${d.size==7?"Review lesson 1":nx==0&&!d.size?"Start lesson 1":"Continue: "+esc(CK[nx<0?0:nx].n)}</button>`}
+ else if(LX.m=="ex"){T.innerHTML=quit+lsBar(0)+lsPal();
+  B.innerHTML=`<div class="eyebrow">Lesson ${j+1} of 7 · ${esc(c.n)}</div><div class="exhead"><span class="spot">${ckSym(c).replace("<svg",'<svg class="art"')}</span><div><h1 tabindex="-1">${esc(c.n)} chakra</h1><div class="sum">${esc(c.sk)}, "${esc(c.mean)}"</div></div></div>
+  <div class="card pad lsp">${L.ex.map(p=>`<p>${esc(p)}</p>`).join("")}</div>
+  <div class="lsx">${tile(c.loc.replace(/^the /,""),"Place")}${tile(c.el,"Element")}${tile(c.sd,"Seed sound")}${tile(c.hz+" Hz","Inner Lab tone")}</div>
+  <details class="card pad nums"><summary>The guided ${esc(c.n.toLowerCase())} meditation</summary><ol class="seq">${GD[j].map((g,k)=>`<li><b>${GDN[k]}.</b> ${esc(g)}</li>`).join("")}</ol><div class="sum">Turn on One chakra and Guided steps at home and these show during your session, timed to its length.</div></details>`;
+  D.innerHTML=`<button class="soft" aria-pressed="${!!LX.tone}" onclick="lsTone()">${LX.tone?"Stop tone":"Hear tone"}</button><button class="go gloss" onclick="lsQ(0)">Start questions</button>`}
+ else if(LX.m=="q"){const Q=L.q[LX.q],sh=LX.fb=="shown",done=LX.fb=="ok"||sh;T.innerHTML=quit+lsBar(LX.q+1)+lsPal();
+  B.innerHTML=`<div class="eyebrow">Question ${LX.q+1} of 3 · ${QK[LX.q]}</div><h1 class="qh" tabindex="-1">${esc(Q.p)}</h1>
+  ${LX.hint?`<div class="warmnote"><b>Hint.</b> ${esc(Q.h)}</div>`:`<button class="linkb" onclick="LX.hint=1;lsR()">Show hint</button>`}
+  <div class="opts" role="group" aria-label="Answers">${LX.ord.map((o,k)=>{const cl=LX.fb=="ok"&&k==LX.pick?" right":sh&&o==0?" right":(LX.fb=="bad"||sh)&&k==LX.pick&&o!=0?" wrong":LX.pick==k?" pick":"";
+   return`<button class="opt${cl}" aria-pressed="${LX.pick==k}"${done?' aria-disabled="true"':""} onclick="lsPick(${k})">${esc(Q.o[o])}</button>`}).join("")}</div>`;
+  if(LX.fb=="ok"){D.className="dock ok";D.innerHTML=`<div class="fbrow">${face("smile",44)}<p><b>Correct.</b> ${esc(Q.ok)}</p></div><button class="cont" onclick="lsCont()">Continue</button>`}
+  else if(LX.fb=="bad"){D.className="dock bad";D.innerHTML=`<div class="fbrow">${face("calm",44)}<p><b>Not yet.</b> ${esc(Q.no)}</p></div><button class="cont" onclick="lsAgain()">Try again</button>`}
+  else if(sh){D.className="dock bad";D.innerHTML=`<div class="fbrow">${face("calm",44)}<p><b>The answer: ${esc(Q.o[0])}.</b> ${esc(Q.ok.replace(/^(Yes|Right)\. /,""))}</p></div><button class="cont" onclick="lsCont()">Continue</button>`}
+  else D.innerHTML=`<button class="go gloss" ${LX.pick<0?"disabled":""} onclick="lsCheck()">Check</button>`}
+ else{const n=LX.first.filter(Boolean).length,t=Math.round((Date.now()-LX.t0)/1000),d=lsDone();
+  T.innerHTML=`<button class="pill" onclick="lsList()">Back</button><span class="ttl">Lesson done</span>${lsPal()}`;
+  B.innerHTML=`<div class="badge gloss" aria-hidden="true">${face("smile",64)}</div><div class="center"><h1 tabindex="-1">${esc(c.n)} lesson complete</h1><div class="label">${d.size} of 7 chakra lessons done</div></div>
+  <div class="tiles3">${tile(n+" of 3","Right first try")}${tile(fmt(t),"Time")}${tile(c.hz+" Hz","Tone")}</div>
+  <div class="card pad"><div class="label">Try it now</div><div>Start a guided ${esc(c.n.toLowerCase())} meditation with your home exercise and length.</div><div class="row wrap"><button class="pill" onclick="lsMed()">Start ${esc(c.n.toLowerCase())} meditation</button></div></div>`;
+  D.innerHTML=`<button class="soft" onclick="lsList()">All lessons</button><button class="go gloss" onclick="${j<6?`lsOpen(${j+1})`:"lsList()"}">${j<6?"Next lesson":"Done"}</button>`}
+ palPlace();const h=B.querySelector("h1");if(h&&LX.m!="list")h.focus({preventScroll:true})}
 // ---- v1.4.1 keep your data across new versions ----
 // localStorage can reset when a new version is published. These keys are mirrored to the artifact's own saved data
 // (private to you, data/users/<id>/kv<n>) and copied back when the local copy is empty or older.
-const SYNCK=[K,SKEY,FK,PK,CKK,"breath_lab.tip","candy.hint.v1"],SYNS="breath_lab.sync.at.v1",SYCH=90000;
+const SYNCK=[K,SKEY,FK,PK,CKK,"breath_lab.tip","candy.hint.v1","breath_lab.lessons.v1"],SYNS="breath_lab.sync.at.v1",SYCH=90000;
 const SY={db:null,uid:null,on:0,q:new Set(),t:null,chain:Promise.resolve(),stamp:{}};
 try{SY.stamp=JSON.parse(localStorage.getItem(SYNS))||{}}catch(e){}
 const _si=Storage.prototype.setItem;
@@ -1301,6 +1471,7 @@ function syApply(ks){const run=!!CUR,get=k=>{try{return localStorage.getItem(k)}
     else if(k==FK){const v=JSON.parse(get(FK));if(Array.isArray(v))FXU=v;fxR()}
     else if(k==PK){const v=JSON.parse(get(PK));if(Array.isArray(v))PRU=v;prR()}
     else if(k==CKK){const v=JSON.parse(get(CKK));if(v&&typeof v=="object")CKS={...CKS,...v};ckR();ckHomeR()}
+    else if(k=="breath_lab.lessons.v1"){if($("vLes").classList.contains("on"))lsR()}
     else if(k=="breath_lab.tip"){tipOn=get(k)=="1";tipSet()}
     else if(k=="candy.hint.v1"){HINT=0;$("palHint").hidden=true}
   }catch(e){}})}

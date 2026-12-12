@@ -28,7 +28,7 @@ Or skip the dashboard and open any app directly from the menu: `index.html`
 ## Apps
 
 **In usability testing**
-- Inner Lab (was Breath Lab): breathing techniques and chakra tuning. Educational only, not medical advice. Stop if you feel unwell, and never practice breath holds in water or while driving
+- Inner Lab (was Breath Lab): breathing techniques, chakra meditation with guided steps, and short chakra lessons. Educational only, not medical advice. Stop if you feel unwell, and never practice breath holds in water or while driving
 - Tai Chi & Qigong Practice: an independent study aid, not affiliated with or endorsed by Susan Thompson
 - Michael's Kitchen: cook-along recipes. "Ask Claude" is not available on the web version
 - Footprint Lab: estimates the energy and CO2 of your Claude Code, chat and Claude Duet use from published research, with sources and low to high ranges. Estimates only, not measurements
