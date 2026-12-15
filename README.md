@@ -27,12 +27,6 @@ Or skip the dashboard and open any app directly from the menu: `index.html`
 
 ## Apps
 
-**In usability testing**
-- Inner Lab (was Breath Lab): breathing techniques, chakra meditation with guided steps, and short chakra lessons. Educational only, not medical advice. Stop if you feel unwell, and never practice breath holds in water or while driving
-- Tai Chi & Qigong Practice: an independent study aid, not affiliated with or endorsed by Susan Thompson
-- Michael's Kitchen: cook-along recipes. "Ask Claude" is not available on the web version
-- Footprint Lab: estimates the energy and CO2 of your Claude Code, chat and Claude Duet use from published research, with sources and low to high ranges. Estimates only, not measurements
-
 **API and integrations**
 - API Crash Course: foundations and status codes, plus an Endpoints unit (URLs, methods, parameters, environments) and a Tickets unit (realistic troubleshooting scenarios)
 - JSON for Field Mappers: types, nesting, syntax, tickets, plus an Arrays unit (arrays and nested data)
@@ -46,9 +40,7 @@ Or skip the dashboard and open any app directly from the menu: `index.html`
 
 **Learning**
 - Learning Science: Fundamentals: memory, attention, retention, and applying it to tech (includes Learn Faster, Remember Longer)
-- Rewire Lab (was Anticipation Lab): anxiety, avoidance, and practical tools
 - Study Dashboard: tracks what you studied last and schedules each review automatically using spaced repetition, a method backed by learning science. Import apps from the library or add your own, including outside apps and sites
-- Five Rings: Musashi's strategy for daily life
 
 ## Notes
 
@@ -56,7 +48,7 @@ Or skip the dashboard and open any app directly from the menu: `index.html`
 
 - Progress is saved in your own browser on your own device. Your entries are not sent anywhere. Some pages load fonts or code libraries from outside services.
 - All people, companies, and data in the examples are fictional.
-- The Rewire Lab and Learning Science apps are educational only, not medical or therapy advice.
+- The Learning Science app is educational only, not medical or therapy advice.
 
 ## License
 
